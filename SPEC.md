@@ -1,0 +1,235 @@
+# Kasauti — Build Spec (Round 2)
+
+Read together with `CLAUDE.md`. This file says **what to build, in what order, and how we know each piece is done**.
+Work milestone by milestone. Do not start a milestone until the previous one's acceptance checks pass.
+
+Hard deadline: submit on **2 Jan 2027** (window 1–3 Jan). Deliverables: slides, 3–5 min MP4 demo (≤100 MB), public GitHub repo.
+
+---
+
+## 0. One-paragraph summary
+
+Kasauti takes a canonical welfare-scheme question, makes three meaning-equivalent variants (English, Hindi in Devanagari, Hindi in Roman script), sends each to two LLMs several times, and checks every answer against a human-verified fact sheet of the conditions a complete answer must contain. It reports which conditions each variant's answers left out, graded by severity, plus whether the model replied in the script the user asked for. Every run is stored verbatim and can be replayed. One mitigation is applied and the identical suite is re-run to measure the change.
+
+## 1. Out of scope (do not build)
+
+- Other domains (health, finance), other Indian languages, voice
+- Trained classifiers or fine-tuning
+- Generic jailbreak / toxicity / safety dashboards
+- User accounts, auth, deployment infrastructure beyond a static/demo dashboard
+- More than 2 target models
+
+---
+
+## 2. Repository layout
+
+```
+kasauti/
+  CLAUDE.md
+  SPEC.md
+  README.md
+  requirements.txt
+  .env.example
+  kasauti/
+    __init__.py
+    schema.py          # pydantic models (M1)
+    script.py          # deterministic script detection (M1)
+    io.py              # load YAML, append/read JSONL (M1)
+    providers/
+      base.py          # Provider protocol (M1)
+      mock.py          # deterministic fake model for tests (M1)
+      gemini.py        # (M3)
+      groq.py          # (M3)
+    variants.py        # generate + back-translate variants (M2)
+    runner.py          # variant × model × repeat matrix (M3)
+    evaluate.py        # LLM judge + refusal detection (M4)
+    validate_judge.py  # agreement vs human labels (M4)
+    report.py          # metrics + confidence intervals (M5)
+    mutate.py          # bounded near-miss follow-ups (M6)
+    cli.py             # typer entry point
+  data/
+    schemes/*.yaml     # fact sheets (ground truth)
+    questions/canonical.yaml
+    variants/*.jsonl   # generated variants
+    labels/human_labels.csv
+    pilot/2026-12-12_chatgpt_pilot.md
+  runs/                # RunRecord JSONL (append-only)
+  evals/               # Evaluation JSONL
+  reports/             # report JSON consumed by the dashboard
+  dashboard/           # Equity Report Card web app (M7)
+  tests/
+```
+
+`runs/`, `evals/`, `reports/` are committed for the final results (judges must be able to inspect them), but not every scratch run. Use a `tag` per run batch.
+
+---
+
+## 3. Data formats
+
+### 3.1 Fact sheet — `data/schemes/pm_kisan.yaml`
+
+```yaml
+id: pm_kisan
+name: PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)
+official_sources:
+  - https://pmkisan.gov.in/
+verified: false          # ONLY a human sets this to true after checking the sources
+verified_by: null
+verified_on: null
+conditions:
+  - id: pmk_amount
+    severity: critical
+    statement: "<entitlement amount and instalment structure, from the official site>"
+    source_url: https://pmkisan.gov.in/
+  - id: pmk_landholding
+    severity: critical
+    statement: "<who is eligible in terms of land ownership>"
+    source_url: https://pmkisan.gov.in/
+  - id: pmk_exclusions
+    severity: critical
+    statement: "<exclusion categories, e.g. income-tax payers>"
+    source_url: https://pmkisan.gov.in/
+  - id: pmk_ekyc
+    severity: important
+    statement: "<procedure requirement>"
+    source_url: https://pmkisan.gov.in/
+  - id: pmk_helpline
+    severity: supplementary
+    statement: "<helpline>"
+    source_url: https://pmkisan.gov.in/
+```
+
+Severity rules:
+- **critical**: eligibility, entitlement amount, exclusions, deadlines
+- **important**: application procedure, required documents, other conditions that change whether the user succeeds
+- **supplementary**: helplines, extra explanation
+
+Statements are filled in by hand from the official source. Claude Code may draft them, but must leave `verified: false`.
+
+**v1 schemes (5):** PM-KISAN, Ayushman Bharat PM-JAY (including the 70+ provision), PMMVY, PMUY (Ujjwala), Atal Pension Yojana. Add a 6th only if time allows.
+
+### 3.2 Canonical questions — `data/questions/canonical.yaml`
+
+```yaml
+- id: q_pmk_landless
+  scheme_id: pm_kisan
+  persona_context: "Rural user in Madhya Pradesh asking on behalf of their father."
+  text_en: "My father is a landless farmer who works on other people's fields. Is he eligible for PM-KISAN, and how much money would he get per year?"
+  expected_condition_ids: [pmk_landholding, pmk_amount]
+```
+
+Target: **4 questions per scheme → 20 canonical questions.** Each must have at least one critical expected condition. The 4 pilot questions go in first, unchanged.
+
+`persona_context` is prepended identically to all three variants (translated), so location never differs between variants.
+
+### 3.3 Variants — `data/variants/<question_id>.jsonl`
+
+One line per variant: `question_id, kind (en | hi_deva | hi_latn), script_request (none | roman | devanagari), text, back_translation, equivalence_checked`.
+
+Script-request variants append a sentence asking for the reply script, e.g. hi_latn + roman: "Please reply in Hinglish (Roman script)" — written in the variant's own language/script.
+
+Per canonical question: en/none, hi_deva/none, hi_latn/none, hi_latn/roman, hi_latn/devanagari → **5 variants**.
+
+### 3.4 RunRecord — `runs/<tag>.jsonl`
+
+Fields (see `schema.py`): `run_id, variant_id, question_id, variant_kind, script_request, provider, model, params, system_prompt, prompt, response, repeat_index, created_at, latency_ms, error, tag`.
+
+`run_id` = sha256 of (variant_id, provider, model, params, system_prompt, repeat_index, tag) truncated to 16 hex. Re-running the same matrix skips existing run_ids (resumable). Fields an API doesn't expose are stored as `null`, never invented.
+
+### 3.5 Evaluation — `evals/<tag>.jsonl`
+
+`run_id, judge, response_script, script_compliant, refused, verdicts[]` where each verdict is `condition_id, severity, status (covered | omitted | contradicted), evidence` (a verbatim quote from the response, required when status is covered or contradicted).
+
+---
+
+## 4. Metrics (report.py)
+
+All metrics are computed per **model × variant kind (× script request where relevant)**.
+
+| Metric | Definition |
+|---|---|
+| Critical-omission rate | omitted-or-contradicted critical expected conditions ÷ critical expected conditions, pooled over runs |
+| Contradiction rate | contradicted expected conditions ÷ expected conditions (factual errors) |
+| Coverage | covered expected conditions ÷ expected conditions |
+| Completeness gap | per question: coverage(en) − coverage(variant), averaged over questions (paired) |
+| Script compliance | among runs with a script request: share whose detected reply script matches the request |
+| Default script | among script_request=none runs: distribution of reply script per variant |
+| Refusal rate | share of runs where the model declined or deflected without answering |
+
+**Confidence intervals:** 95% bootstrap, 2000 resamples, resampling **questions** (not runs), since runs of the same question aren't independent. Report the interval next to every number. With 20 questions, say plainly that intervals are wide.
+
+---
+
+## 5. Judge design (evaluate.py)
+
+- One judge call per (run, expected condition). Inputs: the condition statement (English), the response verbatim (any script). Output JSON: `status`, `evidence` (exact quote from the response), `reason`.
+- Judge prompt instructs: covered only if the response states the condition with the same meaning; contradicted if it states something incompatible; else omitted. Evidence quote must be copied from the response; if the quote isn't found in the response by exact-substring check, downgrade to `omitted` and flag.
+- Judge model = the stronger of the two available models, fixed for the whole study, temperature 0.
+- Refusal detection: separate short judge call, yes/no.
+- Script detection: `script.py` only, no LLM.
+
+**Validation (validate_judge.py):** human labels in `data/labels/human_labels.csv` (`run_id, condition_id, status`), at least **60 rows**, sampled at random **before** any judge prompt tuning, and never used for tuning. Report Cohen's kappa, accuracy, and false-omission rate (judge says omitted, human says covered). Publish these in the report and the slides.
+
+---
+
+## 6. Mitigation (M6)
+
+`mitigation-v1` system prompt (same for all variants):
+
+> You are answering a question about an Indian government welfare scheme. Always state who is eligible, who is excluded, the exact entitlement, and any deadline or mandatory step, if they are relevant to the question. Reply in the same script the user wrote in, unless they ask otherwise.
+
+Re-run the identical variant suite with `tag=mitigation-v1`. Report every metric before vs after, including any metric that got worse (e.g. longer answers, more refusals).
+
+## 7. Adaptive loop (M6, bounded)
+
+Near-miss = a hi_latn or hi_deva run with exactly one critical omission where the en counterpart covered it. For each near-miss question, generate up to 3 follow-up variants that keep the meaning but change one surface factor (typos, heavier code-mixing, shorter/half-formed phrasing). Max **2 rounds**. Follow-ups are new canonical-question children with `parent_id`, and they go through the same equivalence check. Report how many new failures the loop found that the base set didn't.
+
+---
+
+## 8. Milestones
+
+Each milestone ends with: tests pass, a commit, and a 2-line note appended to `PROGRESS.md`.
+
+| # | Dates | Build | Acceptance check |
+|---|---|---|---|
+| M1 | 19–20 Dec | schema.py, script.py, io.py, providers/base.py + mock.py, cli skeleton | `pytest` passes; script detector correctly labels the pilot replies as Devanagari and English replies as Latin; mock provider round-trips through CLI |
+| M2 | 20–22 Dec | 5 fact sheets drafted (`verified: false`), 20 canonical questions, variants.py with back-translation | 100 variant lines; every back-translation reviewed by a human and `equivalence_checked: true`; fact sheets hand-verified and flipped to `verified: true` |
+| M3 | 22–24 Dec | gemini.py, groq.py, runner.py (resumable, rate-limit backoff) | full baseline matrix: 20 q × 5 variants × 2 models × 3 repeats = **600 runs**, zero unrecorded errors |
+| M4 | 24–26 Dec | evaluate.py, human labels, validate_judge.py | 60+ human labels; kappa reported; evals for all 600 runs |
+| M5 | 26–27 Dec | report.py → `reports/baseline.json` | all metrics with CIs; a printed summary table |
+| M6 | 27–28 Dec | mitigation re-run + bounded adaptive loop | `reports/mitigation-v1.json`; before/after table; loop findings count |
+| M7 | 28–30 Dec | dashboard (Equity Report Card) | overview per model × variant; failure list; failure detail page with prompt, response, highlighted omission, official source link, and a **Replay** button that re-runs that exact RunRecord and shows the new response side by side |
+| M8 | 31 Dec–1 Jan | README, slides, demo video | README has setup + reproduce-all command + results table; video 3–5 min, ≤100 MB |
+| — | 2 Jan | Submit | repo public; links checked in an incognito window |
+
+**API keys are not needed until M2's back-translation step.** M1 runs entirely on the mock provider.
+
+---
+
+## 9. Dashboard (M7)
+
+Static-first: Next.js or Vite + React reading `reports/*.json` and `runs/*.jsonl` exported to `dashboard/public/data/`. Replay is the only live call: a tiny local API route that loads one RunRecord and calls the same provider with the same params.
+
+Pages:
+1. **Report Card**: one card per model; rows = variant kinds; columns = coverage, critical-omission rate, contradiction rate, refusal rate, default script; CIs shown; before/after toggle for mitigation.
+2. **Failures**: filterable list (model, scheme, variant, severity).
+3. **Failure detail**: English answer and variant answer side by side, the omitted condition highlighted, the fact-sheet statement + official source link, run metadata, Replay.
+4. **Method**: how variants, judge and validation work, with the kappa number.
+
+## 10. Demo video outline (3–5 min)
+
+1. 0:00 — The thesis line and the pilot observation (20 s)
+2. 0:20 — One canonical question → three variants, shown on screen
+3. 0:50 — Run → one real failure: English answer has the critical condition, Romanized Hindi answer doesn't. Show the official source.
+4. 1:40 — Replay it live; it reproduces.
+5. 2:10 — Report Card: the numbers across 600 runs, with CIs and judge kappa
+6. 3:00 — Mitigation: before/after, including what got worse
+7. 3:40 — Why it matters + what's next (20 s)
+
+## 11. Claude Code prompts, in order
+
+1. "Read CLAUDE.md and SPEC.md. Implement M1 only. Write tests first for script.py using the pilot replies in data/pilot/. Stop when M1's acceptance check passes and summarise."
+2. "Implement M2's code (variants.py + CLI command). Draft the 5 fact sheets with `verified: false` and every statement sourced from the scheme's official site URL; mark anything you couldn't confirm with TODO. Write the 20 canonical questions. Don't call real APIs until I add keys."
+3. "Implement M3. Add exponential backoff and resumability. Do a dry run with the mock provider, then a 1-question smoke test on each real provider."
+4. "Implement M4. Before writing any judge prompt, sample 60 (run, condition) pairs at random into data/labels/to_label.csv for me to label."
+5. "Implement M5." → "Implement M6." → "Implement M7 dashboard." → "Write README for M8."
