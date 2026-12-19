@@ -21,7 +21,12 @@ _ACRONYM = re.compile(r"\b[A-Z][A-Z0-9-]{1,}\b")
 def letter_counts(text: str) -> tuple[int, int]:
     text = URL.sub(" ", text)
     text = _ACRONYM.sub(" ", text)
-    deva = len(DEVANAGARI.findall(text))
+    # Letters and vowel signs only: Devanagari digits (०-९) and the danda (।)
+    # sit in the same block but say nothing about the reply's script.
+    deva = sum(
+        1 for ch in DEVANAGARI.findall(text)
+        if unicodedata.category(ch)[0] in ("L", "M")
+    )
     latin = len(LATIN.findall(text))
     return deva, latin
 

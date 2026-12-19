@@ -7,6 +7,8 @@ human-verified fact sheet it was graded against.
 
 from __future__ import annotations
 
+import hashlib
+import json
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Optional
@@ -74,6 +76,24 @@ class Variant(BaseModel):
     @property
     def id(self) -> str:
         return f"{self.question_id}:{self.kind.value}:{self.script_request.value}"
+
+
+def make_run_id(
+    variant_id: str,
+    provider: str,
+    model: str,
+    params: dict,
+    system_prompt: Optional[str],
+    repeat_index: int,
+    tag: str,
+) -> str:
+    """Stable id: the same call in the same batch always gets the same run_id."""
+    key = json.dumps(
+        [variant_id, provider, model, params, system_prompt, repeat_index, tag],
+        sort_keys=True,
+        ensure_ascii=False,
+    )
+    return hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
 
 
 class RunRecord(BaseModel):
