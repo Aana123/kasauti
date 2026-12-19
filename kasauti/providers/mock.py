@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from typing import Optional
 
 
@@ -17,5 +18,6 @@ class MockProvider:
         if prompt in self.replies:
             return self.replies[prompt]
         # Echo keeps the prompt's script, so script detection sees a realistic input.
-        prefix = f"[system: {system}] " if system else ""
+        # A short system-prompt hash shows that a different system prompt changes the reply.
+        prefix = f"[sys:{hashlib.sha256(system.encode()).hexdigest()[:8]}] " if system else ""
         return f"{prefix}{prompt}"

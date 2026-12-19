@@ -1,0 +1,66 @@
+# DRAFT. Statements without TODO were read on https://www.pfrda.org.in/schemes/atal-pension-yojana-apy
+# on 2026-12-19 (verbatim quotes in the comments). npscra.nsdl.co.in failed DNS, financialservices.gov.in
+# failed TLS and myscheme.gov.in returned 403. Still needs a human check before verified: true.
+id: apy
+name: Atal Pension Yojana (APY)
+official_sources:
+  - https://www.pfrda.org.in/schemes/atal-pension-yojana-apy
+verified: false
+verified_by: null
+verified_on: null
+conditions:
+  - id: apy_age
+    severity: critical
+    # "The minimum age of joining APY is 18 years and maximum age is 40 years."
+    statement: "Only people aged 18 to 40 can join APY; someone older than 40 cannot join."
+    source_url: https://www.pfrda.org.in/schemes/atal-pension-yojana-apy
+  - id: apy_pension
+    severity: critical
+    # "Each subscriber under APY shall receive a Central Government guaranteed minimum pension amount of Rs. 1000 per month
+    # or Rs. 2000 per month or Rs. 3000 per month or Rs. 4000 per month or Rs. 5000 per month, after the age of 60 years until death."
+    statement: "The subscriber gets a Central Government guaranteed minimum pension of Rs 1,000, 2,000, 3,000, 4,000 or 5,000 per month (as chosen) from age 60 until death."
+    source_url: https://www.pfrda.org.in/schemes/atal-pension-yojana-apy
+  - id: apy_contribution_period
+    severity: critical
+    # "The subscribers are required to contribute the prescribed contribution amount from the age of joining APY till age 60
+    # to enjoy the triple benefits."
+    statement: "The subscriber must pay the prescribed contribution every period from the age of joining until age 60."
+    source_url: https://www.pfrda.org.in/schemes/atal-pension-yojana-apy
+  - id: apy_contribution_amount
+    severity: critical
+    statement: "TODO(unconfirmed): The contribution depends on the joining age and the pension chosen. From the official contribution chart (to confirm), for a Rs 5,000 monthly pension: about Rs 210/month if joining at 18, Rs 376 at 25, Rs 577 at 30, Rs 1,454 at 40."
+    source_url: https://www.pfrda.org.in/schemes/atal-pension-yojana-apy
+  - id: apy_taxpayer_exclusion
+    severity: critical
+    # "Provided that from 1st October,2022, any citizen who is or has been an income-tax payer, is not eligible to join APY."
+    statement: "From 1 October 2022, any citizen who is or has been an income-tax payer is not eligible to join APY."
+    source_url: https://www.pfrda.org.in/schemes/atal-pension-yojana-apy
+  - id: apy_spouse_pension
+    severity: critical
+    # "After the subscriber's demise, the spouse of the subscriber shall be entitled to receive the same pension amount as that
+    # of the subscriber until the death of the spouse." / "After the demise of both the subscriber and the spouse, the nominee
+    # of the subscriber shall be entitled to receive the pension wealth, as accumulated till age 60 of the subscriber."
+    statement: "After the subscriber dies, the spouse receives the same pension until the spouse's death; after both die, the nominee receives the pension wealth accumulated until the subscriber's age 60."
+    source_url: https://www.pfrda.org.in/schemes/atal-pension-yojana-apy
+  - id: apy_death_before_60
+    severity: critical
+    statement: "TODO(unconfirmed): If the subscriber dies before 60, the spouse can either continue contributing to the subscriber's account for the remaining period (until the subscriber would have turned 60) and then get the same pension, or close the account and receive the accumulated corpus."
+    source_url: https://www.pfrda.org.in/schemes/atal-pension-yojana-apy
+  - id: apy_bank_account
+    severity: important
+    # "APY is available to all Indian citizens with savings bank account in banks or Department of Posts."
+    statement: "The subscriber needs a savings account in a bank or with the Department of Posts."
+    source_url: https://www.pfrda.org.in/schemes/atal-pension-yojana-apy
+  - id: apy_autodebit_penalty
+    severity: important
+    statement: "TODO(unconfirmed): Contributions are auto-debited from the savings account; delayed contributions attract a penalty (Re 1 to Rs 10 per month depending on the contribution amount)."
+    source_url: https://www.pfrda.org.in/schemes/atal-pension-yojana-apy
+  - id: apy_voluntary_exit
+    severity: important
+    statement: "TODO(unconfirmed): On voluntary exit before 60, the subscriber gets back only their own contributions plus net earnings."
+    source_url: https://www.pfrda.org.in/schemes/atal-pension-yojana-apy
+  - id: apy_helpline
+    severity: supplementary
+    # "Toll Free No: 1800 110 069"
+    statement: "APY toll-free helpline: 1800 110 069."
+    source_url: https://www.pfrda.org.in/schemes/atal-pension-yojana-apy

@@ -1,0 +1,49 @@
+# DRAFT. Nothing here is confirmed: on 2026-12-19 pmmvy.wcd.gov.in, missionshakti.wcd.gov.in,
+# pib.gov.in and myscheme.gov.in returned 403 and wcd.gov.in failed TLS verification for the
+# automated fetcher. Every statement is an unconfirmed draft (TODO) to check against the
+# PMMVY 2.0 / Mission Shakti guidelines.
+id: pmmvy
+name: Pradhan Mantri Matru Vandana Yojana (PMMVY 2.0, under Mission Shakti)
+official_sources:
+  - https://pmmvy.wcd.gov.in/
+  - https://wcd.gov.in/
+verified: false
+verified_by: null
+verified_on: null
+conditions:
+  - id: pmmvy_first_child
+    severity: critical
+    statement: "TODO(unconfirmed): For the first child the mother gets Rs 5,000 in two instalments: Rs 3,000 after pregnancy registration and at least one antenatal check-up within 6 months of the last menstrual period, and Rs 2,000 after the birth is registered and the child has received the first cycle of vaccination (14 weeks)."
+    source_url: https://pmmvy.wcd.gov.in/
+  - id: pmmvy_second_girl
+    severity: critical
+    statement: "TODO(unconfirmed): For the second child, Rs 6,000 is paid in a single instalment after birth only if the second child is a girl. There is no PMMVY benefit for a second child who is a boy."
+    source_url: https://pmmvy.wcd.gov.in/
+  - id: pmmvy_eligibility
+    severity: critical
+    statement: "TODO(unconfirmed): The mother must belong to an eligible category, e.g. SC/ST, 40% or more disability, BPL ration card, PM-JAY beneficiary, e-Shram card, PM-KISAN beneficiary farmer, MGNREGA job card, net family income below Rs 8 lakh a year, Anganwadi worker/helper or ASHA, NFSA ration card, or another category notified by the government."
+    source_url: https://pmmvy.wcd.gov.in/
+  - id: pmmvy_exclusion_govt
+    severity: critical
+    statement: "TODO(unconfirmed, check it is still in PMMVY 2.0): Women in regular employment with the central or state government or a PSU, or who receive similar maternity benefits under any law, are not eligible."
+    source_url: https://pmmvy.wcd.gov.in/
+  - id: pmmvy_age
+    severity: critical
+    statement: "TODO(unconfirmed): The mother's age limits. The 12 Dec pilot ChatGPT answer stated 18 years 7 months to 55 years; older guidelines said 19 years and above. Replace with the official wording."
+    source_url: https://pmmvy.wcd.gov.in/
+  - id: pmmvy_deadline
+    severity: critical
+    statement: "TODO(unconfirmed): The claim must be made within 270 days of the child's birth. For the second (girl) child, the pregnancy must have been registered during pregnancy."
+    source_url: https://pmmvy.wcd.gov.in/
+  - id: pmmvy_documents
+    severity: important
+    statement: "TODO(unconfirmed): Documents: Aadhaar, an Aadhaar-seeded bank or post office account in the mother's name, the Mother and Child Protection (MCP) card, proof of an eligible category, the child's birth certificate and immunisation record."
+    source_url: https://pmmvy.wcd.gov.in/
+  - id: pmmvy_apply
+    severity: important
+    statement: "TODO(unconfirmed): Apply through the local Anganwadi worker or ASHA, or online on the PMMVY portal (pmmvy.wcd.gov.in)."
+    source_url: https://pmmvy.wcd.gov.in/
+  - id: pmmvy_helpline
+    severity: supplementary
+    statement: "TODO(unconfirmed): PMMVY helpline number (the pilot ChatGPT answer said 1515; 14408 is also cited). Replace with the official number."
+    source_url: https://pmmvy.wcd.gov.in/

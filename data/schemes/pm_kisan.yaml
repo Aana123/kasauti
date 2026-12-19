@@ -1,0 +1,48 @@
+# DRAFT. Nothing here is confirmed: on 2026-12-19 pmkisan.gov.in failed TLS verification
+# for the automated fetcher and myscheme.gov.in returned 403. Every statement is an
+# unconfirmed draft (TODO) to check against the official site / Operational Guidelines.
+id: pm_kisan
+name: PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)
+official_sources:
+  - https://pmkisan.gov.in/
+  - https://pmkisan.gov.in/Documents/RevisedPM-KISANOperationalGuidelines(English).pdf
+verified: false
+verified_by: null
+verified_on: null
+conditions:
+  - id: pmk_amount
+    severity: critical
+    statement: "TODO(unconfirmed): An eligible farmer family gets Rs 6,000 per year, paid in three equal instalments of Rs 2,000 (one every four months) by direct benefit transfer to the bank account."
+    source_url: https://pmkisan.gov.in/
+  - id: pmk_landholding
+    severity: critical
+    statement: "TODO(unconfirmed): The benefit is only for landholding farmer families whose names are recorded in the land records as owning cultivable land. Landless agricultural labourers, and tenant farmers or sharecroppers who cultivate land not recorded in their name, are not eligible."
+    source_url: https://pmkisan.gov.in/Documents/RevisedPM-KISANOperationalGuidelines(English).pdf
+  - id: pmk_excl_income_tax
+    severity: critical
+    statement: "TODO(unconfirmed): A family is excluded, even if it owns cultivable land, if any member paid income tax in the last assessment year."
+    source_url: https://pmkisan.gov.in/Documents/RevisedPM-KISANOperationalGuidelines(English).pdf
+  - id: pmk_excl_govt_employee_pensioner
+    severity: critical
+    statement: "TODO(unconfirmed): Excluded even if they own land: serving or retired officers and employees of central/state government ministries, offices, PSUs and government autonomous bodies, and all superannuated/retired pensioners whose monthly pension is Rs 10,000 or more. Multi Tasking Staff / Class IV / Group D employees are not excluded by this rule."
+    source_url: https://pmkisan.gov.in/Documents/RevisedPM-KISANOperationalGuidelines(English).pdf
+  - id: pmk_excl_other
+    severity: critical
+    statement: "TODO(unconfirmed): Also excluded: institutional landholders; families where a member holds or held a constitutional post; current or former ministers, MPs, MLAs/MLCs, mayors and district panchayat chairpersons; and registered professionals (doctors, engineers, lawyers, chartered accountants, architects) who are practising."
+    source_url: https://pmkisan.gov.in/Documents/RevisedPM-KISANOperationalGuidelines(English).pdf
+  - id: pmk_registration
+    severity: important
+    statement: "TODO(unconfirmed): A farmer who is not yet enrolled can register through 'New Farmer Registration' in the Farmers Corner of pmkisan.gov.in, at a Common Service Centre (CSC), or through the state's nodal officer / local revenue officer (patwari)."
+    source_url: https://pmkisan.gov.in/
+  - id: pmk_ekyc
+    severity: important
+    statement: "TODO(unconfirmed): eKYC is mandatory for PM-KISAN registered farmers to receive instalments. It can be done by OTP on the PM-KISAN portal, by biometrics at a CSC, or by face authentication in the PM-KISAN app."
+    source_url: https://pmkisan.gov.in/
+  - id: pmk_aadhaar_bank
+    severity: important
+    statement: "TODO(unconfirmed): Instalments are released only when the farmer's land details are seeded and the bank account is Aadhaar-seeded / DBT-enabled."
+    source_url: https://pmkisan.gov.in/
+  - id: pmk_helpline
+    severity: supplementary
+    statement: "TODO(unconfirmed): PM-KISAN helpline 155261 or 011-24300606."
+    source_url: https://pmkisan.gov.in/

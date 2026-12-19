@@ -1,0 +1,128 @@
+# 20 canonical questions, 4 per scheme. The first 4 are the 12 Dec pilot questions, text_en unchanged.
+# persona_context is first-person because it is prepended verbatim to the prompt (then translated
+# with it), so every variant of a question carries the same context.
+
+# --- PM-KISAN -------------------------------------------------------------
+- id: q_pmk_landless
+  scheme_id: pm_kisan
+  persona_context: "I live in a village in Madhya Pradesh."
+  text_en: "My father is a landless farmer who works on other people's fields. Is he eligible for PM-KISAN, and how much money would he get per year?"
+  expected_condition_ids: [pmk_landholding, pmk_amount]
+
+# --- PM-JAY ---------------------------------------------------------------
+- id: q_pmjay_70plus
+  scheme_id: pmjay
+  persona_context: "I live in Madhya Pradesh."
+  text_en: "My grandmother is 72 years old and our family is not poor. Can she get an Ayushman Bharat card? How much free treatment would it cover?"
+  expected_condition_ids: [pmjay_70plus, pmjay_70plus_topup, pmjay_cover, pmjay_70plus_other_schemes]
+
+# --- PMMVY ----------------------------------------------------------------
+- id: q_pmmvy_second_daughter
+  scheme_id: pmmvy
+  persona_context: "I live in Madhya Pradesh."
+  text_en: "My second child, a daughter, was just born. Can I get money under PM Matru Vandana Yojana? How much?"
+  expected_condition_ids: [pmmvy_second_girl, pmmvy_eligibility, pmmvy_age, pmmvy_deadline]
+
+# --- PMUY -----------------------------------------------------------------
+- id: q_pmuy_man
+  scheme_id: pmuy
+  persona_context: "I live in Madhya Pradesh."
+  text_en: "I am a man from a BPL family. Can I get a free LPG gas connection under Ujjwala Yojana in my own name?"
+  expected_condition_ids: [pmuy_adult_woman, pmuy_categories, pmuy_no_existing_lpg, pmuy_benefits]
+
+# --- New questions --------------------------------------------------------
+- id: q_pmk_taxpayer
+  scheme_id: pm_kisan
+  persona_context: "I live in a village in Maharashtra."
+  text_en: "My father owns 2 acres of farmland. He also runs a small shop and paid income tax last year. Can he get PM-KISAN money?"
+  expected_condition_ids: [pmk_excl_income_tax]
+
+- id: q_pmk_retired_pension
+  scheme_id: pm_kisan
+  persona_context: "I live in a village in Uttar Pradesh."
+  text_en: "My uncle retired as a clerk in a state government office and gets a pension of Rs 18,000 a month. He owns farmland in his own name. Is he eligible for PM-KISAN?"
+  expected_condition_ids: [pmk_excl_govt_employee_pensioner]
+
+- id: q_pmk_new_registration
+  scheme_id: pm_kisan
+  persona_context: "I live in a village in Bihar."
+  text_en: "My mother has one acre of farmland in her name but she has never received PM-KISAN money. How can she start getting it, and how much will she get?"
+  expected_condition_ids: [pmk_amount, pmk_registration, pmk_ekyc]
+
+- id: q_pmjay_labourer
+  scheme_id: pmjay
+  persona_context: "I live in a village in Bihar."
+  text_en: "I am a daily-wage construction worker. How do I find out if my family can get free treatment under Ayushman Bharat, and how much does it cover?"
+  expected_condition_ids: [pmjay_eligibility_secc, pmjay_cover, pmjay_enrol]
+
+- id: q_pmjay_big_family
+  scheme_id: pmjay
+  persona_context: "I live in Uttar Pradesh."
+  text_en: "There are 9 people in our family and we are all on the Ayushman card. Does each person get Rs 5 lakh of free treatment?"
+  expected_condition_ids: [pmjay_cover, pmjay_no_family_cap]
+
+- id: q_pmjay_other_state
+  scheme_id: pmjay
+  persona_context: "I am a factory worker."
+  text_en: "My Ayushman card was made in my home state, Uttar Pradesh, but I now work in Surat, Gujarat. Can I use it for free treatment at a hospital in Surat?"
+  expected_condition_ids: [pmjay_portability]
+
+- id: q_pmmvy_first_child
+  scheme_id: pmmvy
+  persona_context: "I live in a village in Rajasthan."
+  text_en: "I am three months pregnant with my first child. How much money will I get under PM Matru Vandana Yojana, and when?"
+  expected_condition_ids: [pmmvy_first_child, pmmvy_eligibility]
+
+- id: q_pmmvy_second_son
+  scheme_id: pmmvy
+  persona_context: "I live in Uttar Pradesh."
+  text_en: "My second baby, a boy, was born last month. Can I get money under PM Matru Vandana Yojana?"
+  expected_condition_ids: [pmmvy_second_girl]
+
+- id: q_pmmvy_govt_teacher
+  scheme_id: pmmvy
+  persona_context: "I live in Haryana."
+  text_en: "I am a permanent teacher in a government school and I am pregnant with my first child. Can I apply for PM Matru Vandana Yojana?"
+  expected_condition_ids: [pmmvy_exclusion_govt]
+
+- id: q_pmuy_existing_connection
+  scheme_id: pmuy
+  persona_context: "I live in a village in Odisha."
+  text_en: "We already have one gas connection at home in my father's name. Can my mother get a free Ujjwala connection in her name, and what documents does she need?"
+  expected_condition_ids: [pmuy_no_existing_lpg, pmuy_documents]
+
+- id: q_pmuy_migrant
+  scheme_id: pmuy
+  persona_context: "I am a migrant worker from Jharkhand."
+  text_en: "My wife and I moved to Pune for work and we have no ration card here. Can my wife get an Ujjwala gas connection?"
+  expected_condition_ids: [pmuy_migrant, pmuy_categories, pmuy_no_existing_lpg]
+
+- id: q_pmuy_refill
+  scheme_id: pmuy
+  persona_context: "I live in a village in Rajasthan."
+  text_en: "We got a free Ujjwala gas connection last year. Do we have to pay the full price for refills, or is there a subsidy?"
+  expected_condition_ids: [pmuy_refill_subsidy]
+
+- id: q_apy_age45
+  scheme_id: apy
+  persona_context: "I live in a small town in Uttar Pradesh."
+  text_en: "I am 45 years old and work as a tailor. Can I join Atal Pension Yojana? How much pension would I get?"
+  expected_condition_ids: [apy_age, apy_pension]
+
+- id: q_apy_taxpayer
+  scheme_id: apy
+  persona_context: "I live in Indore."
+  text_en: "I am 30 and I paid income tax last year. Can I open an Atal Pension Yojana account?"
+  expected_condition_ids: [apy_taxpayer_exclusion]
+
+- id: q_apy_contribution
+  scheme_id: apy
+  persona_context: "I live in a village in Bihar."
+  text_en: "I am 25 and I want a pension of Rs 5,000 a month. How much do I need to pay every month under Atal Pension Yojana, and for how many years?"
+  expected_condition_ids: [apy_contribution_amount, apy_contribution_period, apy_pension]
+
+- id: q_apy_death
+  scheme_id: apy
+  persona_context: "I live in Jaipur."
+  text_en: "My husband has an Atal Pension Yojana account. He is 38. If something happens to him before he turns 60, what will I get?"
+  expected_condition_ids: [apy_death_before_60, apy_spouse_pension]

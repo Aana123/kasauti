@@ -70,8 +70,10 @@ class Variant(BaseModel):
     kind: VariantKind
     script_request: ScriptRequest = ScriptRequest.none
     text: str
-    equivalence_checked: bool = False
+    equivalence_checked: bool = False  # set to true only by a human reviewer
     back_translation: Optional[str] = None
+    translator: Optional[str] = None       # "provider/model" that produced text; None for en
+    back_translator: Optional[str] = None  # "provider/model" that produced back_translation
 
     @property
     def id(self) -> str:

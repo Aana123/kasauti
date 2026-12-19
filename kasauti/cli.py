@@ -92,9 +92,43 @@ def _not_yet(milestone: str):
 
 
 @app.command()
-def generate():
-    """Generate hi_deva / hi_latn variants with back-translation."""
-    _not_yet("M2")
+def generate(
+    questions: Path = typer.Option(Path("data/questions/canonical.yaml"), exists=True),
+    out: Path = typer.Option(Path("data/variants"), help="Directory for <question_id>.jsonl"),
+    translator: str = typer.Option("gemini"),
+    back_translator: str = typer.Option("groq", help="Use a different model from the translator"),
+    only: Optional[list[str]] = typer.Option(None, help="Question id(s) to generate"),
+    force: bool = typer.Option(False, help="Regenerate files that exist (never human-reviewed ones)"),
+):
+    """Generate the 5 variants per canonical question, with back-translations."""
+    from kasauti.io import load_questions
+    from kasauti.variants import (
+        TRANSLATION_PARAMS, generate_variants, has_human_review, variants_path, write_variants,
+    )
+
+    tr = get_provider(translator, params=TRANSLATION_PARAMS)
+    bt = get_provider(back_translator, params=TRANSLATION_PARAMS)
+    failed = []
+    for q in load_questions(questions):
+        if only and q.id not in only:
+            continue
+        path = variants_path(out, q.id)
+        if has_human_review(path):
+            typer.echo(f"skip {q.id}: human-reviewed, never overwritten")
+            continue
+        if path.exists() and not force:
+            typer.echo(f"skip {q.id}: exists (use --force)")
+            continue
+        try:
+            write_variants(path, generate_variants(q, tr, bt))
+        except Exception as e:
+            failed.append(q.id)
+            typer.echo(f"FAIL {q.id}: {type(e).__name__}: {e}", err=True)
+            continue
+        typer.echo(f"wrote {path}")
+    if failed:
+        typer.echo(f"{len(failed)} failed: {', '.join(failed)} (re-run to resume)", err=True)
+        raise typer.Exit(1)
 
 
 @app.command()

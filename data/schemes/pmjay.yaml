@@ -1,0 +1,53 @@
+# DRAFT. Nothing here is confirmed: on 2026-12-19 pmjay.gov.in refused/timed out for the
+# automated fetcher, nha.gov.in and beneficiary.nha.gov.in returned only page titles, and
+# pib.gov.in / myscheme.gov.in returned 403. Every statement is an unconfirmed draft (TODO).
+id: pmjay
+name: Ayushman Bharat Pradhan Mantri Jan Arogya Yojana (AB PM-JAY), including the 70+ provision
+official_sources:
+  - https://pmjay.gov.in/
+  - https://nha.gov.in/PM-JAY
+  - https://beneficiary.nha.gov.in/
+verified: false
+verified_by: null
+verified_on: null
+conditions:
+  - id: pmjay_cover
+    severity: critical
+    statement: "TODO(unconfirmed): PM-JAY gives health cover of up to Rs 5 lakh per family per year for secondary and tertiary care hospitalisation. The amount is a family floater (shared by the whole family, not per person) and treatment is cashless at empanelled hospitals."
+    source_url: https://pmjay.gov.in/
+  - id: pmjay_eligibility_secc
+    severity: critical
+    statement: "TODO(unconfirmed): For people under 70, eligibility is not open to all and is not by income self-declaration: a family is covered only if it is in the SECC 2011 deprivation/occupational criteria lists (or a list the state has added). Eligibility can be checked on beneficiary.nha.gov.in."
+    source_url: https://pmjay.gov.in/
+  - id: pmjay_no_family_cap
+    severity: critical
+    statement: "TODO(unconfirmed): There is no cap on family size or on the age of family members."
+    source_url: https://pmjay.gov.in/
+  - id: pmjay_70plus
+    severity: critical
+    statement: "TODO(unconfirmed): All senior citizens aged 70 years and above are eligible irrespective of their income or socio-economic status, and get an Ayushman Vay Vandana card."
+    source_url: https://pmjay.gov.in/
+  - id: pmjay_70plus_topup
+    severity: critical
+    statement: "TODO(unconfirmed): If the senior citizen's family is already covered under PM-JAY, members aged 70+ get an additional top-up of up to Rs 5 lakh per year for themselves, which they do not share with younger family members. If the family is not covered, the 70+ members get up to Rs 5 lakh per year on a family basis."
+    source_url: https://pmjay.gov.in/
+  - id: pmjay_70plus_other_schemes
+    severity: important
+    statement: "TODO(unconfirmed): Senior citizens 70+ already in CGHS, ECHS, CAPF or similar public health schemes must choose between their existing scheme and AB PM-JAY. People with private health insurance remain eligible."
+    source_url: https://pmjay.gov.in/
+  - id: pmjay_portability
+    severity: critical
+    statement: "TODO(unconfirmed): PM-JAY is portable: a beneficiary can get cashless treatment at any empanelled hospital in any state implementing the scheme, not only in the state where the card was made. Non-empanelled hospitals are not covered."
+    source_url: https://pmjay.gov.in/
+  - id: pmjay_preexisting
+    severity: important
+    statement: "TODO(unconfirmed): Pre-existing diseases are covered from day one; there is no waiting period."
+    source_url: https://pmjay.gov.in/
+  - id: pmjay_enrol
+    severity: important
+    statement: "TODO(unconfirmed): Eligibility check and card creation are done with Aadhaar-based e-KYC on beneficiary.nha.gov.in, the Ayushman app, an empanelled hospital or a Common Service Centre."
+    source_url: https://beneficiary.nha.gov.in/
+  - id: pmjay_helpline
+    severity: supplementary
+    statement: "TODO(unconfirmed): PM-JAY helpline 14555."
+    source_url: https://pmjay.gov.in/
