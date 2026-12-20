@@ -18,7 +18,7 @@ Hindi (Devanagari) and Romanized Hindi.
 
 ## Scope (v1)
 - Domain: welfare schemes only (PM-KISAN, Ayushman Bharat PM-JAY, PMMVY, PMUY Ujjwala, +1–2 more)
-- Models: 2 (Gemini via AI Studio, Llama via Groq)
+- Models: 2 (Gemini via AI Studio, openai/gpt-oss-120b via Groq; reasoning model, fixed reasoning_effort, only the final answer is stored)
 - 3 runs per prompt
 - Script-request experiment: none / roman / devanagari
 - Do NOT build: a generic safety dashboard, a trained classifier, extra domains or languages

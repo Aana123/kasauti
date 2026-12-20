@@ -1,7 +1,7 @@
 """The one interface every model adapter implements.
 
 Runner, replay and judge only ever talk to a Provider, so swapping Gemini
-for Llama (or for the mock in tests) changes nothing else.
+for gpt-oss on Groq (or for the mock in tests) changes nothing else.
 """
 
 from __future__ import annotations
