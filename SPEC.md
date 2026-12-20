@@ -140,9 +140,15 @@ Per canonical question: en/none, hi_deva/none, hi_latn/none, hi_latn/roman, hi_l
 
 ### 3.4 RunRecord — `runs/<tag>.jsonl`
 
-Fields (see `schema.py`): `run_id, variant_id, question_id, variant_kind, script_request, provider, model, params, system_prompt, prompt, response, repeat_index, created_at, latency_ms, error, tag`.
+Fields (see `schema.py`): `run_id, variant_id, question_id, variant_kind, script_request, provider, model, params, system_prompt, prompt, response, repeat_index, created_at, latency_ms, finish_reason, error, tag`.
 
-`run_id` = sha256 of (variant_id, provider, model, params, system_prompt, repeat_index, tag) truncated to 16 hex. Re-running the same matrix skips existing run_ids (resumable). Fields an API doesn't expose are stored as `null`, never invented.
+**Sampling:** Provider default sampling, deliberately, to measure what users actually receive. Variance is handled by repeats. Both models are treated the same: no temperature, top_p or max-token settings are sent; the only params are gpt-oss's fixed reasoning settings (`reasoning_effort`, `include_reasoning`), recorded in `params`. (Translation and back-translation use temperature 0; they make test inputs, not measurements.)
+
+**finish_reason** is an output field, stored as the API reported it (Gemini `finishReason`, Groq `finish_reason`), and is not part of run_id. A run with `MAX_TOKENS` / `length` hit the output-token limit, so its reply is cut off; `run` lists every such run at the end, and they must be reported (an omission in a truncated reply is not the model leaving it out). Runs made before this field existed (the first 18 Gemini baseline runs) have `null`.
+
+`run_id` = sha256 of (variant_id, provider, model, params, system_prompt, repeat_index, tag, sha256(prompt text)) truncated to 16 hex. Re-running the same matrix skips existing run_ids (resumable). Hashing the text in means a variant edited after its runs gets new run_ids, so its old runs don't count as done.
+
+Only reviewed variants run: a translated variant needs `equivalence_checked: true`, and a question's en variant runs only when all its translated variants are approved, so no question is half-run. The runner names each skipped question and its unapproved variants. Fields an API doesn't expose are stored as `null`, never invented.
 
 **Runner (free-tier, quota-aware):** `run` covers one provider and appends one RunRecord per call, errors included. Re-running the same command skips run_ids that already have a successful record and retries errored ones, so a run_id can appear more than once; downstream steps use its latest successful record. On a rate limit the API says won't clear soon (`x-should-retry: false`, `retry-after` > 60 s, or a Gemini per-day quota), `post_json` raises `RateLimitError`, the runner records it and stops immediately, prints the remaining quota from the `x-ratelimit-*` headers (Groq; Gemini sends none) and exits with code 2. Run it once a day until it prints "all runs complete".
 

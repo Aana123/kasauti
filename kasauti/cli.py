@@ -11,7 +11,9 @@ from kasauti.io import read_jsonl
 from kasauti.pilot import PILOT_FILE
 from kasauti.providers import get_provider
 from kasauti.providers.http import RateLimitError
-from kasauti.runner import REPEATS, call, format_error, format_quota, load_variants, run_matrix
+from kasauti.runner import (
+    REPEATS, call, format_error, format_quota, load_variants, run_matrix, token_limit_runs,
+)
 from kasauti.schema import RunRecord, ScriptRequest
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
@@ -37,9 +39,18 @@ def run(
     p = get_provider(provider, model)
     s = run_matrix(load_variants(variants), p, out, repeats=repeats, tag=tag, system=system,
                    script_requests=set(script_request) if script_request else None)
+    for qid, ids in s.unreviewed.items():
+        typer.echo(f"skip {qid}: not reviewed ({', '.join(i.split(':', 1)[1] for i in ids)} "
+                   f"lack equivalence_checked); approve with `review <id> --approve`")
     typer.echo(f"{p.name}/{p.model} [{tag}]: {s.planned} planned, {s.skipped} already done, "
                f"{s.ok} ok, {s.errors} errors this session -> {out}")
     typer.echo(f"quota: {format_quota(s.quota)}")
+    cut = token_limit_runs(out)
+    if cut:
+        typer.echo(f"WARNING: {len(cut)} runs hit the output-token limit (reply cut off):", err=True)
+        for r in cut:
+            typer.echo(f"  {r.run_id}  {r.variant_id} #{r.repeat_index}  {r.provider}/{r.model}  "
+                       f"finish_reason={r.finish_reason}  error={r.error}", err=True)
     if s.stopped:
         typer.echo(f"stopped on rate limit: {s.stopped}", err=True)
     if s.remaining:

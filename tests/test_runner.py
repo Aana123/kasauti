@@ -135,3 +135,94 @@ def test_cli_run_exit_code_and_quota_line(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "get_provider", lambda name, model=None: QuotaMock(budget=100))
     res = CliRunner().invoke(app, ["run", "--variants", str(v), "--out", str(out)])
     assert res.exit_code == 0 and "all runs complete" in res.output
+
+
+def test_runner_skips_questions_with_unreviewed_variants(tmp_path):
+    from kasauti.schema import Variant
+
+    pending = [
+        Variant(question_id="q_pending", kind="en", text="Am I eligible?"),
+        Variant(question_id="q_pending", kind="hi_deva", text="क्या मैं पात्र हूँ?", equivalence_checked=True),
+        Variant(question_id="q_pending", kind="hi_latn", text="kya main paatra hu?"),  # not approved
+    ]
+    s = run_matrix(VARIANTS + pending, MockProvider(), tmp_path / "r.jsonl", repeats=1)
+    assert s.unreviewed == {"q_pending": ["q_pending:hi_latn:none"]}
+    assert s.planned == len(VARIANTS)  # q_pending's en and approved hi_deva don't run either
+    assert {r.question_id for r in read_jsonl(tmp_path / "r.jsonl", RunRecord)} == {"q_test"}
+
+
+def test_cli_run_prints_skip_message_for_unreviewed(tmp_path):
+    from kasauti.schema import Variant
+
+    v = tmp_path / "v.jsonl"
+    append_jsonl(v, Variant(question_id="q_x", kind="en", text="Am I eligible?"))
+    append_jsonl(v, Variant(question_id="q_x", kind="hi_latn", text="kya main paatra hu?"))
+    res = CliRunner().invoke(app, ["run", "--variants", str(v), "--out", str(tmp_path / "r.jsonl")])
+    assert res.exit_code == 0
+    assert "skip q_x: not reviewed (hi_latn:none lack equivalence_checked)" in res.output
+    assert "0 planned" in res.output
+
+
+def test_edited_variant_text_is_run_again(tmp_path):
+    out = tmp_path / "r.jsonl"
+    run_matrix(VARIANTS, MockProvider(), out, repeats=1)
+    edited = [VARIANTS[0], VARIANTS[1].model_copy(update={"text": "भूमिहीन किसान को पीएम-किसान मिलेगा?"}), VARIANTS[2]]
+    s = run_matrix(edited, MockProvider(), out, repeats=1)
+    assert (s.skipped, s.ok) == (2, 1)  # only the edited variant ran again
+
+
+class FinishMock(MockProvider):
+    """Reports a finish reason per prompt, like a real adapter."""
+
+    def __init__(self, reasons):
+        super().__init__()
+        self.reasons = reasons
+
+    def generate(self, prompt, system=None):
+        self.last_finish_reason = self.reasons.get(prompt, "STOP")
+        return super().generate(prompt, system)
+
+
+def test_finish_reason_recorded_without_changing_run_id(tmp_path):
+    out = tmp_path / "r.jsonl"
+    run_matrix(VARIANTS, MockProvider(), tmp_path / "plain.jsonl", repeats=1)
+    run_matrix(VARIANTS, FinishMock({VARIANTS[1].text: "MAX_TOKENS"}), out, repeats=1)
+    plain = [r.run_id for r in read_jsonl(tmp_path / "plain.jsonl", RunRecord)]
+    recs = list(read_jsonl(out, RunRecord))
+    assert [r.run_id for r in recs] == plain  # output field, not an id input
+    assert [r.finish_reason for r in recs] == ["STOP", "MAX_TOKENS", "STOP"]
+    assert [r.hit_token_limit for r in recs] == [False, True, False]
+    assert all(r.finish_reason is None for r in read_jsonl(tmp_path / "plain.jsonl", RunRecord))
+
+
+def test_cli_run_lists_token_limit_runs(tmp_path, monkeypatch):
+    import kasauti.cli as cli
+
+    v = tmp_path / "v.jsonl"
+    for x in VARIANTS:
+        append_jsonl(v, x)
+    monkeypatch.setattr(cli, "get_provider",
+                        lambda name, model=None: FinishMock({VARIANTS[2].text: "length"}))
+    res = CliRunner().invoke(app, ["run", "--variants", str(v), "--out", str(tmp_path / "r.jsonl")])
+    assert res.exit_code == 0
+    assert f"WARNING: {REPEATS} runs hit the output-token limit" in res.output
+    assert f"{VARIANTS[2].id} #0" in res.output and "finish_reason=length" in res.output
+
+
+def test_adapters_store_finish_reason(monkeypatch):
+    from kasauti.providers import gemini, groq
+
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setenv("GROQ_API_KEY", "k")
+    monkeypatch.setattr(gemini, "post_json", lambda *a, **k: {"candidates": [
+        {"content": {"parts": [{"text": "cut"}]}, "finishReason": "MAX_TOKENS"}]})
+    g = gemini.GeminiProvider()
+    assert g.generate("q") == "cut" and g.last_finish_reason == "MAX_TOKENS"
+
+    monkeypatch.setattr(groq, "post_json", lambda *a, **k: {"choices": [
+        {"message": {"content": None}, "finish_reason": "length"}]})
+    q = groq.GroqProvider()
+    with pytest.raises(RuntimeError, match="empty reply"):
+        q.generate("q")
+    assert q.last_finish_reason == "length"  # kept even when the call errors
+    assert q.params == {"reasoning_effort": "medium", "include_reasoning": False}  # defaults otherwise

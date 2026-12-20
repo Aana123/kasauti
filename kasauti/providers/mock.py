@@ -13,6 +13,7 @@ class MockProvider:
         self.model = model
         self.params: dict = {}
         self.quota: dict = {}
+        self.last_finish_reason: Optional[str] = None  # a fake model has none to report
         self.replies = replies or {}
 
     def generate(self, prompt: str, system: Optional[str] = None) -> str:

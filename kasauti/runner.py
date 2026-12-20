@@ -5,6 +5,11 @@ nothing left. Each call appends one RunRecord (errors included, so none go
 unrecorded). On the next invocation, run_ids that already have a successful
 record are skipped and errored ones are tried again. A RateLimitError stops
 the batch at once, since every further call would fail the same way.
+
+Only reviewed variants run. A translated variant needs equivalence_checked:
+true; the English variant (the human-written reference, never approved
+itself) runs only when every translated variant of its question is approved,
+so no question is ever half-run.
 """
 
 from __future__ import annotations
@@ -17,7 +22,7 @@ from typing import Callable, Iterable, Optional
 from kasauti.io import append_jsonl, read_jsonl
 from kasauti.providers import Provider
 from kasauti.providers.http import RateLimitError
-from kasauti.schema import RunRecord, ScriptRequest, Variant, make_run_id
+from kasauti.schema import RunRecord, ScriptRequest, Variant, VariantKind, make_run_id
 
 REPEATS = 2  # free-tier budget; see SPEC §8 call table
 
@@ -42,6 +47,21 @@ def load_variants(path: Path) -> list[Variant]:
     return [v for f in files for v in read_jsonl(f, Variant)]
 
 
+def unreviewed(variants: list[Variant]) -> dict[str, list[str]]:
+    """{question_id: [unapproved translated variant ids]} for questions that can't run yet."""
+    out: dict[str, list[str]] = {}
+    for v in variants:
+        if v.kind is not VariantKind.english and not v.equivalence_checked:
+            out.setdefault(v.question_id, []).append(v.id)
+    return out
+
+
+def token_limit_runs(out: Path) -> list[RunRecord]:
+    """Latest record per run_id that stopped on the output-token limit (reply cut off)."""
+    latest = {r.run_id: r for r in read_jsonl(out, RunRecord)}
+    return [r for r in latest.values() if r.hit_token_limit]
+
+
 def done_run_ids(out: Path) -> set[str]:
     return {r.run_id for r in read_jsonl(out, RunRecord) if r.error is None}
 
@@ -50,6 +70,7 @@ def done_run_ids(out: Path) -> set[str]:
 class RunSummary:
     planned: int = 0
     skipped: int = 0   # already had a successful record
+    unreviewed: dict = field(default_factory=dict)  # question_id -> unapproved variant ids, not run
     ok: int = 0
     errors: int = 0
     stopped: Optional[str] = None  # set when a RateLimitError ended the batch
@@ -71,13 +92,16 @@ def run_matrix(
     on_record: Optional[Callable[[RunRecord], None]] = None,
 ) -> RunSummary:
     """script_requests: only run variants with these requests (e.g. {none} for mitigation)."""
+    variants = list(variants)
     done = done_run_ids(out)
-    s = RunSummary()
+    s = RunSummary(unreviewed=unreviewed(variants))
     for v in variants:
         if script_requests is not None and v.script_request not in script_requests:
             continue
+        if v.question_id in s.unreviewed:
+            continue
         for i in range(repeats):
-            run_id = make_run_id(v.id, provider.name, provider.model, provider.params, system, i, tag)
+            run_id = make_run_id(v.id, provider.name, provider.model, provider.params, system, i, tag, v.text)
             s.planned += 1
             if run_id in done:
                 s.skipped += 1
@@ -99,6 +123,7 @@ def run_matrix(
                 response=response,
                 repeat_index=i,
                 latency_ms=latency_ms,
+                finish_reason=getattr(provider, "last_finish_reason", None),
                 error=format_error(error) if error else None,
                 tag=tag,
             )

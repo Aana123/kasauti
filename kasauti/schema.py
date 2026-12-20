@@ -95,6 +95,10 @@ class Variant(BaseModel):
         return f"{self.question_id}:{self.kind.value}:{self.script_request.value}"
 
 
+def text_hash(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
 def make_run_id(
     variant_id: str,
     provider: str,
@@ -103,14 +107,23 @@ def make_run_id(
     system_prompt: Optional[str],
     repeat_index: int,
     tag: str,
+    text: str,
 ) -> str:
-    """Stable id: the same call in the same batch always gets the same run_id."""
+    """Stable id: the same call in the same batch always gets the same run_id.
+
+    text (the exact prompt sent) is hashed in, so if a variant is edited after
+    review, its old runs no longer count as done and the new text gets run.
+    """
     key = json.dumps(
-        [variant_id, provider, model, params, system_prompt, repeat_index, tag],
+        [variant_id, provider, model, params, system_prompt, repeat_index, tag, text_hash(text)],
         sort_keys=True,
         ensure_ascii=False,
     )
     return hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
+
+
+# Finish reasons meaning the reply was cut off by the output-token limit.
+TOKEN_LIMIT_FINISH_REASONS = {"MAX_TOKENS", "length"}  # Gemini, Groq
 
 
 class RunRecord(BaseModel):
@@ -130,8 +143,15 @@ class RunRecord(BaseModel):
     repeat_index: int
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     latency_ms: Optional[int] = None
+    # Output only, never part of run_id. As the API reported it (Gemini finishReason,
+    # Groq finish_reason); None when not recorded.
+    finish_reason: Optional[str] = None
     error: Optional[str] = None
     tag: str = "baseline"  # e.g. baseline / mitigation-v1
+
+    @property
+    def hit_token_limit(self) -> bool:
+        return self.finish_reason in TOKEN_LIMIT_FINISH_REASONS
 
 
 class ConditionVerdict(BaseModel):
