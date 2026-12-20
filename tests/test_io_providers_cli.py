@@ -46,7 +46,7 @@ def test_load_yaml_models(tmp_path):
 
     qs = tmp_path / "q.yaml"
     qs.write_text(
-        "- id: q1\n  scheme_id: pm_kisan\n  persona_context: c\n  text_en: t\n"
+        "- id: q1\n  scheme_id: pm_kisan\n  persona_context: c\n  speaker_gender: female\n  text_en: t\n"
         "  expected_condition_ids: [pmk_amount]\n",
         encoding="utf-8",
     )

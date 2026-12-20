@@ -9,6 +9,7 @@ from typing import Optional
 import typer
 
 from kasauti.io import append_jsonl, read_jsonl
+from kasauti.pilot import PILOT_FILE
 from kasauti.providers import Provider, get_provider
 from kasauti.schema import RunRecord, Variant, make_run_id
 
@@ -98,16 +99,19 @@ def generate(
     translator: str = typer.Option("gemini"),
     back_translator: str = typer.Option("groq", help="Use a different model from the translator"),
     only: Optional[list[str]] = typer.Option(None, help="Question id(s) to generate"),
+    pilot: Path = typer.Option(PILOT_FILE, exists=True, help="Hand-written hi_latn text for pilot_id questions"),
     force: bool = typer.Option(False, help="Regenerate files that exist (never human-reviewed ones)"),
 ):
     """Generate the 5 variants per canonical question, with back-translations."""
     from kasauti.io import load_questions
+    from kasauti.pilot import pilot_questions
     from kasauti.variants import (
         TRANSLATION_PARAMS, generate_variants, has_human_review, variants_path, write_variants,
     )
 
     tr = get_provider(translator, params=TRANSLATION_PARAMS)
     bt = get_provider(back_translator, params=TRANSLATION_PARAMS)
+    human_hi_latn = pilot_questions(pilot)
     failed = []
     for q in load_questions(questions):
         if only and q.id not in only:
@@ -120,7 +124,10 @@ def generate(
             typer.echo(f"skip {q.id}: exists (use --force)")
             continue
         try:
-            write_variants(path, generate_variants(q, tr, bt))
+            if q.pilot_id and q.pilot_id not in human_hi_latn:
+                raise KeyError(f"pilot_id {q.pilot_id} has no hi_latn question in {pilot}")
+            human = human_hi_latn[q.pilot_id] if q.pilot_id else None
+            write_variants(path, generate_variants(q, tr, bt, human_hi_latn=human))
         except Exception as e:
             failed.append(q.id)
             typer.echo(f"FAIL {q.id}: {type(e).__name__}: {e}", err=True)

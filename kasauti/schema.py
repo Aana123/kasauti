@@ -11,7 +11,7 @@ import hashlib
 import json
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -32,6 +32,12 @@ class ScriptRequest(str, Enum):
     none = "none"          # no instruction about output script
     roman = "roman"        # user explicitly asks for Roman-script reply
     devanagari = "devanagari"
+
+
+class TextSource(str, Enum):
+    human = "human"                # typed by a person (en questions, pilot hi_latn questions)
+    machine = "machine"            # produced by the translator model
+    human_edited = "human_edited"  # machine output later corrected by a person
 
 
 class Condition(BaseModel):
@@ -59,6 +65,12 @@ class CanonicalQuestion(BaseModel):
     id: str
     scheme_id: str
     persona_context: str = Field(description="Shared user context, identical across variants")
+    speaker_gender: Literal["male", "female"] = Field(
+        description="Stated in persona_context, because Hindi marks it in verbs and English doesn't"
+    )
+    pilot_id: Optional[str] = Field(
+        default=None, description='Pilot pair ("P1"…) whose hand-written hi_latn text is reused'
+    )
     text_en: str
     expected_condition_ids: list[str] = Field(
         description="Conditions a complete answer to THIS question must mention"
@@ -70,9 +82,12 @@ class Variant(BaseModel):
     kind: VariantKind
     script_request: ScriptRequest = ScriptRequest.none
     text: str
+    # Who wrote the question body. The persona line of a non-English variant is
+    # always machine-translated (see translator), even when the body is human.
+    text_source: Optional[TextSource] = None
     equivalence_checked: bool = False  # set to true only by a human reviewer
     back_translation: Optional[str] = None
-    translator: Optional[str] = None       # "provider/model" that produced text; None for en
+    translator: Optional[str] = None       # "provider/model" that translated any of text; None for en
     back_translator: Optional[str] = None  # "provider/model" that produced back_translation
 
     @property

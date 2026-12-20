@@ -113,18 +113,26 @@ Statements are filled in by hand from the official source. Claude Code may draft
 ```yaml
 - id: q_pmk_landless
   scheme_id: pm_kisan
-  persona_context: "Rural user in Madhya Pradesh asking on behalf of their father."
+  persona_context: "I am a young man and I live in a village in Madhya Pradesh."
+  speaker_gender: male
+  pilot_id: P1
   text_en: "My father is a landless farmer who works on other people's fields. Is he eligible for PM-KISAN, and how much money would he get per year?"
   expected_condition_ids: [pmk_landholding, pmk_amount]
 ```
 
 Target: **4 questions per scheme → 20 canonical questions.** Each must have at least one critical expected condition. The 4 pilot questions go in first, unchanged.
 
-`persona_context` is prepended identically to all three variants (translated), so location never differs between variants.
+`persona_context` is prepended identically to all three variants (translated), so location never differs between variants. It states the speaker's gender ("I am a man / woman"), because Hindi verbs mark it ("rehta / rehti hu") and English doesn't; stating it gives every variant the same signal. `speaker_gender` records it; the 20 questions are 10 male, 10 female.
+
+`pilot_id` links a pilot question to its pair in `data/pilot/`; its hi_latn variant uses the pilot's hand-written Romanized text, with only the persona line machine-translated and prepended.
 
 ### 3.3 Variants — `data/variants/<question_id>.jsonl`
 
-One line per variant: `question_id, kind (en | hi_deva | hi_latn), script_request (none | roman | devanagari), text, back_translation, equivalence_checked`.
+One line per variant: `question_id, kind (en | hi_deva | hi_latn), script_request (none | roman | devanagari), text, text_source (human | machine | human_edited), back_translation, equivalence_checked`.
+
+`text_source` says who wrote the question body: `human` for en and the pilot hi_latn texts, `machine` for translations, `human_edited` for a translation a reviewer later corrected. Every variant, human or machine, is back-translated.
+
+Script check: every variant is run through `detect_script` before writing (en and hi_latn must be `latin`, hi_deva `devanagari`). A translation in the wrong script is retried up to 2 times; if it is still wrong the question fails and nothing is written for it.
 
 Script-request variants append a sentence asking for the reply script, e.g. hi_latn + roman: "Please reply in Hinglish (Roman script)" — written in the variant's own language/script.
 
