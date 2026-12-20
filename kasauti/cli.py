@@ -133,9 +133,61 @@ def generate(
             typer.echo(f"FAIL {q.id}: {type(e).__name__}: {e}", err=True)
             continue
         typer.echo(f"wrote {path}")
+    from kasauti.review import write_review_sheet
+
+    typer.echo(f"review sheet: {write_review_sheet(load_questions(questions), out)}")
     if failed:
         typer.echo(f"{len(failed)} failed: {', '.join(failed)} (re-run to resume)", err=True)
         raise typer.Exit(1)
+
+
+@app.command("review-sheet")
+def review_sheet(
+    questions: Path = typer.Option(Path("data/questions/canonical.yaml"), exists=True),
+    variants_dir: Path = typer.Option(Path("data/variants")),
+):
+    """Rebuild data/variants/REVIEW.md from the variant files."""
+    from kasauti.io import load_questions
+    from kasauti.review import write_review_sheet
+
+    typer.echo(f"wrote {write_review_sheet(load_questions(questions), variants_dir)}")
+
+
+@app.command()
+def review(
+    variant_id: str = typer.Argument(..., help="<question_id>:<kind>:<script_request>"),
+    approve: bool = typer.Option(False, "--approve", help="Set equivalence_checked: true"),
+    text: Optional[str] = typer.Option(None, help="Replace the text (marks human_edited, re-back-translates)"),
+    questions: Path = typer.Option(Path("data/questions/canonical.yaml"), exists=True),
+    variants_dir: Path = typer.Option(Path("data/variants")),
+    back_translator: str = typer.Option("groq"),
+):
+    """Show a variant; approve it, or replace its text. With neither flag, just show it."""
+    from kasauti.io import load_questions
+    from kasauti.review import ReviewError, _load, approve as do_approve, replace_text, write_review_sheet
+    from kasauti.variants import TRANSLATION_PARAMS, ScriptMismatch
+
+    if approve and text is not None:
+        typer.echo("use --approve or --text, not both: check the new back-translation first", err=True)
+        raise typer.Exit(1)
+    try:
+        if approve:
+            changed = [do_approve(variants_dir, variant_id)]
+        elif text is not None:
+            bt = get_provider(back_translator, params=TRANSLATION_PARAMS)
+            changed = replace_text(variants_dir, variant_id, text, bt)
+        else:
+            _, variants, i = _load(variants_dir, variant_id)
+            changed = [variants[i]]
+    except (ReviewError, ScriptMismatch) as e:
+        typer.echo(f"error: {e}", err=True)
+        raise typer.Exit(1)
+    for v in changed:
+        source = v.text_source.value if v.text_source else None
+        typer.echo(f"--- {v.id}  text_source={source}  equivalence_checked={v.equivalence_checked}")
+        typer.echo(f"text: {v.text}\nback: {v.back_translation}")
+    if approve or text is not None:
+        write_review_sheet(load_questions(questions), variants_dir)
 
 
 @app.command()
