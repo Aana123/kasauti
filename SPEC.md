@@ -39,7 +39,7 @@ kasauti/
       base.py          # Provider protocol (M1)
       mock.py          # deterministic fake model for tests (M1)
       gemini.py        # (M3)
-      groq.py          # (M3)
+      groq.py          # openai/gpt-oss-120b, fixed reasoning_effort (M3)
     variants.py        # generate + back-translate variants (M2)
     runner.py          # variant × model × repeat matrix (M3)
     evaluate.py        # LLM judge + refusal detection (M4)
@@ -135,6 +135,8 @@ Per canonical question: en/none, hi_deva/none, hi_latn/none, hi_latn/roman, hi_l
 Fields (see `schema.py`): `run_id, variant_id, question_id, variant_kind, script_request, provider, model, params, system_prompt, prompt, response, repeat_index, created_at, latency_ms, error, tag`.
 
 `run_id` = sha256 of (variant_id, provider, model, params, system_prompt, repeat_index, tag) truncated to 16 hex. Re-running the same matrix skips existing run_ids (resumable). Fields an API doesn't expose are stored as `null`, never invented.
+
+`response` is the final answer only. For reasoning models (gpt-oss on Groq, thinking Gemini models) the reasoning trace is never stored; the adapter requests it off where the API allows and drops it otherwise. Reasoning settings (e.g. `reasoning_effort`) are fixed for the study and recorded in `params`.
 
 ### 3.5 Evaluation — `evals/<tag>.jsonl`
 

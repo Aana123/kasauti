@@ -106,3 +106,46 @@ def test_cli_replay_unknown_run_id(tmp_path):
     runs.write_text("", encoding="utf-8")
     res = runner.invoke(app, ["replay", "deadbeef", "--runs", str(runs)])
     assert res.exit_code == 1
+
+
+def _groq_with_reply(monkeypatch, message, params=None):
+    from kasauti.providers import groq
+
+    sent = {}
+
+    def fake_post(url, payload, headers):
+        sent.update(payload)
+        return {"choices": [{"message": message, "finish_reason": "stop"}]}
+
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.delenv("GROQ_MODEL", raising=False)
+    monkeypatch.setattr(groq, "post_json", fake_post)
+    return groq.GroqProvider(params=params), sent
+
+
+def test_groq_stores_final_answer_not_reasoning(monkeypatch):
+    p, sent = _groq_with_reply(
+        monkeypatch,
+        {"content": "Haan, 6000 rupaye saal.", "reasoning": "The user asks about PM-KISAN..."},
+        params={"temperature": 0},
+    )
+    assert p.generate("PM-KISAN kitna deta hai?") == "Haan, 6000 rupaye saal."
+    assert p.model == "openai/gpt-oss-120b"
+    assert p.params == {"temperature": 0, "reasoning_effort": "medium", "include_reasoning": False}
+    assert sent["reasoning_effort"] == "medium" and sent["include_reasoning"] is False
+
+
+def test_groq_reasoning_effort_cannot_be_overridden(monkeypatch):
+    p, _ = _groq_with_reply(monkeypatch, {"content": "x"}, params={"reasoning_effort": "high"})
+    assert p.params["reasoning_effort"] == "medium"
+
+
+def test_groq_rejects_empty_or_leaked_reasoning(monkeypatch):
+    import pytest
+
+    p, _ = _groq_with_reply(monkeypatch, {"content": None, "reasoning": "thinking..."})
+    with pytest.raises(RuntimeError, match="empty reply"):
+        p.generate("q")
+    p, _ = _groq_with_reply(monkeypatch, {"content": "<|channel|>analysis<|message|>hmm"})
+    with pytest.raises(RuntimeError, match="reasoning-channel"):
+        p.generate("q")

@@ -1,4 +1,8 @@
-"""Llama via Groq's OpenAI-compatible chat completions API."""
+"""openai/gpt-oss-120b via Groq's OpenAI-compatible chat completions API.
+
+gpt-oss is a reasoning model. Only the final answer (message.content) is ever
+returned; the reasoning trace is not requested and, if present, is ignored.
+"""
 
 from __future__ import annotations
 
@@ -9,13 +13,21 @@ from kasauti.providers.http import post_json
 
 URL = "https://api.groq.com/openai/v1/chat/completions"
 
+# Fixed for the whole study so every run thinks with the same budget.
+# Both keys are sent with every call, so they land in RunRecord.params.
+REASONING_PARAMS = {"reasoning_effort": "medium", "include_reasoning": False}
+
+# Harmony-format channel markers; seeing one in content means reasoning leaked.
+_LEAK_MARKERS = ("<|channel|>", "<|start|>", "<|message|>")
+
 
 class GroqProvider:
     name = "groq"
 
     def __init__(self, model: Optional[str] = None, params: Optional[dict] = None):
-        self.model = model or os.environ.get("GROQ_MODEL") or "llama-3.3-70b-versatile"
-        self.params: dict = dict(params or {})  # merged into the request body
+        self.model = model or os.environ.get("GROQ_MODEL") or "openai/gpt-oss-120b"
+        # merged into the request body; callers may add keys but not change the reasoning settings
+        self.params: dict = {**(params or {}), **REASONING_PARAMS}
         self._key = os.environ.get("GROQ_API_KEY")
 
     def generate(self, prompt: str, system: Optional[str] = None) -> str:
@@ -25,7 +37,10 @@ class GroqProvider:
         messages.append({"role": "user", "content": prompt})
         payload = {"model": self.model, "messages": messages, **self.params}
         data = post_json(URL, payload, {"Authorization": f"Bearer {self._key}"})
+        # Never fall back to message.reasoning: content is the answer the user would see.
         text = data["choices"][0]["message"].get("content") or ""
         if not text:
             raise RuntimeError(f"empty reply, finish_reason={data['choices'][0].get('finish_reason')}")
+        if any(m in text for m in _LEAK_MARKERS):
+            raise RuntimeError("reply contains reasoning-channel markers; refusing to store it")
         return text
