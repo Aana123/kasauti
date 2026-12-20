@@ -113,7 +113,7 @@ def _groq_with_reply(monkeypatch, message, params=None):
 
     sent = {}
 
-    def fake_post(url, payload, headers):
+    def fake_post(url, payload, headers, **kw):
         sent.update(payload)
         return {"choices": [{"message": message, "finish_reason": "stop"}]}
 

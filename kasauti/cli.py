@@ -2,67 +2,52 @@
 
 from __future__ import annotations
 
-import time
 from pathlib import Path
 from typing import Optional
 
 import typer
 
-from kasauti.io import append_jsonl, read_jsonl
+from kasauti.io import read_jsonl
 from kasauti.pilot import PILOT_FILE
-from kasauti.providers import Provider, get_provider
-from kasauti.schema import RunRecord, Variant, make_run_id
+from kasauti.providers import get_provider
+from kasauti.providers.http import RateLimitError
+from kasauti.runner import REPEATS, call, format_error, format_quota, load_variants, run_matrix
+from kasauti.schema import RunRecord, ScriptRequest
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 
 
-def _call(provider: Provider, prompt: str, system: Optional[str]) -> tuple[str, int, Optional[str]]:
-    start = time.perf_counter()
-    try:
-        response, error = provider.generate(prompt, system), None
-    except Exception as e:  # recorded, never swallowed silently
-        response, error = "", f"{type(e).__name__}: {e}"
-    return response, round((time.perf_counter() - start) * 1000), error
-
-
 @app.command()
 def run(
-    variants: Path = typer.Option(..., exists=True, help="Variants JSONL"),
-    out: Path = typer.Option(..., help="RunRecord JSONL to append to"),
+    out: Path = typer.Option(..., help="RunRecord JSONL to append to (also used to resume)"),
+    variants: Path = typer.Option(Path("data/variants"), exists=True, help="Variants JSONL or directory"),
     provider: str = typer.Option("mock"),
     model: Optional[str] = typer.Option(None),
-    repeats: int = typer.Option(1, min=1),
+    repeats: int = typer.Option(REPEATS, min=1),
     tag: str = typer.Option("baseline"),
     system: Optional[str] = typer.Option(None, help="System prompt"),
+    script_request: Optional[list[ScriptRequest]] = typer.Option(
+        None, help="Only these script requests (repeatable); mitigation uses --script-request none"),
 ):
-    """Send each variant to a provider and append one RunRecord per call.
+    """Run variants × repeats on one provider. Resumable: re-run the same command until done.
 
-    Minimal M1 version; M3 adds resumability, rate-limit backoff and the full matrix.
+    Stops at the first rate-limit error and prints the remaining quota, so it can
+    be run once a day on a free tier.
     """
     p = get_provider(provider, model)
-    n = 0
-    for v in read_jsonl(variants, Variant):
-        for i in range(repeats):
-            response, latency_ms, error = _call(p, v.text, system)
-            append_jsonl(out, RunRecord(
-                run_id=make_run_id(v.id, p.name, p.model, p.params, system, i, tag),
-                variant_id=v.id,
-                question_id=v.question_id,
-                variant_kind=v.kind,
-                script_request=v.script_request,
-                provider=p.name,
-                model=p.model,
-                params=p.params,
-                system_prompt=system,
-                prompt=v.text,
-                response=response,
-                repeat_index=i,
-                latency_ms=latency_ms,
-                error=error,
-                tag=tag,
-            ))
-            n += 1
-    typer.echo(f"wrote {n} runs to {out}")
+    s = run_matrix(load_variants(variants), p, out, repeats=repeats, tag=tag, system=system,
+                   script_requests=set(script_request) if script_request else None)
+    typer.echo(f"{p.name}/{p.model} [{tag}]: {s.planned} planned, {s.skipped} already done, "
+               f"{s.ok} ok, {s.errors} errors this session -> {out}")
+    typer.echo(f"quota: {format_quota(s.quota)}")
+    if s.stopped:
+        typer.echo(f"stopped on rate limit: {s.stopped}", err=True)
+    if s.remaining:
+        typer.echo(f"{s.remaining} runs left; re-run the same command to resume.")
+        if s.stopped:
+            raise typer.Exit(2)
+    else:
+        typer.echo("all runs complete.")
 
 
 @app.command()
@@ -78,9 +63,9 @@ def replay(
     p = get_provider(record.provider, record.model)
     if p.params != record.params:
         typer.echo(f"warning: params differ: stored {record.params}, now {p.params}", err=True)
-    response, _, error = _call(p, record.prompt, record.system_prompt)
+    response, _, error = call(p, record.prompt, record.system_prompt)
     if error:
-        typer.echo(f"replay failed: {error}", err=True)
+        typer.echo(f"replay failed: {format_error(error)}", err=True)
         raise typer.Exit(1)
     typer.echo(f"--- original ({record.created_at})\n{record.response}")
     typer.echo(f"--- replay\n{response}")
@@ -182,6 +167,9 @@ def review(
     except (ReviewError, ScriptMismatch) as e:
         typer.echo(f"error: {e}", err=True)
         raise typer.Exit(1)
+    except RateLimitError as e:
+        typer.echo(f"rate limited, nothing written; try again after the quota resets: {e}", err=True)
+        raise typer.Exit(2)
     for v in changed:
         source = v.text_source.value if v.text_source else None
         typer.echo(f"--- {v.id}  text_source={source}  equivalence_checked={v.equivalence_checked}")

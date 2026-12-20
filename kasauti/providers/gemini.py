@@ -16,6 +16,7 @@ class GeminiProvider:
     def __init__(self, model: Optional[str] = None, params: Optional[dict] = None):
         self.model = model or os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash"
         self.params: dict = dict(params or {})  # sent as generationConfig
+        self.quota: dict = {}  # x-ratelimit-* headers from the latest response
         self._key = os.environ.get("GEMINI_API_KEY")
 
     def generate(self, prompt: str, system: Optional[str] = None) -> str:
@@ -26,7 +27,9 @@ class GeminiProvider:
             payload["systemInstruction"] = {"parts": [{"text": system}]}
         if self.params:
             payload["generationConfig"] = self.params
-        data = post_json(URL.format(model=self.model), payload, {"x-goog-api-key": self._key})
+        # Gemini sends no x-ratelimit-* headers, so quota stays empty.
+        data = post_json(URL.format(model=self.model), payload, {"x-goog-api-key": self._key},
+                         quota=self.quota)
         candidates = data.get("candidates") or []
         if not candidates:
             raise RuntimeError(f"no candidates: {data.get('promptFeedback')}")

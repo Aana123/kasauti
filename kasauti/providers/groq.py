@@ -28,6 +28,7 @@ class GroqProvider:
         self.model = model or os.environ.get("GROQ_MODEL") or "openai/gpt-oss-120b"
         # merged into the request body; callers may add keys but not change the reasoning settings
         self.params: dict = {**(params or {}), **REASONING_PARAMS}
+        self.quota: dict = {}  # x-ratelimit-* headers from the latest response
         self._key = os.environ.get("GROQ_API_KEY")
 
     def generate(self, prompt: str, system: Optional[str] = None) -> str:
@@ -36,7 +37,7 @@ class GroqProvider:
         messages = [{"role": "system", "content": system}] if system else []
         messages.append({"role": "user", "content": prompt})
         payload = {"model": self.model, "messages": messages, **self.params}
-        data = post_json(URL, payload, {"Authorization": f"Bearer {self._key}"})
+        data = post_json(URL, payload, {"Authorization": f"Bearer {self._key}"}, quota=self.quota)
         # Never fall back to message.reasoning: content is the answer the user would see.
         text = data["choices"][0]["message"].get("content") or ""
         if not text:

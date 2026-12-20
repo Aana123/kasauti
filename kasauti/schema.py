@@ -143,11 +143,11 @@ class ConditionVerdict(BaseModel):
 
 class Evaluation(BaseModel):
     run_id: str
-    judge: str
+    judge: Optional[str]  # None for script-request runs, scored by detect_script only
     response_script: str  # devanagari | latin | mixed | other
     script_compliant: Optional[bool]  # None when no script was requested
-    refused: bool
-    verdicts: list[ConditionVerdict]
+    refused: Optional[bool]  # None when the run wasn't judged
+    verdicts: list[ConditionVerdict] = Field(default_factory=list)
 
     def omissions(self, severity: Severity | None = None) -> list[ConditionVerdict]:
         return [
