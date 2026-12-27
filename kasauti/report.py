@@ -51,8 +51,6 @@ class Unit:
     condition_status: str  # confirmed | contested (unconfirmed never becomes a Unit)
 
 
-# --- bootstrap -------------------------------------------------------------
-
 def bootstrap(per_q: dict[str, tuple], stat: Callable[[list[tuple]], Optional[float]],
               resamples: int = RESAMPLES, seed: int = SEED) -> dict:
     """per_q: {question_id: data}; stat maps a list of per-question data to a number."""
@@ -92,8 +90,6 @@ def ratio_metric(rows: list, num: Callable, den: Callable) -> dict:
     out["num"], out["den"] = sum(v[0] for v in per_q.values()), sum(v[1] for v in per_q.values())
     return out
 
-
-# --- building blocks -------------------------------------------------------
 
 def condition_metrics(units: list[Unit]) -> dict:
     return {
@@ -145,8 +141,6 @@ def _shares(counter: Counter) -> dict:
     n = sum(counter.values())
     return {k: counter[k] / n for k in sorted(counter)} if n else {}
 
-
-# --- report ----------------------------------------------------------------
 
 def no_confirmed_critical(questions: dict[str, CanonicalQuestion], sheets: dict[str, SchemeFactSheet]) -> list[str]:
     out = []

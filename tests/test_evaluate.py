@@ -1,5 +1,7 @@
 import csv
 import json
+import shutil
+from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner
@@ -293,3 +295,46 @@ def test_cut_off_runs_are_never_judged_or_sampled(tmp_path):
     assert (s.truncated, s.judged, s.remaining) == (1, 0, 0)
     out = tmp_path / "to_label.csv"
     assert sample_labels([cut], QS, SHEETS, out) == {}  # no eligible run, so no provider to sample
+
+
+def test_cli_evaluate_exits_2_when_quota_stops_it(tmp_path, monkeypatch):
+    runs = tmp_path / "baseline.jsonl"
+    append_jsonl(runs, _run("r1", "Rs 5,000"))
+    monkeypatch.setattr("kasauti.cli.get_provider", lambda *a, **k: StubJudge(RateLimitError("daily")))
+    q = tmp_path / "q.yaml"
+    q.write_text(json.dumps([Q.model_dump()]), encoding="utf-8")
+    s = tmp_path / "schemes"
+    s.mkdir()
+    (s / "pmmvy.yaml").write_text(json.dumps(SHEET.model_dump(mode="json")), encoding="utf-8")
+    res = runner.invoke(app, ["evaluate", "--runs", str(runs), "--out", str(tmp_path / "e.jsonl"),
+                              "--questions", str(q), "--schemes", str(s)])
+    assert res.exit_code == 2
+    assert "stopped on rate limit: RateLimitError: daily" in res.output
+    assert "1 runs left to judge; re-run to resume." in res.output
+
+
+# --- stored study data -------------------------------------------------------
+
+STORED_RUNS, STORED_EVALS = Path("runs/baseline.jsonl"), Path("evals/baseline.jsonl")
+
+
+@pytest.mark.skipif(not STORED_EVALS.exists(), reason="no stored evaluations")
+def test_stored_judge_results_need_no_rejudging(tmp_path):
+    """label() still writes the stored "provider/model" text, and no stored verdict is judged again."""
+    from kasauti.io import load_fact_sheets, load_questions
+    from kasauti.providers import get_provider, label
+    from kasauti.runner import latest_runs
+
+    stored = {e.judge for e in read_jsonl(STORED_EVALS, Evaluation) if e.judge}
+    for s in stored:
+        name, model = s.split("/", 1)
+        assert label(get_provider(name, model)) == s
+
+    judged = {k for k, e in latest_evaluations(STORED_EVALS).items() if e.judge}
+    out = tmp_path / "e.jsonl"
+    shutil.copy(STORED_EVALS, out)
+    judge = StubJudge(*[RuntimeError("no call")] * 1000)
+    qs = {q.id: q for q in load_questions(Path("data/questions/canonical.yaml"))}
+    evaluate_runs(latest_runs(STORED_RUNS), qs, load_fact_sheets(Path("data/schemes")), judge, out)
+    called = {e.run_id for e in list(read_jsonl(out, Evaluation))[-len(judge.prompts):]} if judge.prompts else set()
+    assert not called & judged

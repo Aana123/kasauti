@@ -23,4 +23,9 @@ def get_provider(name: str, model: Optional[str] = None, params: Optional[dict] 
     raise ValueError(f"unknown provider: {name!r}")
 
 
-__all__ = ["Provider", "MockProvider", "get_provider"]
+def label(p: Provider) -> str:
+    """"provider/model", as stored in Variant.translator and Evaluation.judge."""
+    return f"{p.name}/{p.model}"
+
+
+__all__ = ["Provider", "MockProvider", "get_provider", "label"]

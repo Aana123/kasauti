@@ -48,7 +48,8 @@ def parse_pilot(text: str) -> list[dict]:
     return pairs
 
 
-def pilot_questions(path: Path = PILOT_FILE, kind: str = "hi_latn") -> dict[str, str]:
-    """{"P1": <exact question text>, ...} for one variant kind."""
+def pilot_questions(path: Path = PILOT_FILE) -> dict[str, str]:
+    """{"P1": <exact hi_latn question text>, ...}."""
     pairs = parse_pilot(Path(path).read_text(encoding="utf-8"))
-    return {_PAIR.match(p["label"]).group(1): p[(kind, "question")] for p in pairs if (kind, "question") in p}
+    key = ("hi_latn", "question")
+    return {_PAIR.match(p["label"]).group(1): p[key] for p in pairs if key in p}

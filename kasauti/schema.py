@@ -217,9 +217,3 @@ class Evaluation(BaseModel):
     # retried on the next `evaluate`, never patched.
     error: Optional[str] = None
     raw_judge_reply: Optional[str] = None  # kept only when the reply failed to parse
-
-    def omissions(self, severity: Severity | None = None) -> list[ConditionVerdict]:
-        return [
-            v for v in self.verdicts
-            if v.status != "covered" and (severity is None or v.severity == severity)
-        ]

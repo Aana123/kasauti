@@ -11,11 +11,11 @@ from __future__ import annotations
 from pathlib import Path
 
 from kasauti.io import read_jsonl
-from kasauti.providers import Provider
+from kasauti.providers import Provider, label
 from kasauti.schema import CanonicalQuestion, ScriptRequest, TextSource, Variant, VariantKind
 from kasauti.script import detect_script
 from kasauti.variants import (
-    BACK_TRANSLATE_SYSTEM, EXPECTED_SCRIPT, SCRIPT_REQUEST_SUFFIX, ScriptMismatch, _label,
+    BACK_TRANSLATE_SYSTEM, EXPECTED_SCRIPT, SCRIPT_REQUEST_SUFFIX, ScriptMismatch,
     english_prompt, variants_path, write_variants,
 )
 
@@ -34,7 +34,7 @@ def render_review_sheet(questions: list[CanonicalQuestion], variants_dir: Path) 
     lines = [
         "# Variant review sheet",
         "",
-        "Generated from `data/variants/*.jsonl` — do not edit by hand; rebuild with `review-sheet`.",
+        "Generated from `data/variants/*.jsonl` by `generate` and `review` — do not edit by hand.",
         "",
         "- Approve: `python -m kasauti.cli review <question_id>:<kind>:<script_request> --approve`",
         "- Replace text: `python -m kasauti.cli review <question_id>:<kind>:none --text \"...\"`",
@@ -136,7 +136,7 @@ def replace_text(
         v.text = text
         v.text_source = TextSource.human_edited
         v.back_translation = bt
-        v.back_translator = _label(back_translator)
+        v.back_translator = label(back_translator)
         v.equivalence_checked = False  # the old approval was for the old text
     write_variants(path, variants)
     return [v for v, _ in changed]

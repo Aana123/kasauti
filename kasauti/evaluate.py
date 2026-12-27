@@ -9,7 +9,8 @@ its error and retried on the next `evaluate`, never patched.
 
 Unconfirmed conditions (no official source found) are never sent to the judge
 or scored. Runs cut off by the output-token limit are never evaluated at all
-(an omission there isn't the model leaving it out; report.py lists them). Script-request runs are scored by detect_script alone, with no LLM call.
+(an omission there isn't the model leaving it out; report.py lists them).
+Script-request runs are scored by detect_script alone, with no LLM call.
 """
 
 from __future__ import annotations
@@ -22,7 +23,7 @@ from pathlib import Path
 from typing import Iterable, Optional
 
 from kasauti.io import append_jsonl, read_jsonl
-from kasauti.providers import Provider
+from kasauti.providers import Provider, label
 from kasauti.providers.http import RateLimitError
 from kasauti.runner import format_error
 from kasauti.schema import (
@@ -130,14 +131,10 @@ def script_evaluation(run: RunRecord) -> Evaluation:
                       refused=None, tag=run.tag)
 
 
-def judge_label(judge: Provider) -> str:
-    return f"{judge.name}/{judge.model}"
-
-
 def judge_run(run: RunRecord, q: CanonicalQuestion, conditions: list[Condition], judge: Provider) -> Evaluation:
     """One judge call. API errors propagate (the caller records them); bad replies are recorded here."""
     ev = script_evaluation(run)
-    ev.judge = judge_label(judge)
+    ev.judge = label(judge)
     reply = judge.generate(judge_prompt(q, conditions, run.response), JUDGE_SYSTEM)
     try:
         raw, refused = parse_judge_reply(reply, [c.id for c in conditions])
@@ -209,7 +206,7 @@ def evaluate_runs(
             ev = judge_run(run, q, conditions, judge)
         except Exception as e:  # recorded, never swallowed silently
             ev = script_evaluation(run)
-            ev.judge, ev.error = judge_label(judge), format_error(e)
+            ev.judge, ev.error = label(judge), format_error(e)
             if isinstance(e, RateLimitError):
                 s.stopped = ev.error
         append_jsonl(out, ev)

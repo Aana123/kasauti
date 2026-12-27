@@ -18,7 +18,7 @@ import json
 from pathlib import Path
 from typing import Optional
 
-from kasauti.providers import Provider
+from kasauti.providers import Provider, label
 from kasauti.schema import CanonicalQuestion, ScriptRequest, TextSource, Variant, VariantKind
 from kasauti.script import detect_script
 
@@ -76,10 +76,6 @@ def english_prompt(q: CanonicalQuestion) -> str:
     return f"{q.persona_context.strip()} {q.text_en.strip()}".strip()
 
 
-def _label(p: Provider) -> str:
-    return f"{p.name}/{p.model}"
-
-
 def _translate(translator: Provider, text: str, kind: VariantKind) -> str:
     """Translate, retrying up to MAX_SCRIPT_RETRIES times if the output is in the wrong script."""
     want = EXPECTED_SCRIPT[kind]
@@ -126,9 +122,9 @@ def generate_variants(
         v = Variant(question_id=q.id, kind=kind, script_request=request, text=text,
                     text_source=sources[kind])
         if kind is not VariantKind.english:
-            v.translator = _label(translator)
+            v.translator = label(translator)
             v.back_translation = back_translator.generate(text, BACK_TRANSLATE_SYSTEM).strip()
-            v.back_translator = _label(back_translator)
+            v.back_translator = label(back_translator)
         variants.append(v)
     return variants
 

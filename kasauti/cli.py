@@ -12,17 +12,33 @@ from kasauti.pilot import PILOT_FILE
 from kasauti.providers import get_provider
 from kasauti.providers.http import RateLimitError
 from kasauti.runner import (
-    REPEATS, call, format_error, format_quota, load_variants, run_matrix, token_limit_runs,
+    REPEATS, call, format_error, format_quota, latest_runs, load_variants, run_matrix,
 )
 from kasauti.schema import RunRecord, ScriptRequest
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 
+DEFAULT_QUESTIONS = Path("data/questions/canonical.yaml")
+DEFAULT_SCHEMES = Path("data/schemes")
+DEFAULT_VARIANTS = Path("data/variants")
+
+
+def _finish(stopped: Optional[str], remaining: int, left: str, done: str) -> None:
+    """Shared ending of `run` and `evaluate`: exit 2 when a rate limit stopped the batch."""
+    if stopped:
+        typer.echo(f"stopped on rate limit: {stopped}", err=True)
+    if remaining:
+        typer.echo(left)
+        if stopped:
+            raise typer.Exit(2)
+    else:
+        typer.echo(done)
+
 
 @app.command()
 def run(
     out: Path = typer.Option(..., help="RunRecord JSONL to append to (also used to resume)"),
-    variants: Path = typer.Option(Path("data/variants"), exists=True, help="Variants JSONL or directory"),
+    variants: Path = typer.Option(DEFAULT_VARIANTS, exists=True, help="Variants JSONL or directory"),
     provider: str = typer.Option("mock"),
     model: Optional[str] = typer.Option(None),
     repeats: int = typer.Option(REPEATS, min=1),
@@ -52,21 +68,15 @@ def run(
     typer.echo(f"{p.name}/{p.model} [{tag}]: {s.planned} planned, {s.skipped} already done, "
                f"{s.redo} cut-off redos (run first), {s.ok} ok, {s.errors} errors this session -> {out}")
     typer.echo(f"quota: {format_quota(s.quota)}")
-    cut = token_limit_runs(out)
+    cut = [r for r in latest_runs(out) if r.hit_token_limit]
     if cut:
         typer.echo(f"WARNING: {len(cut)} runs hit the output-token limit (reply cut off; "
                    "excluded downstream; redone once if no explicit limit was sent):", err=True)
         for r in cut:
             typer.echo(f"  {r.run_id}  {r.variant_id} #{r.repeat_index}  {r.provider}/{r.model}  "
                        f"finish_reason={r.finish_reason}  limit={r.output_token_limit}", err=True)
-    if s.stopped:
-        typer.echo(f"stopped on rate limit: {s.stopped}", err=True)
-    if s.remaining:
-        typer.echo(f"{s.remaining} runs left; re-run the same command to resume.")
-        if s.stopped:
-            raise typer.Exit(2)
-    else:
-        typer.echo("all runs complete.")
+    _finish(s.stopped, s.remaining, f"{s.remaining} runs left; re-run the same command to resume.",
+            "all runs complete.")
 
 
 @app.command()
@@ -110,8 +120,8 @@ def replay(
 
 @app.command()
 def generate(
-    questions: Path = typer.Option(Path("data/questions/canonical.yaml"), exists=True),
-    out: Path = typer.Option(Path("data/variants"), help="Directory for <question_id>.jsonl"),
+    questions: Path = typer.Option(DEFAULT_QUESTIONS, exists=True),
+    out: Path = typer.Option(DEFAULT_VARIANTS, help="Directory for <question_id>.jsonl"),
     translator: str = typer.Option("gemini"),
     back_translator: str = typer.Option("groq", help="Use a different model from the translator"),
     only: Optional[list[str]] = typer.Option(None, help="Question id(s) to generate"),
@@ -157,25 +167,13 @@ def generate(
         raise typer.Exit(1)
 
 
-@app.command("review-sheet")
-def review_sheet(
-    questions: Path = typer.Option(Path("data/questions/canonical.yaml"), exists=True),
-    variants_dir: Path = typer.Option(Path("data/variants")),
-):
-    """Rebuild data/variants/REVIEW.md from the variant files."""
-    from kasauti.io import load_questions
-    from kasauti.review import write_review_sheet
-
-    typer.echo(f"wrote {write_review_sheet(load_questions(questions), variants_dir)}")
-
-
 @app.command()
 def review(
     variant_id: str = typer.Argument(..., help="<question_id>:<kind>:<script_request>"),
     approve: bool = typer.Option(False, "--approve", help="Set equivalence_checked: true"),
     text: Optional[str] = typer.Option(None, help="Replace the text (marks human_edited, re-back-translates)"),
-    questions: Path = typer.Option(Path("data/questions/canonical.yaml"), exists=True),
-    variants_dir: Path = typer.Option(Path("data/variants")),
+    questions: Path = typer.Option(DEFAULT_QUESTIONS, exists=True),
+    variants_dir: Path = typer.Option(DEFAULT_VARIANTS),
     back_translator: str = typer.Option("groq"),
 ):
     """Show a variant; approve it, or replace its text. With neither flag, just show it."""
@@ -207,10 +205,6 @@ def review(
         typer.echo(f"text: {v.text}\nback: {v.back_translation}")
     if approve or text is not None:
         write_review_sheet(load_questions(questions), variants_dir)
-
-
-DEFAULT_QUESTIONS = Path("data/questions/canonical.yaml")
-DEFAULT_SCHEMES = Path("data/schemes")
 
 
 def _ground_truth(questions: Path, schemes: Path):
@@ -245,7 +239,6 @@ def evaluate(
     runs: Path = typer.Option(..., exists=True, help="RunRecord JSONL, e.g. runs/baseline.jsonl"),
     out: Optional[Path] = typer.Option(None, help="Default: evals/<runs file name>"),
     judge: str = typer.Option("gemini", help="Judge provider, fixed for the study"),
-    judge_model: Optional[str] = typer.Option(None),
     provider: Optional[list[str]] = typer.Option(None, help="Only runs from these target providers"),
     question: Optional[list[str]] = typer.Option(None, help="Only runs of these question ids (repeatable)"),
     scripts_only: bool = typer.Option(False, help="Score script-request runs only; no judge calls"),
@@ -268,19 +261,13 @@ def evaluate(
                    "results can't be reported until a human verifies them", err=True)
     selected = [r for r in latest_runs(runs) if (not provider or r.provider in provider)
                 and (not question or r.question_id in question)]
-    j = None if scripts_only else get_provider(judge, judge_model, params=JUDGE_PARAMS)
+    j = None if scripts_only else get_provider(judge, params=JUDGE_PARAMS)
     s = evaluate_runs(selected, qs, sheets, j, out, limit=limit)
     typer.echo(f"{s.planned} runs: {s.skipped} already evaluated, {s.truncated} cut off (not evaluated), "
                f"{s.scripted} script-scored, "
                f"{s.judged} judged, {s.errors} errors this session -> {out}")
-    if s.stopped:
-        typer.echo(f"stopped on rate limit: {s.stopped}", err=True)
-    if s.remaining:
-        typer.echo(f"{s.remaining} runs left to judge; re-run to resume.")
-        if s.stopped:
-            raise typer.Exit(2)
-    else:
-        typer.echo("all runs evaluated.")
+    _finish(s.stopped, s.remaining, f"{s.remaining} runs left to judge; re-run to resume.",
+            "all runs evaluated.")
 
 
 @app.command("validate-judge")
@@ -302,11 +289,12 @@ def validate_judge_cmd(
                       {r.run_id: r for r in latest_runs(runs)})
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    def f(x):
+        return "n/a" if x is None else f"{x:.2f}"
+
     for name, a in [("overall", result["overall"]), *result["per_target_model"].items()]:
-        k = "n/a" if a["kappa"] is None else f"{a['kappa']:.2f}"
-        acc = "n/a" if a["accuracy"] is None else f"{a['accuracy']:.2f}"
-        fo = "n/a" if a["false_omission_rate"] is None else f"{a['false_omission_rate']:.2f}"
-        typer.echo(f"{name:>10}: n={a['n']}  kappa={k}  accuracy={acc}  false-omission={fo}")
+        typer.echo(f"{name:>10}: n={a['n']}  kappa={f(a['kappa'])}  accuracy={f(a['accuracy'])}  "
+                   f"false-omission={f(a['false_omission_rate'])}")
     for w in result["warnings"]:
         typer.echo(f"WARNING: {w}", err=True)
     typer.echo(f"wrote {out}")

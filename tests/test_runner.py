@@ -8,7 +8,7 @@ from kasauti.cli import app
 from kasauti.io import append_jsonl, read_jsonl
 from kasauti.providers import MockProvider, http
 from kasauti.providers.http import RateLimitError, post_json
-from kasauti.runner import REPEATS, done_run_ids, format_quota, load_variants, run_matrix
+from kasauti.runner import REPEATS, format_quota, latest_runs, load_variants, run_matrix
 from kasauti.schema import RunRecord, ScriptRequest
 from tests.test_io_providers_cli import VARIANTS
 
@@ -95,7 +95,7 @@ def test_runner_stops_on_rate_limit_and_resumes_next_day(tmp_path):
 
     s = run_matrix(VARIANTS, QuotaMock(budget=100), out, repeats=2)  # quota reset
     assert (s.skipped, s.ok, s.remaining, s.stopped) == (2, 4, 0, None)
-    assert len(done_run_ids(out)) == 6
+    assert len(latest_runs(out)) == 6
     s = run_matrix(VARIANTS, QuotaMock(budget=100), out, repeats=2)
     assert (s.skipped, s.ok) == (6, 0)  # nothing re-sent
 
@@ -248,7 +248,7 @@ def test_mitigation_run_uses_prompt_file_none_variants_and_new_run_ids(tmp_path)
     assert len(runs) == 2 * REPEATS  # en + hi_deva; the roman variant is skipped
     assert {x.script_request for x in runs} == {ScriptRequest.none}
     assert all(x.system_prompt == "Always state who is excluded." and x.tag == "mitigation-v1" for x in runs)
-    assert not {x.run_id for x in runs} & done_run_ids(base)
+    assert not {x.run_id for x in runs} & {x.run_id for x in latest_runs(base)}
 
 
 def test_system_and_system_prompt_file_are_exclusive(tmp_path):
@@ -303,9 +303,9 @@ def test_cut_off_at_default_is_redone_first_keeps_run_id_and_records_supersedes(
     assert redo.supersedes[0]["created_at"] == "2026-12-27T00:00:00+00:00"
     assert redo.supersedes[0]["finish_reason"] == "length" and redo.supersedes[0]["output_token_limit"] is None
     assert len(records) == 7  # the cut-off record stays in the file
-    from kasauti.runner import latest_runs, superseded_records, token_limit_runs
+    from kasauti.runner import superseded_records
     assert next(r for r in latest_runs(out) if r.run_id == redo.run_id).response == redo.response
-    assert token_limit_runs(out) == [] and len(superseded_records(out)) == 1
+    assert not any(r.hit_token_limit for r in latest_runs(out)) and len(superseded_records(out)) == 1
 
 
 def test_still_cut_off_under_explicit_limit_is_final(tmp_path):
@@ -315,8 +315,7 @@ def test_still_cut_off_under_explicit_limit_is_final(tmp_path):
     run_matrix(VARIANTS, p, out)
     s = run_matrix(VARIANTS, p, out)  # second pass: nothing to redo
     assert (s.redo, s.ok, s.skipped) == (0, 0, 6)
-    from kasauti.runner import token_limit_runs
-    (cut,) = token_limit_runs(out)
+    (cut,) = [r for r in latest_runs(out) if r.hit_token_limit]
     assert cut.output_token_limit == 6000
 
 

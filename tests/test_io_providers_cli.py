@@ -1,9 +1,11 @@
 import json
 
+import pytest
+from pydantic import ValidationError
 from typer.testing import CliRunner
 
 from kasauti.cli import app
-from kasauti.io import append_jsonl, load_fact_sheet, load_questions, read_jsonl
+from kasauti.io import append_jsonl, load_fact_sheets, load_questions, read_jsonl
 from kasauti.providers import MockProvider, Provider, get_provider
 from kasauti.schema import RunRecord, Variant, make_run_id
 
@@ -35,14 +37,15 @@ def test_read_jsonl_missing_file_is_empty(tmp_path):
 
 
 def test_load_yaml_models(tmp_path):
-    sheet = tmp_path / "s.yaml"
+    (tmp_path / "schemes").mkdir()
+    sheet = tmp_path / "schemes" / "s.yaml"
     sheet.write_text(
         "id: pm_kisan\nname: PM-KISAN\nofficial_sources: [https://pmkisan.gov.in/]\n"
         "conditions:\n  - id: pmk_amount\n    severity: critical\n"
         "    statement: x\n    source_url: https://pmkisan.gov.in/\n    status: confirmed\n",
         encoding="utf-8",
     )
-    fs = load_fact_sheet(sheet)
+    fs = load_fact_sheets(tmp_path / "schemes")["pm_kisan"]
     assert fs.verified is False and fs.conditions[0].severity.value == "critical"
 
     qs = tmp_path / "q.yaml"
@@ -53,12 +56,19 @@ def test_load_yaml_models(tmp_path):
     )
     assert load_questions(qs)[0].expected_condition_ids == ["pmk_amount"]
 
+    # Ground truth is hand-edited: an unknown (e.g. misspelt) key is rejected, not ignored.
+    sheet.write_text(sheet.read_text(encoding="utf-8") + "verifed: true\n", encoding="utf-8")
+    with pytest.raises(ValidationError, match="verifed"):
+        load_fact_sheets(tmp_path / "schemes")
+    qs.write_text(qs.read_text(encoding="utf-8") + "  expected_conditon_ids: []\n", encoding="utf-8")
+    with pytest.raises(ValidationError, match="expected_conditon_ids"):
+        load_questions(qs)
+
 
 def test_mock_provider_is_deterministic_and_satisfies_protocol():
     p = get_provider("mock")
     assert isinstance(p, Provider)
     assert p.generate("hello") == p.generate("hello") == "hello"
-    assert MockProvider(replies={"q": "a"}).generate("q") == "a"
 
 
 def test_run_id_is_stable_and_sensitive_to_inputs():

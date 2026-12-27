@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Optional
 
 from kasauti.evaluate import latest_evaluations
 from kasauti.report import KIND_ORDER
@@ -25,10 +24,6 @@ from kasauti.schema import (
 from kasauti.script import detect_script, is_compliant
 
 SEVERITY_ORDER = {"critical": 0, "important": 1, "supplementary": 2}
-
-
-def en_counterpart(run: RunRecord, by_key: dict[tuple, RunRecord]) -> Optional[RunRecord]:
-    return by_key.get((run.tag, run.provider, run.question_id, run.repeat_index))
 
 
 def build_failures(
@@ -45,12 +40,11 @@ def build_failures(
         if r.hit_token_limit:
             continue  # cut off: not counted anywhere (listed in the report instead)
         q = questions[r.question_id]
-        en = en_counterpart(r, en_runs)
+        en = en_runs.get((r.tag, r.provider, r.question_id, r.repeat_index))
         base = {"run_id": r.run_id, "tag": r.tag, "provider": r.provider, "model": r.model,
                 "question_id": r.question_id, "scheme_id": q.scheme_id, "variant_kind": r.variant_kind.value,
                 "script_request": r.script_request.value, "repeat_index": r.repeat_index,
-                "en_run_id": en.run_id if en and en.run_id != r.run_id else None,
-                "truncated": r.hit_token_limit}
+                "en_run_id": en.run_id if en and en.run_id != r.run_id else None}
         if r.script_request is not ScriptRequest.none:
             script = detect_script(r.response)
             if not is_compliant(script, r.script_request.value):

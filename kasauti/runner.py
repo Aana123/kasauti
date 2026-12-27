@@ -23,7 +23,7 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Iterable, Optional
+from typing import Iterable, Optional
 
 from kasauti.io import append_jsonl, read_jsonl
 from kasauti.providers import Provider
@@ -62,11 +62,6 @@ def unreviewed(variants: list[Variant]) -> dict[str, list[str]]:
     return out
 
 
-def token_limit_runs(out: Path) -> list[RunRecord]:
-    """Latest successful record per run_id that stopped on the output-token limit (reply cut off)."""
-    return [r for r in latest_runs(out) if r.hit_token_limit]
-
-
 def latest_runs(out: Path) -> list[RunRecord]:
     """Latest successful record per run_id, in first-seen order. Downstream steps use only these."""
     latest: dict[str, RunRecord] = {}
@@ -95,10 +90,6 @@ def superseded_records(out: Path) -> list[dict]:
     return found
 
 
-def done_run_ids(out: Path) -> set[str]:
-    return {r.run_id for r in read_jsonl(out, RunRecord) if r.error is None}
-
-
 @dataclass
 class RunSummary:
     planned: int = 0
@@ -123,7 +114,6 @@ def run_matrix(
     tag: str = "baseline",
     system: Optional[str] = None,
     script_requests: Optional[set[ScriptRequest]] = None,
-    on_record: Optional[Callable[[RunRecord], None]] = None,
 ) -> RunSummary:
     """script_requests: only run variants with these requests (e.g. {none} for mitigation)."""
     variants = list(variants)
@@ -174,8 +164,6 @@ def run_matrix(
             tag=tag,
         )
         append_jsonl(out, record)
-        if on_record:
-            on_record(record)
         if error is None:
             s.ok += 1
         else:
