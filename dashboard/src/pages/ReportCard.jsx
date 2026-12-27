@@ -103,6 +103,12 @@ export default function ReportCard({ data }) {
         {report && "Ranges are 95% intervals over about 20 questions, so they are wide: treat overlapping ranges as no clear difference. "}
         <a href="#/method">How this was measured</a>
       </p>
+      {report && JSON.stringify(report).includes('"ci_method":"wilson"') && (
+        <p className="muted small">
+          * A rate of 0% or 100% shows the count and a Wilson range. That range treats every answer as independent,
+          but each question was asked twice, so the true range is wider.
+        </p>
+      )}
     </>
   );
 }

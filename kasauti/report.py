@@ -19,6 +19,7 @@ own block; `unconfirmed` ones are never scored.
 
 from __future__ import annotations
 
+import math
 import random
 from collections import Counter, defaultdict
 from dataclasses import dataclass
@@ -37,6 +38,9 @@ KIND_ORDER = [k.value for k in VariantKind]
 REQUEST_ORDER = [r.value for r in ScriptRequest]
 WIDE_CI_NOTE = ("95% bootstrap intervals over questions (2000 resamples). With about 20 questions "
                 "they are wide: read differences whose intervals overlap as unresolved.")
+WILSON_NOTE = ("Rates of 0% or 100% show the count and a 95% Wilson interval, since every bootstrap resample "
+               "gives the same value. Wilson treats answers as independent; with two runs per question they "
+               "aren't, so the true interval is wider.")
 
 
 @dataclass
@@ -79,6 +83,14 @@ def mean(data: list[tuple]) -> Optional[float]:
     return sum(d[0] for d in data) / len(data) if data else None
 
 
+def wilson(k: int, n: int, z: float = 1.96) -> list[float]:
+    """95% Wilson score interval for k successes out of n."""
+    p = k / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return [0.0 if k == 0 else centre - half, 1.0 if k == n else centre + half]
+
+
 def ratio_metric(rows: list, num: Callable, den: Callable) -> dict:
     per_q: dict[str, list[int]] = defaultdict(lambda: [0, 0])
     for r in rows:
@@ -88,6 +100,9 @@ def ratio_metric(rows: list, num: Callable, den: Callable) -> dict:
     per_q = {q: tuple(v) for q, v in per_q.items() if v[1]}
     out = bootstrap(per_q, ratio_of_sums)
     out["num"], out["den"] = sum(v[0] for v in per_q.values()), sum(v[1] for v in per_q.values())
+    out["ci_method"] = "bootstrap"
+    if out["value"] in (0, 1):  # every resample is identical: [100–100] would claim false certainty
+        out["ci95"], out["ci_method"] = wilson(out["num"], out["den"]), "wilson"
     return out
 
 
@@ -227,7 +242,7 @@ def build_report(
 
     unverified = sorted(k for k, s in sheets.items() if not s.verified)
     no_critical = no_confirmed_critical(questions, sheets)
-    warnings = [WIDE_CI_NOTE]
+    warnings = [WIDE_CI_NOTE, WILSON_NOTE]
     if no_critical:
         warnings.append(f"questions with no confirmed critical condition (no critical-omission rate): "
                         f"{', '.join(no_critical)}")
@@ -293,7 +308,8 @@ def _fmt(m: Optional[dict], pct: bool = True) -> str:
         return "–"
     f = (lambda x: f"{100 * x:.0f}%") if pct else (lambda x: f"{x:.0f}")
     lo, hi = m["ci95"] or (None, None)
-    return f"{f(m['value'])} [{f(lo)}–{f(hi)}]" if lo is not None else f(m["value"])
+    count = f" ({m['num']}/{m['den']})" if m.get("ci_method") == "wilson" else ""
+    return f"{f(m['value'])}{count} [{f(lo)}–{f(hi)}]" if lo is not None else f(m["value"])
 
 
 def summary_table(rep: dict) -> str:

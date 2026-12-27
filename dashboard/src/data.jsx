@@ -51,7 +51,12 @@ export function Metric({ m }) {
   return (
     <span className="metric">
       <span className="value">{pct(m.value)}</span>
-      {m.ci95 && <span className="ci">{pct(m.ci95[0])}–{pct(m.ci95[1])}</span>}
+      {m.ci95 && (
+        <span className="ci">
+          {m.ci_method === "wilson" && `${m.num}/${m.den} · `}{pct(m.ci95[0])}–{pct(m.ci95[1])}
+          {m.ci_method === "wilson" && "*"}
+        </span>
+      )}
     </span>
   );
 }

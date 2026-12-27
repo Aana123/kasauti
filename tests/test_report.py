@@ -174,3 +174,25 @@ def test_cut_off_replies_are_excluded_from_script_metrics_and_listed_with_supers
     assert sc["n_runs"] == 2 and sc["compliance"]["value"] == 0.5  # cut2 not counted
     assert {t["run_id"] for t in rep["truncated_runs"]} == {"cut", "cut2"}
     assert rep["superseded_records"] == [old]
+
+
+def test_wilson_interval_replaces_degenerate_bootstrap_at_0_and_100_percent():
+    from kasauti.report import WILSON_NOTE, _fmt, ratio_metric, wilson
+
+    lo, hi = wilson(40, 40)
+    assert hi == 1.0 and round(lo, 3) == 0.912  # standard 95% Wilson lower bound for 40/40
+    assert wilson(0, 40)[0] == 0.0 and round(wilson(0, 40)[1], 3) == 0.088
+    lo, hi = wilson(34, 40)
+    assert round(lo, 3) == 0.709 and round(hi, 3) == 0.929
+
+    class R:
+        def __init__(self, q, ok):
+            self.question_id, self.ok = q, ok
+
+    rows = [R(f"q{i % 20}", True) for i in range(40)]
+    m = ratio_metric(rows, lambda r: r.ok, lambda r: True)
+    assert (m["value"], m["num"], m["den"], m["ci_method"]) == (1.0, 40, 40, "wilson")
+    assert m["ci95"][0] < 1.0 and _fmt(m) == "100% (40/40) [91%–100%]"
+    mixed = ratio_metric(rows[:-1] + [R("q0", False)], lambda r: r.ok, lambda r: True)
+    assert mixed["ci_method"] == "bootstrap" and "(" not in _fmt(mixed)
+    assert "two runs per question" in WILSON_NOTE
