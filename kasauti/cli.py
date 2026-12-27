@@ -72,6 +72,7 @@ def run(
 def replay(
     run_id: str = typer.Argument(...),
     runs: Path = typer.Option(..., exists=True, help="RunRecord JSONL containing run_id"),
+    as_json: bool = typer.Option(False, "--json", help="Print one JSON object (used by the dashboard)"),
 ):
     """Re-send one stored RunRecord with the same provider, model and system prompt."""
     record = next((r for r in read_jsonl(runs, RunRecord) if r.run_id == run_id), None)
@@ -81,7 +82,18 @@ def replay(
     p = get_provider(record.provider, record.model)
     if p.params != record.params:
         typer.echo(f"warning: params differ: stored {record.params}, now {p.params}", err=True)
-    response, _, error = call(p, record.prompt, record.system_prompt)
+    response, latency_ms, error = call(p, record.prompt, record.system_prompt)
+    if as_json:
+        import json
+
+        typer.echo(json.dumps({
+            "run_id": run_id, "provider": record.provider, "model": record.model,
+            "original": record.response, "original_created_at": record.created_at,
+            "replay": None if error else response, "error": format_error(error) if error else None,
+            "identical": None if error else response == record.response, "latency_ms": latency_ms,
+            "finish_reason": getattr(p, "last_finish_reason", None),
+        }, ensure_ascii=False))
+        raise typer.Exit(1 if error else 0)
     if error:
         typer.echo(f"replay failed: {format_error(error)}", err=True)
         raise typer.Exit(1)
@@ -322,6 +334,21 @@ def report(
     out.write_text(json.dumps(rep, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     typer.echo(summary_table(rep))
     typer.echo(f"\nwrote {out}")
+
+
+@app.command("export-dashboard")
+def export_dashboard(
+    runs: Optional[list[Path]] = typer.Option(None, help="Run files (default: every runs/*.jsonl)"),
+    out: Path = typer.Option(Path("dashboard/public/data")),
+    questions: Path = typer.Option(DEFAULT_QUESTIONS, exists=True),
+    schemes: Path = typer.Option(DEFAULT_SCHEMES, exists=True),
+):
+    """Export reports, runs, evaluations, failures and fact sheets for the dashboard."""
+    from kasauti.export import export
+
+    qs, sheets = _ground_truth(questions, schemes)
+    counts = export(out, runs or sorted(Path("runs").glob("*.jsonl")), qs, sheets)
+    typer.echo(", ".join(f"{v} {k}" for k, v in counts.items()) + f" -> {out}")
 
 
 if __name__ == "__main__":
