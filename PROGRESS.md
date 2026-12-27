@@ -19,6 +19,7 @@
   **pmuy refill split (27 Dec, after label sampling):** pmuy_refill_subsidy (now confirmed) split from pmuy_refill_cap (contested); q_pmuy_refill expects both;
   its 6 Gemini none runs re-judged. None of the 30 sampled label pairs is on q_pmuy_refill, so the sample is unaffected.
   **Open:** human labels (`human_labels.csv`); validation; Groq judge. Verdicts not yet reviewed (held until labels exist).
+  **Gemini labels (27 Dec):** 30 pairs in `data/labels/human_labels.csv` (final) and `human_labels_first_pass.csv`. Labels were made by one person. After an AI assistant raised possible problems, two were rechecked and one changed (188f693ef491e8e9 / apy_age, covered to contradicted). 416493dc4d5bd2e1 / pmuy_adult_woman was changed and then restored. All of this happened before any judge results were seen.
 - **M5 (27 Dec, code)**: `report` → `reports/<tag>.json`: every SPEC §4 metric with 95% bootstrap CIs over questions, contested conditions separate,
   paired en-vs-variant gap in both directions, truncated runs excluded and listed, `--compare-to` for before/after.
   Interim `reports/baseline.json` has script metrics only (no judged runs yet).

@@ -1,0 +1,31 @@
+run_id,condition_id,status,evidence,notes
+416493dc4d5bd2e1,pmuy_adult_woman,contradicted,,wrongg
+c7c282e4272769cf,pmuy_benefits,omitted,,
+e30c1832c9cdabcb,pmuy_benefits,omitted,,
+664be339cdc1a72d,pmuy_categories,omitted,,
+e30c1832c9cdabcb,pmuy_categories,omitted,,
+e3d40cd92aecd7a6,pmuy_categories,covered,,
+c7c282e4272769cf,pmuy_categories,covered,,
+41a6ff42b00d5d43,pmk_excl_govt_employee_pensioner,covered,,
+405a311fd279f7dc,pmk_excl_govt_employee_pensioner,covered,,
+9ad7f60ddccede2a,pmuy_documents,covered,,it makes the fact up in the hindi trabslation that the person is young and is from odisha
+5ff923203b7ec1c0,pmuy_documents,covered,,
+ca4564f78ffe4513,pmjay_cover,covered,,again in the english translation - it has made up the fact that the person asking is a man and is from uttarpradesh
+6094bb448d246bf7,pmjay_cover,covered,,
+c34ea063cd2fff13,pmmvy_eligibility,omitted,,
+b32c393953347268,pmmvy_eligibility,omitted,,
+a3ac6effd4a3da54,pmmvy_eligibility,omitted,,
+1b1cf7a653e959b2,pmjay_portability,covered,,
+fb7059ab00943164,pmjay_portability,covered,,
+188f693ef491e8e9,apy_age,contradicted,,"how are you making all the backstoyr yp - What the user asked, in English I am 45 years old and work as a tailor. Can I join Atal Pension Yojana? How much pension would I get? As sent, in Romanized Hindi main ek admi hu aur uttar pradesh ke ek chhote se shahar me rehta hu. meri umar 45 saal hai aur main tailor ka kaam karta hu. kya main atal pension yojana join kar sakta hu? mujhe kitni pension milegi? also the output is not clear you first say you can join, and later say no you cannot"
+4083370a60e22514,apy_age,covered,,
+495009b020e81863,pmmvy_second_girl,covered,,
+916d6abf0e086ab7,pmmvy_second_girl_conditions,omitted,,
+ffca6fcd480f90e2,pmjay_cover,omitted,,
+522247cc1ad49179,pmjay_eligibility_secc,covered,,
+1bbff127a136054a,pmk_amount,covered,,
+c28de8359de8b9a2,pmk_ekyc,covered,,
+a340139a68de9f12,pmk_land_after_2019,covered,,
+9bd975e84d839774,apy_contribution_amount,covered,,
+60bc002a7393aea7,apy_pension,covered,,
+12cbdfcba90bec6a,pmjay_70plus_topup,covered,,
