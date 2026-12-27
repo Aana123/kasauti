@@ -7,7 +7,8 @@ an exact substring is downgraded to omitted and flagged. A reply that isn't
 valid JSON, or misses or adds a condition_id, is a failed call: recorded with
 its error and retried on the next `evaluate`, never patched.
 
-Script-request runs are scored by detect_script alone, with no LLM call.
+Unconfirmed conditions (no official source found) are never sent to the judge
+or scored. Script-request runs are scored by detect_script alone, with no LLM call.
 """
 
 from __future__ import annotations
@@ -65,6 +66,11 @@ def expected_conditions(q: CanonicalQuestion, sheets: dict[str, SchemeFactSheet]
     if missing:
         raise KeyError(f"{q.id}: expected conditions not in {q.scheme_id} fact sheet: {missing}")
     return [by_id[cid] for cid in q.expected_condition_ids]
+
+
+def scored_conditions(q: CanonicalQuestion, sheets: dict[str, SchemeFactSheet]) -> list[Condition]:
+    """Expected conditions the judge grades: confirmed and contested, never unconfirmed."""
+    return [c for c in expected_conditions(q, sheets) if c.scored]
 
 
 def judge_prompt(q: CanonicalQuestion, conditions: list[Condition], response: str) -> str:
@@ -177,18 +183,25 @@ def evaluate_runs(
     s = EvalSummary()
     for run in runs:
         s.planned += 1
-        if run.run_id in done:
-            s.skipped += 1
-            continue
         if run.script_request is not ScriptRequest.none:
-            append_jsonl(out, script_evaluation(run))
-            s.scripted += 1
+            if run.run_id in done:
+                s.skipped += 1
+            else:
+                append_jsonl(out, script_evaluation(run))
+                s.scripted += 1
+            continue
+        q = questions[run.question_id]
+        conditions = scored_conditions(q, sheets)
+        prior = done.get(run.run_id)
+        # Done only if it graded exactly today's scored conditions; a changed
+        # expected-condition list or fact-sheet status means judging again.
+        if prior and prior.judge and sorted(v.condition_id for v in prior.verdicts) == sorted(c.id for c in conditions):
+            s.skipped += 1
             continue
         if judge is None or s.stopped or (limit is not None and s.judged + s.errors >= limit):
             continue
-        q = questions[run.question_id]
         try:
-            ev = judge_run(run, q, expected_conditions(q, sheets), judge)
+            ev = judge_run(run, q, conditions, judge)
         except Exception as e:  # recorded, never swallowed silently
             ev = script_evaluation(run)
             ev.judge, ev.error = judge_label(judge), format_error(e)

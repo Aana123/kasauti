@@ -1,6 +1,7 @@
 """Sample (run, condition) pairs for human labelling (SPEC §5 validation).
 
-Pairs are drawn at random from script_request=none runs, before any judge
+Pairs are drawn at random from script_request=none runs and confirmed
+conditions only (contested and unconfirmed ones have no single right answer), before any judge
 prompt tuning, a fixed number per target model. Sampling is additive: run it
 again later (e.g. once the Groq baseline is complete) and it tops up each
 model to its quota without touching rows already in the file. The human copies
@@ -15,7 +16,7 @@ from pathlib import Path
 from typing import Iterable, Optional
 
 from kasauti.evaluate import expected_conditions
-from kasauti.schema import CanonicalQuestion, RunRecord, SchemeFactSheet, ScriptRequest
+from kasauti.schema import CanonicalQuestion, ConditionStatus, RunRecord, SchemeFactSheet, ScriptRequest
 
 COLUMNS = [
     "run_id", "condition_id", "status", "evidence", "notes",
@@ -67,7 +68,8 @@ def sample_labels(
             if r.provider != provider:
                 continue
             q = questions[r.question_id]
-            pairs += [(r, c) for c in expected_conditions(q, sheets) if (r.run_id, c.id) not in taken]
+            pairs += [(r, c) for c in expected_conditions(q, sheets)
+                      if c.status is ConditionStatus.confirmed and (r.run_id, c.id) not in taken]
         pairs.sort(key=lambda rc: (rc[0].run_id, rc[1].id))  # file order never changes the sample
         need = max(0, per_model - have.get(provider, 0))
         chosen = rng.sample(pairs, min(need, len(pairs)))

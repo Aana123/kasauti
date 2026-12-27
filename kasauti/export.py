@@ -61,14 +61,14 @@ def build_failures(
         en_ev = evals.get(en.run_id) if en else None
         en_status = {v.condition_id: v.status for v in en_ev.verdicts} if en_ev else {}
         for v in ev.verdicts:
-            if v.status == "covered":
-                continue
             c = conditions[v.condition_id]
+            if v.status == "covered" or not c.scored:
+                continue
             en_covered = None if r.variant_kind is VariantKind.english or not en_status else \
                 en_status.get(v.condition_id) == "covered"
             out.append({**base, "type": v.status, "id": f"{r.run_id}:{v.condition_id}",
                         "condition_id": v.condition_id, "severity": v.severity.value,
-                        "contested": c.contested, "evidence": v.evidence, "reason": v.reason,
+                        "condition_status": c.status.value, "evidence": v.evidence, "reason": v.reason,
                         "flag": v.flag, "en_covered": en_covered})
     kind_rank = {k: i for i, k in enumerate(KIND_ORDER)}
     out.sort(key=lambda f: (f.get("en_covered") is not True, SEVERITY_ORDER.get(f.get("severity"), 3),

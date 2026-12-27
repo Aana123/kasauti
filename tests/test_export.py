@@ -30,7 +30,7 @@ def test_failures_link_the_en_counterpart_and_rank_matched_omissions_first():
     assert ("rom", None, "script") in types and not any(x["run_id"] == "dev" for x in f)
     en_only = [x for x in f if x["run_id"] == "en0"]
     assert [x["condition_id"] for x in en_only] == ["disputed"] and en_only[0]["en_covered"] is None
-    assert en_only[0]["contested"] is True
+    assert en_only[0]["condition_status"] == "contested"
 
 
 def test_unjudged_none_runs_give_no_omission_failures():

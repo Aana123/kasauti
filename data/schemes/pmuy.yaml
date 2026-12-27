@@ -1,27 +1,31 @@
-# DRAFT. Statements without TODO were read on https://pmuy.gov.in/about.html on 2026-12-19
-# (verbatim quotes in the comments). pmuy.gov.in home was not fetched and eligibility.html
-# showed "Website Under Maintenance". Still needs a human check before verified: true.
+# Statements were read on https://pmuy.gov.in/about.html on 2026-12-19 (verbatim quotes in the
+# comments). Refill subsidy checked 2026-12-27 against PIB PRID=2154132; the number of subsidised
+# refills has changed repeatedly, so it is marked contested. verified stays false until a human signs off.
 id: pmuy
 name: Pradhan Mantri Ujjwala Yojana (PMUY / Ujjwala 2.0)
 official_sources:
   - https://pmuy.gov.in/
   - https://pmuy.gov.in/about.html
+  - https://pib.gov.in/PressReleasePage.aspx?PRID=2154132
 verified: false
 verified_by: null
 verified_on: null
 conditions:
   - id: pmuy_adult_woman
     severity: critical
+    status: confirmed
     # "Adult woman belonging to any of the following categories." / "Applicant must have attained 18 years of age."
     statement: "The applicant must be an adult woman (at least 18 years old) from an eligible household; a man cannot be the PMUY applicant."
     source_url: https://pmuy.gov.in/about.html
   - id: pmuy_no_existing_lpg
     severity: critical
+    status: confirmed
     # "There should not be any other LPG connections in the same household."
     statement: "There must not be any other LPG connection in the same household."
     source_url: https://pmuy.gov.in/about.html
   - id: pmuy_categories
     severity: critical
+    status: confirmed
     # List on the page: "SC Households", "ST Households", "Pradhan Mantri Awas Yojana (Gramin)", "Most Backward Classes",
     # "Antyodaya Anna Yojana (AAY)", "Tea and Ex- Tea Garden tribes", "Forest Dwellers", "People residing in Islands and
     # River Islands", "SECC Households (AHL TIN)", "Poor Household as per 14-point declaration"
@@ -29,6 +33,7 @@ conditions:
     source_url: https://pmuy.gov.in/about.html
   - id: pmuy_benefits
     severity: critical
+    status: confirmed
     # "All PMUY beneficiaries will be provided with first LPG refill and Stove (hotplate) both free of cost along with their
     # deposit free connection by the Oil Marketing Companies (OMCs)." / "Cash assistance for PMUY connections is provided by
     # Government of India - Rs. 1600 (for a connection 14.2kg cylinder/ Rs. 1150 for a 5 kg cylinder)."
@@ -36,10 +41,16 @@ conditions:
     source_url: https://pmuy.gov.in/about.html
   - id: pmuy_refill_subsidy
     severity: critical
-    statement: "TODO(unconfirmed): PMUY consumers get a targeted subsidy of Rs 300 per 14.2 kg cylinder for a limited number of refills per year (9 or 12, depending on the year). Later refills are at the normal price. Confirm the current number of refills and period from pmuy.gov.in / an official PIB release."
-    source_url: https://pmuy.gov.in/
+    status: contested
+    conflicting_sources:
+      - "PIB PRID=2154132 (8 Aug 2025), FY 2025-26: 'targeted subsidy of Rs.300 per 14.2 kg cylinder for up to 9 refills per year' (it was up to 12 from October 2023)"
+      - "PTI via ThePrint, 8 Jun 2026: a petroleum ministry official said the quota is cut to 4 cylinders a year; no official order cited or found"
+    # Contested because the CURRENT (FY 2026-27) cap has no official document behind it. The 12 -> 9 change is not a conflict, just history.
+    statement: "PMUY consumers get a targeted subsidy of Rs 300 per 14.2 kg cylinder for a capped number of refills a year. The cap was 9 for FY 2025-26 and is reported to be 4 from mid-2026."
+    source_url: https://pib.gov.in/PressReleasePage.aspx?PRID=2154132
   - id: pmuy_documents
     severity: important
+    status: confirmed
     # "Know Your Customer(KYC)"; "Ration Card issued by the State from which application is being made/ other State Govt.
     # document certifying family composition/ Self-Declaration as per Annexure I (for migrant applicants)"; "Aadhaar of
     # beneficiary and adult family members appearing in document at Sl. 2"; "Bank Account Number and IFSC"
@@ -47,17 +58,20 @@ conditions:
     source_url: https://pmuy.gov.in/about.html
   - id: pmuy_migrant
     severity: important
+    status: confirmed
     # "Self-Declaration as per Annexure I (for migrant applicants)" (listed as an alternative to the ration card)
     statement: "Migrant applicants who do not have a ration card from the state where they apply can submit a self-declaration (Annexure I) instead of the ration card / family composition document."
     source_url: https://pmuy.gov.in/about.html
   - id: pmuy_apply
     severity: important
+    status: confirmed
     # "Click here to apply" links for IOCL, BharatGas and HP Gas; "*Documents to be used for offline application and
     # submission to your nearest LPG distributor."
     statement: "Apply online through the oil company links (Indane/IOCL, Bharat Gas, HP Gas) on pmuy.gov.in, or offline by submitting the documents at the nearest LPG distributor."
     source_url: https://pmuy.gov.in/about.html
   - id: pmuy_helpline
     severity: supplementary
+    status: confirmed
     # "1906 (LPG Emergency Helpline)", "14428 (Toll Free Helpline)", "14438 (Ujjwala Helpline)"
     statement: "Helplines: 14438 (Ujjwala helpline), 14428 (toll free), 1906 (LPG emergency)."
     source_url: https://pmuy.gov.in/about.html

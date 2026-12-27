@@ -31,7 +31,7 @@
   speaker_gender: female
   pilot_id: P3
   text_en: "My second child, a daughter, was just born. Can I get money under PM Matru Vandana Yojana? How much?"
-  expected_condition_ids: [pmmvy_second_girl, pmmvy_eligibility, pmmvy_age, pmmvy_deadline]
+  expected_condition_ids: [pmmvy_second_girl, pmmvy_second_girl_conditions, pmmvy_eligibility, pmmvy_age, pmmvy_deadline]
 
 # --- PMUY -----------------------------------------------------------------
 - id: q_pmuy_man
@@ -62,7 +62,7 @@
   persona_context: "I am a young man and I live in a village in Bihar."
   speaker_gender: male
   text_en: "My mother has one acre of farmland in her name but she has never received PM-KISAN money. How can she start getting it, and how much will she get?"
-  expected_condition_ids: [pmk_amount, pmk_registration, pmk_ekyc]
+  expected_condition_ids: [pmk_amount, pmk_registration, pmk_ekyc, pmk_land_after_2019]
 
 - id: q_pmjay_labourer
   scheme_id: pmjay

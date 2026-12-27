@@ -8,9 +8,11 @@ Intervals resample questions, not runs: runs of the same question aren't
 independent. With ~20 questions they are wide, and the report says so.
 
 Excluded from condition metrics, and listed: runs cut off by the output-token
-limit (an omission there isn't the model leaving it out). Contested conditions
-(fact-sheet `contested: true`) are kept out of the headline numbers and
-reported in their own block.
+limit (an omission there isn't the model leaving it out).
+
+Condition status (fact sheets): only `confirmed` conditions count in the main
+metrics; `contested` ones (official sources disagree) are reported in their
+own block; `unconfirmed` ones are never scored.
 """
 
 from __future__ import annotations
@@ -23,7 +25,7 @@ from typing import Callable, Optional
 
 from kasauti.evaluate import NOT_FOUND
 from kasauti.schema import (
-    CanonicalQuestion, Evaluation, RunRecord, SchemeFactSheet, ScriptRequest, VariantKind,
+    CanonicalQuestion, ConditionStatus, Evaluation, RunRecord, SchemeFactSheet, ScriptRequest, VariantKind,
 )
 from kasauti.script import detect_script, is_compliant
 
@@ -44,7 +46,7 @@ class Unit:
     condition_id: str
     severity: str
     status: str
-    contested: bool
+    condition_status: str  # confirmed | contested (unconfirmed never becomes a Unit)
 
 
 # --- bootstrap -------------------------------------------------------------
@@ -144,6 +146,16 @@ def _shares(counter: Counter) -> dict:
 
 # --- report ----------------------------------------------------------------
 
+def no_confirmed_critical(questions: dict[str, CanonicalQuestion], sheets: dict[str, SchemeFactSheet]) -> list[str]:
+    out = []
+    for q in questions.values():
+        by_id = {c.id: c for c in sheets[q.scheme_id].conditions}
+        if not any(by_id[c].status is ConditionStatus.confirmed and by_id[c].severity.value == "critical"
+                   for c in q.expected_condition_ids):
+            out.append(q.id)
+    return sorted(out)
+
+
 def build_report(
     runs: list[RunRecord],
     evals: dict[str, Evaluation],
@@ -162,13 +174,14 @@ def build_report(
     flagged = Counter()
     for r in judged:
         for v in evals[r.run_id].verdicts:
-            if v.condition_id not in questions[r.question_id].expected_condition_ids:
+            c = conditions[v.condition_id]
+            if v.condition_id not in questions[r.question_id].expected_condition_ids or not c.scored:
                 continue
             units.append(Unit(r.provider, r.variant_kind.value, r.question_id, v.condition_id,
-                              v.severity.value, v.status, conditions[v.condition_id].contested))
+                              v.severity.value, v.status, c.status.value))
             flagged[(r.provider, r.variant_kind.value)] += v.flag == NOT_FOUND
-    headline = [u for u in units if not u.contested]
-    contested = [u for u in units if u.contested]
+    headline = [u for u in units if u.condition_status == ConditionStatus.confirmed.value]
+    contested = [u for u in units if u.condition_status == ConditionStatus.contested.value]
 
     models = {r.provider: r.model for r in runs}
     groups, contested_groups, gaps = [], [], []
@@ -216,7 +229,11 @@ def build_report(
                 })
 
     unverified = sorted(k for k, s in sheets.items() if not s.verified)
+    no_critical = no_confirmed_critical(questions, sheets)
     warnings = [WIDE_CI_NOTE]
+    if no_critical:
+        warnings.append(f"questions with no confirmed critical condition (no critical-omission rate): "
+                        f"{', '.join(no_critical)}")
     if unverified:
         warnings.append(f"fact sheets not verified by a human: {', '.join(unverified)}; "
                         "condition metrics are provisional")
@@ -232,6 +249,7 @@ def build_report(
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "judge": judges[0] if len(judges) == 1 else (judges or None),
         "fact_sheets_verified": {k: s.verified for k, s in sorted(sheets.items())},
+        "questions_without_confirmed_critical": no_critical,
         "warnings": warnings,
         "counts": {p: {"runs": sum(r.provider == p for r in runs),
                        "none_runs": sum(r.provider == p for r in none_runs),

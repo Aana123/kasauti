@@ -12,15 +12,17 @@ from kasauti.schema import (
 runner = CliRunner()
 
 SHEET = SchemeFactSheet(id="s", name="S", official_sources=["u"], conditions=[
-    Condition(id="crit", severity="critical", statement="x", source_url="u"),
-    Condition(id="imp", severity="important", statement="y", source_url="u"),
-    Condition(id="disputed", severity="critical", statement="z", source_url="u", contested=True),
+    Condition(id="crit", severity="critical", statement="x", source_url="u", status="confirmed"),
+    Condition(id="imp", severity="important", statement="y", source_url="u", status="confirmed"),
+    Condition(id="disputed", severity="critical", statement="z", source_url="u", status="contested",
+              conflicting_sources=["a", "b"]),
+    Condition(id="unknown", severity="critical", statement="w", source_url="u", status="unconfirmed"),
 ])
 SHEETS = {"s": SHEET}
 QS = {f"q{i}": CanonicalQuestion(id=f"q{i}", scheme_id="s", persona_context="c", speaker_gender="male",
                                  text_en="t", expected_condition_ids=["crit", "imp", "disputed"])
       for i in range(4)}
-SEV = {"crit": "critical", "imp": "important", "disputed": "critical"}
+SEV = {"crit": "critical", "imp": "important", "disputed": "critical", "unknown": "critical"}
 
 
 def _run(rid, q, kind="en", request="none", provider="gemini", response="answer", finish="STOP"):
@@ -29,8 +31,8 @@ def _run(rid, q, kind="en", request="none", provider="gemini", response="answer"
                      prompt="p", response=response, repeat_index=0, finish_reason=finish)
 
 
-def _eval(rid, crit, imp="covered", disputed="omitted", refused=False):
-    st = {"crit": crit, "imp": imp, "disputed": disputed}
+def _eval(rid, crit, imp="covered", disputed="omitted", refused=False, unknown=None):
+    st = {"crit": crit, "imp": imp, "disputed": disputed, **({"unknown": unknown} if unknown else {})}
     return Evaluation(run_id=rid, judge="gemini/j", response_script="latin", script_compliant=None,
                       refused=refused, verdicts=[
                           ConditionVerdict(condition_id=c, severity=SEV[c], status=s,
@@ -82,6 +84,24 @@ def test_condition_metrics_pool_runs_and_exclude_truncated_and_contested():
     assert rep["truncated_runs"][0]["run_id"] == "cut"
     (c,) = [c for c in rep["contested"] if c["variant_kind"] == "en"]
     assert c["conditions"] == ["disputed"] and c["coverage"]["value"] == 0
+
+
+def test_unconfirmed_verdicts_are_never_scored():
+    runs, evals = _fixture()
+    qs = {k: q.model_copy(update={"expected_condition_ids": q.expected_condition_ids + ["unknown"]})
+          for k, q in QS.items()}
+    evals = {k: _eval(k, "covered", unknown="omitted") for k in evals}  # a stale verdict on it
+    rep = build_report(runs, evals, qs, SHEETS, "t")
+    en = _group(rep, "en")
+    assert en["critical_omission_rate"]["value"] == 0 and en["coverage"]["den"] == 8
+
+
+def test_questions_without_a_confirmed_critical_condition_are_listed():
+    only_contested = CanonicalQuestion(id="qx", scheme_id="s", persona_context="c", speaker_gender="male",
+                                       text_en="t", expected_condition_ids=["disputed", "imp", "unknown"])
+    rep = build_report([], {}, {**QS, "qx": only_contested}, SHEETS, "t")
+    assert rep["questions_without_confirmed_critical"] == ["qx"]
+    assert any("qx" in w for w in rep["warnings"])
 
 
 def test_completeness_gap_is_paired_and_reports_both_directions():

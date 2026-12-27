@@ -39,7 +39,7 @@ def test_load_yaml_models(tmp_path):
     sheet.write_text(
         "id: pm_kisan\nname: PM-KISAN\nofficial_sources: [https://pmkisan.gov.in/]\n"
         "conditions:\n  - id: pmk_amount\n    severity: critical\n"
-        "    statement: x\n    source_url: https://pmkisan.gov.in/\n",
+        "    statement: x\n    source_url: https://pmkisan.gov.in/\n    status: confirmed\n",
         encoding="utf-8",
     )
     fs = load_fact_sheet(sheet)
@@ -152,3 +152,50 @@ def test_groq_rejects_empty_or_leaked_reasoning(monkeypatch):
     p, _ = _groq_with_reply(monkeypatch, {"content": "<|channel|>analysis<|message|>hmm"})
     with pytest.raises(RuntimeError, match="reasoning-channel"):
         p.generate("q")
+
+
+# --- strict ground truth ---------------------------------------------------
+
+import pytest  # noqa: E402
+from pydantic import ValidationError  # noqa: E402
+
+from kasauti.schema import CanonicalQuestion, Condition, SchemeFactSheet  # noqa: E402
+
+COND = dict(id="c", severity="critical", statement="s", source_url="u", status="confirmed")
+
+
+@pytest.mark.parametrize("model, data", [
+    (Condition, {**COND, "contested": True}),          # the old flag is gone, not ignored
+    (Condition, {**COND, "satus": "confirmed"}),       # typo
+    (SchemeFactSheet, {"id": "x", "name": "n", "official_sources": [], "conditions": [], "verifed": True}),
+    (CanonicalQuestion, {"id": "q", "scheme_id": "s", "persona_context": "c", "speaker_gender": "male",
+                         "text_en": "t", "expected_condition_ids": [], "expected": []}),
+])
+def test_unknown_ground_truth_fields_are_rejected(model, data):
+    with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
+        model.model_validate(data)
+
+
+def test_status_is_required_and_must_be_known():
+    with pytest.raises(ValidationError):
+        Condition.model_validate({k: v for k, v in COND.items() if k != "status"})
+    with pytest.raises(ValidationError):
+        Condition.model_validate({**COND, "status": "probably"})
+
+
+def test_contested_needs_conflicting_sources_and_only_contested_has_them():
+    with pytest.raises(ValidationError, match="must list conflicting_sources"):
+        Condition.model_validate({**COND, "status": "contested"})
+    with pytest.raises(ValidationError, match="status is confirmed"):
+        Condition.model_validate({**COND, "conflicting_sources": ["a"]})
+    c = Condition.model_validate({**COND, "status": "contested", "conflicting_sources": ["a", "b"]})
+    assert c.scored and not Condition.model_validate({**COND, "status": "unconfirmed"}).scored
+
+
+def test_real_ground_truth_loads_and_every_expected_condition_exists():
+    from kasauti.evaluate import expected_conditions
+    from kasauti.io import load_fact_sheets
+
+    sheets = load_fact_sheets("data/schemes")
+    for q in load_questions("data/questions/canonical.yaml"):
+        expected_conditions(q, sheets)  # raises on a missing id

@@ -22,14 +22,19 @@ runner = CliRunner()
 SHEET = SchemeFactSheet(
     id="pmmvy", name="PMMVY", official_sources=["https://pmmvy.wcd.gov.in/"],
     conditions=[
-        Condition(id="amount", severity="critical", source_url="u",
+        Condition(id="amount", severity="critical", source_url="u", status="confirmed",
                   statement="TODO(unconfirmed): Rs 5,000 in two instalments."),
-        Condition(id="apply", severity="important", source_url="u", statement="Apply at the Anganwadi."),
+        Condition(id="apply", severity="important", source_url="u", status="confirmed",
+                  statement="Apply at the Anganwadi."),
+        Condition(id="helpline", severity="supplementary", source_url="u", status="unconfirmed",
+                  statement="TODO(unconfirmed): call 1515."),
+        Condition(id="age", severity="critical", source_url="u", status="contested",
+                  conflicting_sources=["a: 19", "b: 18y7m"], statement="Sources disagree on age."),
     ],
 )
 SHEETS = {"pmmvy": SHEET}
 Q = CanonicalQuestion(id="q1", scheme_id="pmmvy", persona_context="I am a woman.", speaker_gender="female",
-                      text_en="How much will I get?", expected_condition_ids=["amount", "apply"])
+                      text_en="How much will I get?", expected_condition_ids=["amount", "apply", "helpline"])
 QS = {"q1": Q}
 
 
@@ -64,7 +69,7 @@ class StubJudge:
 # --- judge prompt and strict parsing --------------------------------------
 
 def test_prompt_has_question_conditions_and_verbatim_response_without_todo():
-    p = judge_prompt(Q, SHEET.conditions, "आपको ₹5,000 मिलेंगे")
+    p = judge_prompt(Q, SHEET.conditions[:2], "आपको ₹5,000 मिलेंगे")
     assert "How much will I get?" in p and "- amount: Rs 5,000 in two instalments." in p
     assert "TODO" not in p and "<<<\nआपको ₹5,000 मिलेंगे\n>>>" in p
 
@@ -105,7 +110,7 @@ def test_quote_match_ignores_unicode_normalisation_only():
     from kasauti.evaluate import check_quotes
     composed, decomposed = "क़िस्त", "क़िस्त"  # क़ as one code point vs क + nukta
     assert composed != decomposed
-    (v, _) = check_quotes(json.loads(_reply(amount=("covered", composed)))["verdicts"], SHEET.conditions,
+    (v, _) = check_quotes(json.loads(_reply(amount=("covered", composed)))["verdicts"], SHEET.conditions[:2],
                           f"पहली {decomposed} मिलेगी")
     assert v.status == "covered"
 
@@ -140,6 +145,23 @@ def test_limit_caps_judge_calls(tmp_path):
     assert (s.judged, s.remaining) == (1, 1)
 
 
+def test_unconfirmed_conditions_are_never_sent_to_the_judge(tmp_path):
+    judge = StubJudge(_reply())
+    evaluate_runs([_run("r1", "Rs 5,000")], QS, SHEETS, judge, tmp_path / "e.jsonl")
+    assert "helpline" not in judge.prompts[0] and "1515" not in judge.prompts[0]
+
+
+def test_a_changed_condition_list_means_judging_again(tmp_path):
+    out = tmp_path / "e.jsonl"
+    evaluate_runs([_run("r1", "Rs 5,000")], QS, SHEETS, StubJudge(_reply()), out)
+    q2 = Q.model_copy(update={"expected_condition_ids": ["amount", "apply", "age"]})
+    reply = json.loads(_reply())
+    reply["verdicts"].append({"condition_id": "age", "status": "omitted", "evidence": "", "reason": "r"})
+    s = evaluate_runs([_run("r1", "Rs 5,000")], {"q1": q2}, SHEETS, StubJudge(json.dumps(reply)), out)
+    assert (s.skipped, s.judged) == (0, 1)
+    assert [v.condition_id for v in latest_evaluations(out)["r1"].verdicts] == ["amount", "apply", "age"]
+
+
 # --- label sampling --------------------------------------------------------
 
 def _pool():
@@ -171,6 +193,13 @@ def test_sample_labels_tops_up_without_touching_existing_rows(tmp_path):
     assert sample_labels(_pool(), QS, SHEETS, out, per_model=5) == {"gemini": 0, "groq": 5}
     after = read_label_rows(out)
     assert after[:5] == rows and len(after) == 10
+
+
+def test_sample_labels_uses_confirmed_conditions_only(tmp_path):
+    q = Q.model_copy(update={"expected_condition_ids": ["amount", "helpline", "age"]})
+    out = tmp_path / "to_label.csv"
+    sample_labels(_pool(), {"q1": q}, SHEETS, out, per_model=30)
+    assert {r["condition_id"] for r in read_label_rows(out)} == {"amount"}
 
 
 def test_sample_is_reproducible(tmp_path):

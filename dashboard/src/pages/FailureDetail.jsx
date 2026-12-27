@@ -109,9 +109,14 @@ export default function FailureDetail({ data, id }) {
             <span className={`sev sev-${cond.severity}`}>{cond.severity}</span>
             <span className="muted small">{scheme.name}</span>
             {!scheme.verified && <span className="chip warn-chip">fact sheet not yet verified</span>}
-            {cond.contested && <span className="chip warn-chip">contested</span>}
+            {cond.status !== "confirmed" && <span className="chip warn-chip">{cond.status}</span>}
           </div>
           <p>{cond.statement}</p>
+          {cond.conflicting_sources?.length > 0 && (
+            <ul className="small muted">
+              {cond.conflicting_sources.map((s) => <li key={s}>{s}</li>)}
+            </ul>
+          )}
           <a href={cond.source_url} target="_blank" rel="noreferrer">Official source: {cond.source_url}</a>
         </section>
       )}

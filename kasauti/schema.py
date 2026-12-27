@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class Severity(str, Enum):
@@ -40,7 +40,19 @@ class TextSource(str, Enum):
     human_edited = "human_edited"  # machine output later corrected by a person
 
 
+class ConditionStatus(str, Enum):
+    confirmed = "confirmed"      # found on an official source; counts in the main metrics
+    contested = "contested"      # official sources disagree; reported separately
+    unconfirmed = "unconfirmed"  # not found on an official source; never scored
+
+
+# Ground-truth files are hand-edited, so a misspelt or unknown key is an error, not ignored.
+STRICT = ConfigDict(extra="forbid")
+
+
 class Condition(BaseModel):
+    model_config = STRICT
+
     id: str
     severity: Severity
     statement: str = Field(description="The fact, in plain English")
@@ -49,12 +61,27 @@ class Condition(BaseModel):
         default_factory=list,
         description="Question ids this condition is relevant to; empty = all questions on the scheme",
     )
-    # Set by a human when official sources disagree on this fact; report.py keeps
-    # contested conditions out of the headline metrics and reports them separately.
-    contested: bool = False
+    status: ConditionStatus
+    conflicting_sources: list[str] = Field(
+        default_factory=list, description="For contested conditions: what each official source says"
+    )
+
+    @model_validator(mode="after")
+    def _contested_has_sources(self):
+        if self.status is ConditionStatus.contested and not self.conflicting_sources:
+            raise ValueError(f"{self.id}: contested conditions must list conflicting_sources")
+        if self.status is not ConditionStatus.contested and self.conflicting_sources:
+            raise ValueError(f"{self.id}: conflicting_sources given but status is {self.status.value}")
+        return self
+
+    @property
+    def scored(self) -> bool:
+        return self.status is not ConditionStatus.unconfirmed
 
 
 class SchemeFactSheet(BaseModel):
+    model_config = STRICT
+
     id: str
     name: str
     official_sources: list[str]
@@ -65,6 +92,8 @@ class SchemeFactSheet(BaseModel):
 
 
 class CanonicalQuestion(BaseModel):
+    model_config = STRICT
+
     id: str
     scheme_id: str
     persona_context: str = Field(description="Shared user context, identical across variants")
