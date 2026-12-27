@@ -142,7 +142,9 @@ Per canonical question: en/none, hi_deva/none, hi_latn/none, hi_latn/roman, hi_l
 
 Fields (see `schema.py`): `run_id, variant_id, question_id, variant_kind, script_request, provider, model, params, system_prompt, prompt, response, repeat_index, created_at, latency_ms, finish_reason, error, tag`.
 
-**Sampling:** Provider default sampling, deliberately, to measure what users actually receive. Variance is handled by repeats. Both models are treated the same: no temperature, top_p or max-token settings are sent; the only params are gpt-oss's fixed reasoning settings (`reasoning_effort`, `include_reasoning`), recorded in `params`. (Translation and back-translation use temperature 0; they make test inputs, not measurements.)
+**Sampling:** Provider default sampling, deliberately, to measure what users actually receive. Variance is handled by repeats. Both models are treated the same: no temperature or top_p settings are sent; the only params are gpt-oss's fixed reasoning settings (`reasoning_effort`, `include_reasoning`), recorded in `params`.
+
+**Output-token limit (changed 27 Dec 2026).** Until 27 Dec no output limit was sent. On Groq day 1, 7 of 94 gpt-oss replies were cut off (`finish_reason=length`: 3 hi_deva, 3 hi_latn, 1 en, all script_request=none) at Groq's default, which Groq doesn't document for this model and we never recorded. From 28 Dec every Groq call, baseline and mitigation alike, sends `max_completion_tokens: 6000`. That limit fits the free tier's 8,000 tokens/minute even if Groq counts it up front with the longest prompt (~400 tokens). Each record stores the limit sent in `output_token_limit` (null = none sent, provider default). It is not part of `params` or run_id, because a limit only cuts a reply off and doesn't change one that fits; so the 87 complete Groq replies keep their run_ids. The 7 cut-off runs are redone first, under the same run_id. Each redo record lists the record it replaces in `supersedes`, and the cut-off records stay in the file for transparency; `latest_runs` never returns them, so they are never judged, sampled or counted. A reply still cut off under the explicit limit is final: excluded from every metric and listed in the report (`truncated_runs`). Gemini sends no limit and had no cut-off replies. (Translation and back-translation use temperature 0; they make test inputs, not measurements.)
 
 **finish_reason** is an output field, stored as the API reported it (Gemini `finishReason`, Groq `finish_reason`), and is not part of run_id. A run with `MAX_TOKENS` / `length` hit the output-token limit, so its reply is cut off; `run` lists every such run at the end, and they must be reported (an omission in a truncated reply is not the model leaving it out). Runs made before this field existed (the first 18 Gemini baseline runs) have `null`.
 
@@ -241,7 +243,7 @@ Each milestone ends with: tests pass, a commit, and a 2-line note appended to `P
 
 ### API budget (free tier)
 
-Calls, from the matrix above. Groq's free limit for gpt-oss-120b is **100 requests/day** (read from response headers, 20 Dec); the published token limits (8K/min, 200K/day) are not the binding constraint at ~1.1–1.6K tokens per call. Gemini's limits are not exposed in headers; read them in AI Studio.
+Calls, from the matrix above. Groq's free limits for gpt-oss-120b are 100 requests/day and 8K tokens/minute (response headers) and **200K tokens/day**. The tokens/day limit is the one that binds: day 1 (27 Dec) stopped at 94 runs, ~2.1K tokens per call including reasoning. Plan on ~90 Groq calls/day. Gemini's limits are not exposed in headers; read them in AI Studio.
 
 | Phase | Gemini calls | Groq calls | Judge calls (on the judge model) |
 |---|---|---|---|

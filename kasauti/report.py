@@ -7,8 +7,10 @@ script compliance and default script come from detect_script, no LLM.
 Intervals resample questions, not runs: runs of the same question aren't
 independent. With ~20 questions they are wide, and the report says so.
 
-Excluded from condition metrics, and listed: runs cut off by the output-token
-limit (an omission there isn't the model leaving it out).
+Excluded from every metric, and listed: runs whose reply was cut off by the
+output-token limit (an omission there isn't the model leaving it out).
+Superseded records (replaced by a redo of the same run_id) never reach here,
+because callers pass latest_runs(); pass `superseded` to list them.
 
 Condition status (fact sheets): only `confirmed` conditions count in the main
 metrics; `contested` ones (official sources disagree) are reported in their
@@ -163,12 +165,14 @@ def build_report(
     sheets: dict[str, SchemeFactSheet],
     tag: str,
     judge_validation: Optional[dict] = None,
+    superseded: Optional[list[dict]] = None,
 ) -> dict:
     conditions = {c.id: c for s in sheets.values() for c in s.conditions}
+    models = {r.provider: r.model for r in runs}
     truncated = [r for r in runs if r.hit_token_limit]
-    cut = {r.run_id for r in truncated}
+    runs = [r for r in runs if not r.hit_token_limit]
     none_runs = [r for r in runs if r.script_request is ScriptRequest.none]
-    judged = [r for r in none_runs if r.run_id in evals and evals[r.run_id].judge and r.run_id not in cut]
+    judged = [r for r in none_runs if r.run_id in evals and evals[r.run_id].judge]
 
     units: list[Unit] = []
     flagged = Counter()
@@ -183,7 +187,6 @@ def build_report(
     headline = [u for u in units if u.condition_status == ConditionStatus.confirmed.value]
     contested = [u for u in units if u.condition_status == ConditionStatus.contested.value]
 
-    models = {r.provider: r.model for r in runs}
     groups, contested_groups, gaps = [], [], []
     for provider in sorted(models):
         for kind in KIND_ORDER:
@@ -260,7 +263,9 @@ def build_report(
         "completeness_gap": gaps,
         "script_compliance": compliance,
         "truncated_runs": [{"run_id": r.run_id, "variant_id": r.variant_id, "provider": r.provider,
-                            "finish_reason": r.finish_reason} for r in truncated],
+                            "repeat_index": r.repeat_index, "finish_reason": r.finish_reason,
+                            "output_token_limit": r.output_token_limit} for r in truncated],
+        "superseded_records": superseded or [],
         "judge_validation": judge_validation,
     }
 

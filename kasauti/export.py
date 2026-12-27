@@ -42,6 +42,8 @@ def build_failures(
     conditions = {c.id: c for s in sheets.values() for c in s.conditions}
     out = []
     for r in runs:
+        if r.hit_token_limit:
+            continue  # cut off: not counted anywhere (listed in the report instead)
         q = questions[r.question_id]
         en = en_counterpart(r, en_runs)
         base = {"run_id": r.run_id, "tag": r.tag, "provider": r.provider, "model": r.model,

@@ -75,7 +75,8 @@ def test_condition_metrics_pool_runs_and_exclude_truncated_and_contested():
     runs, evals = _fixture()
     rep = build_report(runs, evals, QS, SHEETS, "t")
     en, hl = _group(rep, "en"), _group(rep, "hi_latn")
-    assert en["n_runs"] == 5 and en["n_judged"] == 4  # the MAX_TOKENS run isn't judged
+    assert en["n_runs"] == 4 and en["n_judged"] == 4  # the MAX_TOKENS run isn't counted at all
+    assert rep["counts"]["gemini"]["truncated"] == 1
     assert en["coverage"]["value"] == 1 and en["critical_omission_rate"]["value"] == 0
     assert hl["critical_omission_rate"]["value"] == 3 / 4
     assert (hl["coverage"]["num"], hl["coverage"]["den"]) == (5, 8)  # crit 1/4 + imp 4/4
@@ -162,3 +163,14 @@ def test_cli_report_writes_json(tmp_path):
     rep = json.loads(out.read_text(encoding="utf-8"))
     assert rep["tag"] == "baseline" and rep["judge"] == "gemini/j"
     assert "Completeness gap" in res.output and "intervals" in res.output
+
+
+def test_cut_off_replies_are_excluded_from_script_metrics_and_listed_with_superseded():
+    runs, _ = _fixture()
+    runs.append(_run("cut2", "q1", "hi_latn", "roman", response="जवाब", finish="length"))
+    old = {"run_id": "x", "created_at": "t0", "finish_reason": "length", "output_token_limit": None, "reason": "r"}
+    rep = build_report(runs, {}, QS, SHEETS, "t", superseded=[old])
+    (sc,) = rep["script_compliance"]
+    assert sc["n_runs"] == 2 and sc["compliance"]["value"] == 0.5  # cut2 not counted
+    assert {t["run_id"] for t in rep["truncated_runs"]} == {"cut", "cut2"}
+    assert rep["superseded_records"] == [old]

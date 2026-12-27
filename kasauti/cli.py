@@ -50,14 +50,15 @@ def run(
         typer.echo(f"skip {qid}: not reviewed ({', '.join(i.split(':', 1)[1] for i in ids)} "
                    f"lack equivalence_checked); approve with `review <id> --approve`")
     typer.echo(f"{p.name}/{p.model} [{tag}]: {s.planned} planned, {s.skipped} already done, "
-               f"{s.ok} ok, {s.errors} errors this session -> {out}")
+               f"{s.redo} cut-off redos (run first), {s.ok} ok, {s.errors} errors this session -> {out}")
     typer.echo(f"quota: {format_quota(s.quota)}")
     cut = token_limit_runs(out)
     if cut:
-        typer.echo(f"WARNING: {len(cut)} runs hit the output-token limit (reply cut off):", err=True)
+        typer.echo(f"WARNING: {len(cut)} runs hit the output-token limit (reply cut off; "
+                   "excluded downstream; redone once if no explicit limit was sent):", err=True)
         for r in cut:
             typer.echo(f"  {r.run_id}  {r.variant_id} #{r.repeat_index}  {r.provider}/{r.model}  "
-                       f"finish_reason={r.finish_reason}  error={r.error}", err=True)
+                       f"finish_reason={r.finish_reason}  limit={r.output_token_limit}", err=True)
     if s.stopped:
         typer.echo(f"stopped on rate limit: {s.stopped}", err=True)
     if s.remaining:
@@ -82,6 +83,10 @@ def replay(
     p = get_provider(record.provider, record.model)
     if p.params != record.params:
         typer.echo(f"warning: params differ: stored {record.params}, now {p.params}", err=True)
+    limit = getattr(p, "output_token_limit", None)
+    if limit != record.output_token_limit:
+        typer.echo(f"note: output-token limit stored {record.output_token_limit} "
+                   f"(None = provider default), now {limit}", err=True)
     response, latency_ms, error = call(p, record.prompt, record.system_prompt)
     if as_json:
         import json
@@ -92,6 +97,7 @@ def replay(
             "replay": None if error else response, "error": format_error(error) if error else None,
             "identical": None if error else response == record.response, "latency_ms": latency_ms,
             "finish_reason": getattr(p, "last_finish_reason", None),
+            "output_token_limit": limit, "original_output_token_limit": record.output_token_limit,
         }, ensure_ascii=False))
         raise typer.Exit(1 if error else 0)
     if error:
@@ -264,7 +270,8 @@ def evaluate(
                 and (not question or r.question_id in question)]
     j = None if scripts_only else get_provider(judge, judge_model, params=JUDGE_PARAMS)
     s = evaluate_runs(selected, qs, sheets, j, out, limit=limit)
-    typer.echo(f"{s.planned} runs: {s.skipped} already evaluated, {s.scripted} script-scored, "
+    typer.echo(f"{s.planned} runs: {s.skipped} already evaluated, {s.truncated} cut off (not evaluated), "
+               f"{s.scripted} script-scored, "
                f"{s.judged} judged, {s.errors} errors this session -> {out}")
     if s.stopped:
         typer.echo(f"stopped on rate limit: {s.stopped}", err=True)
@@ -320,14 +327,15 @@ def report(
 
     from kasauti.evaluate import latest_evaluations
     from kasauti.report import build_report, compare, summary_table
-    from kasauti.runner import latest_runs
+    from kasauti.runner import latest_runs, superseded_records
 
     tag = runs.stem
     evals = evals or Path("evals") / runs.name
     out = out or Path("reports") / f"{tag}.json"
     qs, sheets = _ground_truth(questions, schemes)
     jv = json.loads(judge_validation.read_text(encoding="utf-8")) if judge_validation.exists() else None
-    rep = build_report(latest_runs(runs), latest_evaluations(evals), qs, sheets, tag, judge_validation=jv)
+    rep = build_report(latest_runs(runs), latest_evaluations(evals), qs, sheets, tag, judge_validation=jv,
+                       superseded=superseded_records(runs))
     if compare_to:
         before = json.loads(compare_to.read_text(encoding="utf-8"))
         rep["compared_to"] = before["tag"]

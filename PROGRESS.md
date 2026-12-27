@@ -7,7 +7,9 @@
   **Open:** all 5 fact sheets still `verified: false`: checked 27 Dec (see Fact sheets below) but not yet signed off.
 - **M3 (20–27 Dec)**: Gemini (`gemini-3.5-flash-lite`) and Groq (`openai/gpt-oss-120b`, reasoning_effort medium) adapters, free-tier quota-aware resumable runner.
   Gemini baseline complete: 200/200 runs, 0 errors. Groq baseline day 1 (27 Dec): 94/200 ok, stopped by the 200K tokens/day limit (~94 runs/day, not the 100 requests/day);
-  1 rate-limit error record to retry. **7 of 94 Groq replies hit finish_reason=length** (cut off; excluded from condition metrics). Re-run daily.
+  1 rate-limit error record to retry. **7 of 94 Groq replies hit finish_reason=length** (3 hi_deva, 3 hi_latn, 1 en; all script_request=none), cut off at Groq's undocumented default (no limit was sent).
+  **Output-limit change (27 Dec, offline):** from 28 Dec every Groq call (baseline and mitigation) sends `max_completion_tokens: 6000`, which fits the 8K tokens/minute limit. It is recorded per run in `output_token_limit` and kept out of run_id, so the 87 complete replies keep their ids.
+  The 7 are redone first under the same run_id; each redo lists the cut-off record in `supersedes`. The old records stay but are never judged, sampled or counted. A reply still cut off at 6000 is excluded and listed in the report. Plan: 7 redos + 106 new = 113 Groq calls (~2 days at ~90/day).
 - **Fact sheets (27 Dec)**: checked against official sources by a human; conditions carry `status: confirmed | contested | unconfirmed` (+ `conflicting_sources`). Still `verified: false`.
   Expected conditions added: pmk_land_after_2019 (q_pmk_new_registration), pmmvy_second_girl_conditions (q_pmmvy_second_daughter).
 - **M4 (27 Dec)**: `evaluate` (one Gemini judge call per none run, strict JSON, exact-quote check, headline-contradiction rule; unconfirmed conditions never judged;
@@ -25,4 +27,4 @@
 - **M7 (27 Dec)**: Vite + React dashboard (Report Card, Failures, Failure detail with Replay, Method). Shows real Gemini baseline data now; omission views fill in once the judge runs.
 - **M8**: README skeleton (setup, reproduce-all commands, results table placeholder). Slides and video not started.
 
-118 tests pass (27 Dec).
+126 tests pass (27 Dec).

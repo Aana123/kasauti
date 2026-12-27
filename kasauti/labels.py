@@ -47,7 +47,8 @@ def sample_labels(
     Returns {provider: rows added}. The provider column is left out of the
     file so the labeller doesn't know which model wrote the response.
     """
-    runs = [r for r in runs if r.script_request is ScriptRequest.none and r.response.strip()]
+    runs = [r for r in runs if r.script_request is ScriptRequest.none and r.response.strip()
+            and not r.hit_token_limit]
     by_id = {r.run_id: r for r in runs}
     existing = read_label_rows(out)
     taken = {(row["run_id"], row["condition_id"]) for row in existing}

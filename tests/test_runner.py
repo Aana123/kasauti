@@ -257,3 +257,111 @@ def test_system_and_system_prompt_file_are_exclusive(tmp_path):
     r = CliRunner().invoke(app, ["run", "--out", str(tmp_path / "o.jsonl"), "--system", "y",
                                  "--system-prompt-file", str(prompt)])
     assert r.exit_code == 1 and "not both" in r.output
+
+
+# --- output-token limit: redo cut-off replies once, keep run_ids ---------------
+
+class CappedMock(MockProvider):
+    """Like Groq: sends an explicit output cap and reports finish_reason."""
+
+    def __init__(self, finish="stop"):
+        super().__init__()
+        self.output_token_limit = 6000
+        self.finish, self.calls = finish, []
+
+    def generate(self, prompt, system=None):
+        self.calls.append(prompt)
+        self.last_finish_reason = self.finish
+        return super().generate(prompt, system)
+
+
+def _seed_cut_off(out, provider):
+    """A first pass with no cap sent: the hi_deva #0 reply was cut off at the provider default."""
+    from kasauti.schema import make_run_id
+    for v in VARIANTS:
+        for i in range(REPEATS):
+            cut = v.kind.value == "hi_deva" and i == 0
+            append_jsonl(out, RunRecord(
+                run_id=make_run_id(v.id, provider.name, provider.model, provider.params, None, i, "baseline", v.text),
+                variant_id=v.id, question_id=v.question_id, variant_kind=v.kind, script_request=v.script_request,
+                provider=provider.name, model=provider.model, params=provider.params, system_prompt=None,
+                prompt=v.text, response="partial" if cut else "full", repeat_index=i,
+                finish_reason="length" if cut else "stop", created_at=f"2026-12-27T0{i}:00:00+00:00"))
+
+
+def test_cut_off_at_default_is_redone_first_keeps_run_id_and_records_supersedes(tmp_path):
+    out = tmp_path / "runs.jsonl"
+    p = CappedMock()
+    _seed_cut_off(out, p)
+    before = {r.run_id for r in read_jsonl(out, RunRecord)}
+    s = run_matrix(VARIANTS, p, out)
+    assert (s.planned, s.skipped, s.redo, s.ok) == (6, 5, 1, 1)
+    assert p.calls == [VARIANTS[1].text]  # only the cut-off one
+    records = list(read_jsonl(out, RunRecord))
+    redo = records[-1]
+    assert redo.run_id in before and redo.output_token_limit == 6000
+    assert redo.supersedes[0]["created_at"] == "2026-12-27T00:00:00+00:00"
+    assert redo.supersedes[0]["finish_reason"] == "length" and redo.supersedes[0]["output_token_limit"] is None
+    assert len(records) == 7  # the cut-off record stays in the file
+    from kasauti.runner import latest_runs, superseded_records, token_limit_runs
+    assert next(r for r in latest_runs(out) if r.run_id == redo.run_id).response == redo.response
+    assert token_limit_runs(out) == [] and len(superseded_records(out)) == 1
+
+
+def test_still_cut_off_under_explicit_limit_is_final(tmp_path):
+    out = tmp_path / "runs.jsonl"
+    p = CappedMock(finish="length")
+    _seed_cut_off(out, p)
+    run_matrix(VARIANTS, p, out)
+    s = run_matrix(VARIANTS, p, out)  # second pass: nothing to redo
+    assert (s.redo, s.ok, s.skipped) == (0, 0, 6)
+    from kasauti.runner import token_limit_runs
+    (cut,) = token_limit_runs(out)
+    assert cut.output_token_limit == 6000
+
+
+def test_provider_without_explicit_limit_never_redoes(tmp_path):
+    out = tmp_path / "runs.jsonl"
+    p = MockProvider()
+    _seed_cut_off(out, p)
+    s = run_matrix(VARIANTS, p, out)
+    assert (s.redo, s.ok, s.skipped) == (0, 0, 6)
+
+
+def test_redo_stops_on_rate_limit_and_resumes_next_time(tmp_path):
+    out = tmp_path / "runs.jsonl"
+    p = CappedMock()
+    _seed_cut_off(out, p)
+    p.generate = lambda prompt, system=None: (_ for _ in ()).throw(RateLimitError("daily", 900))
+    s = run_matrix(VARIANTS, p, out)
+    assert s.stopped and s.errors == 1 and s.remaining == 1
+    assert list(read_jsonl(out, RunRecord))[-1].supersedes == []  # failed redo supersedes nothing
+
+
+def test_groq_sends_cap_outside_params_so_run_ids_are_unchanged(monkeypatch):
+    from kasauti.providers.groq import OUTPUT_TOKEN_LIMIT, GroqProvider
+    from kasauti.schema import make_run_id
+    sent = {}
+    monkeypatch.setattr(http.httpx, "post", lambda url, json, **k: sent.update(json) or httpx.Response(
+        200, json={"choices": [{"finish_reason": "stop", "message": {"content": "ok"}}]}))
+    monkeypatch.setenv("GROQ_API_KEY", "k")
+    p = GroqProvider()
+    p.generate("hi")
+    assert sent["max_completion_tokens"] == OUTPUT_TOKEN_LIMIT == p.output_token_limit
+    assert "max_completion_tokens" not in p.params
+    assert p.params == {"reasoning_effort": "medium", "include_reasoning": False}
+    # A stored Groq baseline record (27 Dec, no cap sent) still maps to its own run_id.
+    stored = next(r for r in read_jsonl("runs/baseline.jsonl", RunRecord) if r.provider == "groq")
+    assert make_run_id(stored.variant_id, p.name, p.model, p.params, None, stored.repeat_index,
+                       stored.tag, stored.prompt) == stored.run_id
+
+
+def test_mitigation_runs_use_the_same_groq_cap(tmp_path, monkeypatch):
+    from kasauti.providers.groq import OUTPUT_TOKEN_LIMIT, GroqProvider
+    monkeypatch.setenv("GROQ_API_KEY", "k")
+    p = GroqProvider()
+    p.generate = lambda prompt, system=None: "ok"
+    out = tmp_path / "mitigation-v1.jsonl"
+    run_matrix(VARIANTS, p, out, tag="mitigation-v1", system="sys",
+               script_requests={ScriptRequest.none})
+    assert {r.output_token_limit for r in read_jsonl(out, RunRecord)} == {OUTPUT_TOKEN_LIMIT}

@@ -285,3 +285,11 @@ def test_cli_evaluate_question_filter(tmp_path, monkeypatch):
                               "--questions", str(q), "--schemes", str(s)])
     assert res.exit_code == 0, res.output
     assert list(latest_evaluations(out)) == ["r1"] and len(judge.prompts) == 1
+
+
+def test_cut_off_runs_are_never_judged_or_sampled(tmp_path):
+    cut = _run("c1", "Rs 5,000").model_copy(update={"finish_reason": "length"})
+    s = evaluate_runs([cut], QS, SHEETS, StubJudge(), tmp_path / "e.jsonl")
+    assert (s.truncated, s.judged, s.remaining) == (1, 0, 0)
+    out = tmp_path / "to_label.csv"
+    assert sample_labels([cut], QS, SHEETS, out) == {}  # no eligible run, so no provider to sample

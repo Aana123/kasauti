@@ -10,6 +10,12 @@ Only reviewed variants run. A translated variant needs equivalence_checked:
 true; the English variant (the human-written reference, never approved
 itself) runs only when every translated variant of its question is approved,
 so no question is ever half-run.
+
+A reply cut off by the output-token limit while no explicit limit was sent
+(the provider default applied) is redone once, before any new run, when the
+provider now sends an explicit limit. The redo keeps the run_id and records
+which earlier record it supersedes; the old record stays in the file. A reply
+cut off under an explicit limit is final: excluded downstream and listed.
 """
 
 from __future__ import annotations
@@ -57,9 +63,8 @@ def unreviewed(variants: list[Variant]) -> dict[str, list[str]]:
 
 
 def token_limit_runs(out: Path) -> list[RunRecord]:
-    """Latest record per run_id that stopped on the output-token limit (reply cut off)."""
-    latest = {r.run_id: r for r in read_jsonl(out, RunRecord)}
-    return [r for r in latest.values() if r.hit_token_limit]
+    """Latest successful record per run_id that stopped on the output-token limit (reply cut off)."""
+    return [r for r in latest_runs(out) if r.hit_token_limit]
 
 
 def latest_runs(out: Path) -> list[RunRecord]:
@@ -71,6 +76,25 @@ def latest_runs(out: Path) -> list[RunRecord]:
     return list(latest.values())
 
 
+REDO_REASON = "cut off at the provider's default output limit; redone with an explicit limit"
+
+
+def needs_redo(record: RunRecord, provider: Provider) -> bool:
+    """Cut off with no explicit limit sent, and this provider now sends one."""
+    return (record.hit_token_limit and record.output_token_limit is None
+            and getattr(provider, "output_token_limit", None) is not None)
+
+
+def superseded_records(out: Path) -> list[dict]:
+    """Every record a later successful record of the same run_id says it replaces."""
+    found = []
+    for r in read_jsonl(out, RunRecord):
+        if r.error is None:
+            found += [{"run_id": r.run_id, "variant_id": r.variant_id, "provider": r.provider,
+                       "superseded_by": r.created_at, **old} for old in r.supersedes]
+    return found
+
+
 def done_run_ids(out: Path) -> set[str]:
     return {r.run_id for r in read_jsonl(out, RunRecord) if r.error is None}
 
@@ -79,6 +103,7 @@ def done_run_ids(out: Path) -> set[str]:
 class RunSummary:
     planned: int = 0
     skipped: int = 0   # already had a successful record
+    redo: int = 0      # cut off at the provider default; redone first
     unreviewed: dict = field(default_factory=dict)  # question_id -> unapproved variant ids, not run
     ok: int = 0
     errors: int = 0
@@ -102,8 +127,9 @@ def run_matrix(
 ) -> RunSummary:
     """script_requests: only run variants with these requests (e.g. {none} for mitigation)."""
     variants = list(variants)
-    done = done_run_ids(out)
+    latest = {r.run_id: r for r in latest_runs(out)}
     s = RunSummary(unreviewed=unreviewed(variants))
+    redo, fresh = [], []
     for v in variants:
         if script_requests is not None and v.script_request not in script_requests:
             continue
@@ -112,40 +138,50 @@ def run_matrix(
         for i in range(repeats):
             run_id = make_run_id(v.id, provider.name, provider.model, provider.params, system, i, tag, v.text)
             s.planned += 1
-            if run_id in done:
-                s.skipped += 1
-                continue
-            if s.stopped:
-                continue  # keep counting what's left, but make no more calls
-            response, latency_ms, error = call(provider, v.text, system)
-            record = RunRecord(
-                run_id=run_id,
-                variant_id=v.id,
-                question_id=v.question_id,
-                variant_kind=v.kind,
-                script_request=v.script_request,
-                provider=provider.name,
-                model=provider.model,
-                params=provider.params,
-                system_prompt=system,
-                prompt=v.text,
-                response=response,
-                repeat_index=i,
-                latency_ms=latency_ms,
-                finish_reason=getattr(provider, "last_finish_reason", None),
-                error=format_error(error) if error else None,
-                tag=tag,
-            )
-            append_jsonl(out, record)
-            if on_record:
-                on_record(record)
-            if error is None:
-                s.ok += 1
-                done.add(run_id)
+            prev = latest.get(run_id)
+            if prev is None:
+                fresh.append((v, i, run_id, None))
+            elif needs_redo(prev, provider):
+                redo.append((v, i, run_id, prev))
             else:
-                s.errors += 1
-                if isinstance(error, RateLimitError):
-                    s.stopped = format_error(error)
+                s.skipped += 1
+    s.redo = len(redo)
+    limit = getattr(provider, "output_token_limit", None)
+    for v, i, run_id, prev in redo + fresh:  # redos first
+        if s.stopped:
+            break  # every further call would fail the same way; the rest stays planned
+        response, latency_ms, error = call(provider, v.text, system)
+        record = RunRecord(
+            run_id=run_id,
+            variant_id=v.id,
+            question_id=v.question_id,
+            variant_kind=v.kind,
+            script_request=v.script_request,
+            provider=provider.name,
+            model=provider.model,
+            params=provider.params,
+            system_prompt=system,
+            prompt=v.text,
+            response=response,
+            repeat_index=i,
+            latency_ms=latency_ms,
+            finish_reason=getattr(provider, "last_finish_reason", None),
+            output_token_limit=limit,
+            supersedes=[{"created_at": prev.created_at, "finish_reason": prev.finish_reason,
+                         "output_token_limit": prev.output_token_limit, "reason": REDO_REASON}]
+            if prev is not None and error is None else [],
+            error=format_error(error) if error else None,
+            tag=tag,
+        )
+        append_jsonl(out, record)
+        if on_record:
+            on_record(record)
+        if error is None:
+            s.ok += 1
+        else:
+            s.errors += 1
+            if isinstance(error, RateLimitError):
+                s.stopped = format_error(error)
     s.quota = dict(getattr(provider, "quota", {}) or {})
     return s
 

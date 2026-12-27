@@ -8,7 +8,8 @@ valid JSON, or misses or adds a condition_id, is a failed call: recorded with
 its error and retried on the next `evaluate`, never patched.
 
 Unconfirmed conditions (no official source found) are never sent to the judge
-or scored. Script-request runs are scored by detect_script alone, with no LLM call.
+or scored. Runs cut off by the output-token limit are never evaluated at all
+(an omission there isn't the model leaving it out; report.py lists them). Script-request runs are scored by detect_script alone, with no LLM call.
 """
 
 from __future__ import annotations
@@ -157,6 +158,7 @@ def latest_evaluations(path: Path) -> dict[str, Evaluation]:
 class EvalSummary:
     planned: int = 0
     skipped: int = 0  # already had a successful evaluation
+    truncated: int = 0  # reply cut off by the output-token limit: never evaluated
     judged: int = 0
     scripted: int = 0  # script-request runs, scored without a call
     errors: int = 0
@@ -164,7 +166,7 @@ class EvalSummary:
 
     @property
     def remaining(self) -> int:
-        return self.planned - self.skipped - self.judged - self.scripted
+        return self.planned - self.skipped - self.truncated - self.judged - self.scripted
 
 
 def evaluate_runs(
@@ -183,6 +185,9 @@ def evaluate_runs(
     s = EvalSummary()
     for run in runs:
         s.planned += 1
+        if run.hit_token_limit:
+            s.truncated += 1
+            continue
         if run.script_request is not ScriptRequest.none:
             if run.run_id in done:
                 s.skipped += 1

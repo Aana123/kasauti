@@ -178,6 +178,13 @@ class RunRecord(BaseModel):
     # Output only, never part of run_id. As the API reported it (Gemini finishReason,
     # Groq finish_reason); None when not recorded.
     finish_reason: Optional[str] = None
+    # Output-token cap sent with the request (Groq max_completion_tokens). None = none sent,
+    # so the provider's undocumented default applied. Not part of run_id: a cap only cuts a
+    # reply off, it doesn't change one that fits, so runs completed before it keep their ids.
+    output_token_limit: Optional[int] = None
+    # Earlier successful records of this run_id that this one replaces, e.g. a reply cut off
+    # at the provider default. They stay in the file; latest_runs never returns them.
+    supersedes: list[dict] = Field(default_factory=list)
     error: Optional[str] = None
     tag: str = "baseline"  # e.g. baseline / mitigation-v1
 
