@@ -38,7 +38,7 @@ def test_unjudged_none_runs_give_no_omission_failures():
     assert [x["type"] for x in build_failures(runs, {}, QS, SHEETS)] == ["script"]
 
 
-def test_export_writes_every_file(tmp_path):
+def _export(tmp_path, validated):
     runs, evals = _pair()
     rdir, edir, repdir = tmp_path / "runs", tmp_path / "evals", tmp_path / "reports"
     for r in runs:
@@ -46,14 +46,32 @@ def test_export_writes_every_file(tmp_path):
     for e in evals.values():
         append_jsonl(edir / "baseline.jsonl", e)
     repdir.mkdir()
-    (repdir / "baseline.json").write_text('{"tag": "baseline"}', encoding="utf-8")
+    report = {"tag": "baseline", "groups": [{"provider": "p", "variant_kind": "en", "n_runs": 2,
+                                             "coverage": {"value": 0.5}}], "completeness_gap": []}
+    (repdir / "baseline.json").write_text(json.dumps(report), encoding="utf-8")
+    if validated:
+        (repdir / "judge_validation.json").write_text('{"overall": {}}', encoding="utf-8")
     out = tmp_path / "data"
     counts = export(out, [rdir / "baseline.jsonl"], QS, SHEETS, reports_dir=repdir, evals_dir=edir)
-    assert counts == {"runs": 4, "evals": 2, "failures": 5, "reports": 1}  # en0 1, hl0 3, rom 1
-    run0 = json.loads((out / "runs.json").read_text(encoding="utf-8"))[0]
+    return counts, lambda name: json.loads((out / name).read_text(encoding="utf-8"))
+
+
+def test_export_writes_every_file_once_the_judge_is_validated(tmp_path):
+    counts, read = _export(tmp_path, validated=True)
+    assert counts == {"runs": 4, "evals": 2, "failures": 5, "reports": 2, "held": False}  # en0 1, hl0 3, rom 1
+    run0 = read("runs.json")[0]
     assert run0["runs_file"].endswith("runs/baseline.jsonl") and run0["response_script"] == "latin"
-    assert json.loads((out / "reports.json").read_text(encoding="utf-8")) == {"baseline": {"tag": "baseline"}}
-    assert set(json.loads((out / "schemes.json").read_text(encoding="utf-8"))) == {"s"}
+    assert read("reports.json")["baseline"]["groups"][0]["coverage"] == {"value": 0.5}
+    assert set(read("schemes.json")) == {"s"} and read("status.json") == {"held": False}
+
+
+def test_export_holds_judge_results_until_validated(tmp_path):
+    counts, read = _export(tmp_path, validated=False)
+    assert counts == {"runs": 4, "evals": 0, "failures": 1, "reports": 1, "held": True}  # only rom's script failure
+    assert read("evals.json") == {} and [f["type"] for f in read("failures.json")] == ["script"]
+    assert read("reports.json") == {"baseline": {"tag": "baseline", "generated_at": None, "script_compliance": [],
+                                                 "groups": [{"provider": "p", "variant_kind": "en", "n_runs": 2}]}}
+    assert read("status.json") == {"held": True}
 
 
 def test_replay_json(tmp_path, monkeypatch):

@@ -1,186 +1,108 @@
 import { useState } from "react";
-import { KIND_LABEL, Metric, REQUEST_LABEL, judgeValidation, pct } from "../data.jsx";
+import { KIND_LABEL, Metric, Pending, REQUEST_LABEL } from "../data.jsx";
 
-const COLUMNS = [
-  ["coverage", "Coverage", "Covered expected conditions ÷ expected conditions"],
-  ["critical_omission_rate", "Critical omission", "Critical conditions left out or contradicted ÷ critical conditions"],
-  ["contradiction_rate", "Contradiction", "Contradicted conditions ÷ expected conditions"],
-  ["refusal_rate", "Refusal", "Share of runs that declined or deflected"],
-];
-
-function Warnings({ report }) {
-  const shown = (report.warnings || []).filter((w) => !w.startsWith("95% bootstrap"));
-  if (!shown.length) return null;
+// The main finding: the model × language with the largest rise in critical omissions over English.
+function Finding({ report }) {
+  const byKey = Object.fromEntries(report.groups.map((g) => [`${g.provider}:${g.variant_kind}`, g]));
+  let worst = null;
+  for (const g of report.groups) {
+    const en = byKey[`${g.provider}:en`];
+    const a = g.critical_omission_rate?.value, b = en?.critical_omission_rate?.value;
+    if (g.variant_kind === "en" || a == null || b == null) continue;
+    if (!worst || a - b > worst.diff) worst = { g, en, diff: a - b };
+  }
+  if (!worst) return <Pending>No judged answers in this report yet.</Pending>;
+  const { g, en } = worst;
+  const p = (m) => `${Math.round(100 * m.value)}%`;
   return (
-    <div className="banner warn">
-      {shown.map((w) => <div key={w}>{w}</div>)}
-    </div>
+    <p className="finding">
+      For the same questions, {g.model} left out a critical condition in {p(g.critical_omission_rate)} of
+      answers in {KIND_LABEL[g.variant_kind]}, against {p(en.critical_omission_rate)} in English.
+    </p>
   );
 }
 
-function DefaultScript({ shares }) {
-  const entries = Object.entries(shares || {});
-  if (!entries.length) return <span className="muted">–</span>;
+function OmissionTable({ report }) {
+  const providers = [...new Set(report.groups.map((g) => g.provider))];
+  const cell = (p, k) => report.groups.find((g) => g.provider === p && g.variant_kind === k);
   return (
-    <span className="scripts">
-      {entries.map(([k, v]) => <span key={k} className={`chip script-${k}`}>{k} {pct(v)}</span>)}
-    </span>
+    <table>
+      <caption>Answers that left out a critical condition (95% range)</caption>
+      <thead>
+        <tr><th>Question language</th>{providers.map((p) => <th key={p}>{cell(p, "en")?.model || p}</th>)}</tr>
+      </thead>
+      <tbody>
+        {Object.keys(KIND_LABEL).map((k) => (
+          <tr key={k}>
+            <td>{KIND_LABEL[k]}</td>
+            {providers.map((p) => <td key={p}><Metric m={cell(p, k)?.critical_omission_rate} /></td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
-function Delta({ row }) {
-  if (!row || row.delta === null) return null;
-  const sign = row.delta > 0 ? "+" : "";
-  const val = row.metric === "mean_response_chars" ? `${sign}${Math.round(row.delta)}` : `${sign}${Math.round(100 * row.delta)} pts`;
-  return <span className={`delta ${row.worse ? "worse" : row.worse === false ? "better" : ""}`}>{val}</span>;
-}
-
-function ModelCard({ provider, groups, gaps, compliance, comparison }) {
-  const model = groups[0]?.model;
-  const cmp = (kind, metric) => comparison?.find((c) => c.provider === provider && c.variant_kind === kind && c.metric === metric);
+// Scored by character counts, not by the judge, so it can be shown while results are held.
+function ScriptTable({ report }) {
+  const model = Object.fromEntries(report.groups.map((g) => [g.provider, g.model]));
   return (
-    <section className="card">
-      <h2>{provider} <span className="muted small">{model}</span></h2>
-      <div className="scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Variant</th>
-              <th className="num">Runs</th>
-              {COLUMNS.map(([k, label, title]) => <th key={k} title={title}>{label}</th>)}
-              <th>Default reply script</th>
-            </tr>
-          </thead>
-          <tbody>
-            {groups.map((g) => (
-              <tr key={g.variant_kind}>
-                <td>{KIND_LABEL[g.variant_kind]}</td>
-                <td className="num">{g.n_runs}<div className="muted small">{g.n_judged} judged</div></td>
-                {COLUMNS.map(([k]) => (
-                  <td key={k}><Metric m={g[k]} /> <Delta row={cmp(g.variant_kind, k)} /></td>
-                ))}
-                <td><DefaultScript shares={g.default_script} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {gaps.length > 0 && (
-        <>
-          <h3>Completeness gap <span className="muted small">coverage(English) − coverage(variant), paired per question</span></h3>
-          <div className="scroll">
-            <table>
-              <thead>
-                <tr><th>Variant</th><th>Gap</th><th className="num">English better</th><th className="num">Variant better</th><th className="num">Equal</th></tr>
-              </thead>
-              <tbody>
-                {gaps.map((c) => (
-                  <tr key={c.variant_kind}>
-                    <td>{KIND_LABEL[c.variant_kind]}</td>
-                    <td><Metric m={c.gap} /></td>
-                    <td className="num">{c.questions_en_better} q · {c.conditions_en_better} cond</td>
-                    <td className="num">{c.questions_variant_better} q · {c.conditions_variant_better} cond</td>
-                    <td className="num">{c.questions_equal} q</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
-
-      {compliance.length > 0 && (
-        <>
-          <h3>Script compliance <span className="muted small">when the user asked for a reply script</span></h3>
-          <div className="scroll">
-            <table>
-              <thead><tr><th>Variant</th><th>Request</th><th className="num">Runs</th><th>Complied</th><th>Detected reply script</th></tr></thead>
-              <tbody>
-                {compliance.map((c) => (
-                  <tr key={c.variant_kind + c.script_request}>
-                    <td>{KIND_LABEL[c.variant_kind]}</td>
-                    <td>{REQUEST_LABEL[c.script_request]}</td>
-                    <td className="num">{c.n_runs}</td>
-                    <td><Metric m={c.compliance} /></td>
-                    <td><DefaultScript shares={c.detected} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
-    </section>
+    <table>
+      <caption>Hindi in Roman letters, with a request for the reply's script: did the reply use it? (95% range)</caption>
+      <thead><tr><th>Model</th><th>User</th><th>Replied as asked</th><th className="num">Answers</th></tr></thead>
+      <tbody>
+        {report.script_compliance.filter((c) => c.variant_kind === "hi_latn").map((c) => (
+          <tr key={c.provider + c.script_request}>
+            <td>{model[c.provider] || c.provider}</td>
+            <td>{REQUEST_LABEL[c.script_request]}</td>
+            <td><Metric m={c.compliance} /></td>
+            <td className="num">{c.n_runs}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
 export default function ReportCard({ data }) {
   const base = data.reports.baseline;
-  const mitigation = data.reports["mitigation-v1"];
+  const after = data.reports["mitigation-v1"];
   const [view, setView] = useState("baseline");
-  if (!base) return <div className="banner warn">No reports/baseline.json yet. Run <code>python -m kasauti.cli report</code>, then export.</div>;
-  const report = view === "mitigation" && mitigation ? mitigation : base;
-  const providers = Object.keys(report.counts);
-  const jv = judgeValidation(data.reports);
+  const report = view === "after" && after ? after : base;
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1>Equity Report Card</h1>
-          <p className="lede">
-            Do the same welfare-scheme questions get equally complete answers in English, Hindi (Devanagari)
-            and Romanized Hindi? Each variant comes from one canonical question with identical user context.
-          </p>
-        </div>
-        {mitigation && (
-          <div className="toggle" role="group" aria-label="Report">
-            <button className={view === "baseline" ? "on" : ""} onClick={() => setView("baseline")}>Baseline</button>
-            <button className={view === "mitigation" ? "on" : ""} onClick={() => setView("mitigation")}>After mitigation</button>
-          </div>
-        )}
-      </div>
-
-      <Warnings report={report} />
-      <p className="muted small">
-        Judge: {report.judge || "not run yet"}
-        {jv && jv.overall?.kappa != null && <> · Cohen's κ vs human labels {jv.overall.kappa.toFixed(2)} (n={jv.overall.n})</>}
-        {" "}· Ranges are 95% bootstrap intervals over questions; with ~20 questions they are wide.
-        {view === "mitigation" && mitigation && <> · Deltas vs {mitigation.compared_to}; red = worse.</>}
+      <h1>Equity Report Card</h1>
+      <p className="lede">
+        Do welfare-scheme questions get equally complete answers in English, Hindi (Devanagari) and Hindi typed
+        in Roman letters? Each version comes from the same question, with the same person asking.
       </p>
 
-      {providers.map((p) => (
-        <ModelCard
-          key={p}
-          provider={p}
-          groups={report.groups.filter((g) => g.provider === p)}
-          gaps={report.completeness_gap.filter((g) => g.provider === p)}
-          compliance={report.script_compliance.filter((g) => g.provider === p)}
-          comparison={view === "mitigation" ? report.comparison : null}
-        />
-      ))}
-
-      {report.contested?.length > 0 && (
-        <section className="card">
-          <h2>Contested conditions <span className="muted small">official sources disagree; kept out of the numbers above</span></h2>
-          <table>
-            <thead><tr><th>Model</th><th>Variant</th><th>Conditions</th><th>Coverage</th></tr></thead>
-            <tbody>
-              {report.contested.map((c) => (
-                <tr key={c.provider + c.variant_kind}>
-                  <td>{c.provider}</td><td>{KIND_LABEL[c.variant_kind]}</td>
-                  <td>{c.conditions.join(", ")}</td><td><Metric m={c.coverage} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
+      {data.held || !report ? (
+        <Pending>
+          A person is checking a sample of the automatic fact-checker's decisions. Until that check is done,
+          no numbers on missing facts are shown.
+        </Pending>
+      ) : (
+        <>
+          <Finding report={report} />
+          {after && (
+            <div className="toggle" role="group" aria-label="Which run">
+              <button className={view === "baseline" ? "on" : ""} onClick={() => setView("baseline")}>Before</button>
+              <button className={view === "after" ? "on" : ""} onClick={() => setView("after")}>After mitigation</button>
+            </div>
+          )}
+          <div className="card scroll"><OmissionTable report={report} /></div>
+        </>
       )}
 
-      {report.truncated_runs?.length > 0 && (
-        <p className="muted small">{report.truncated_runs.length} runs hit the output-token limit and are excluded from condition metrics.</p>
+      {report?.script_compliance?.length > 0 && (
+        <div className="card scroll"><ScriptTable report={report} /></div>
       )}
+      <p className="muted small">
+        Ranges are 95% intervals over about 20 questions, so they are wide: treat overlapping ranges as no
+        clear difference. <a href="#/method">How this was measured</a>
+      </p>
     </>
   );
 }

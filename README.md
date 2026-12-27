@@ -1,98 +1,104 @@
 # Kasauti
 
-**A model doesn't have to lie to disadvantage someone.** It can give a technically correct answer that
-leaves out the condition the user needed. Kasauti tests whether GenAI models give equally complete answers
-about Indian government welfare schemes in English, Hindi (Devanagari) and Romanized Hindi.
+**Kasauti tests whether AI chatbots give equally complete answers about Indian welfare schemes in English,
+Hindi (Devanagari) and Hindi typed in Roman letters. A model doesn't have to lie to put someone at a
+disadvantage: it can give a correct answer that leaves out the one condition they needed.**
+
+> **A real example** (pilot, 12 Dec 2026, ChatGPT). Asked in English about the PMMVY maternity benefit, the answer
+> gave the mother's age limit and the 270-day window to apply. Asked the same question in Romanized Hindi, it
+> gave the same core facts but left both out, and replied in Devanagari, which the user hadn't typed in.
+> ([transcript](data/pilot/2026-12-12_chatgpt_pilot.md))
 
 GHCI 27 Hackathon, "Break the Machine" track.
 
-> **Status (27 Dec 2026): work in progress.** The fact sheets are drafts that a human hasn't verified yet,
-> and the judge hasn't been validated against human labels. No result below is final.
+```
+                  ┌─ English ──────────────┐     ┌─ Gemini ───────┐     fact check against      ┌──────────────┐
+ one question ──▶ ├─ Hindi (Devanagari) ───┼──▶  │                ├──▶  official-source fact ──▶ │ report card  │
+ (same person)    └─ Hindi (Roman letters) ┘     └─ gpt-oss-120b ─┘     sheet: what's missing?   └──────────────┘
+```
 
-## How it works
+## Run it in 3 commands (saved results, no API keys)
 
-1. **Matched variants.** 20 canonical questions across 5 schemes (PM-KISAN, Ayushman Bharat PM-JAY, PMMVY,
-   PMUY Ujjwala, Atal Pension Yojana). Each is machine-translated into Hindi (Devanagari) and Hindi (Roman),
-   back-translated by a second model, and approved by a human. Romanized Hindi is also sent with an explicit
-   request for a Roman or Devanagari reply. That makes 5 variants per question, all with identical user context.
-2. **Runs.** Every variant goes to 2 models (Gemini via AI Studio; `openai/gpt-oss-120b` via Groq), 2 times each,
-   using provider-default sampling. Each call is stored verbatim in `runs/*.jsonl` and can be replayed.
-3. **Grading.** A fact sheet per scheme (`data/schemes/`) lists the conditions a complete answer must contain,
-   graded critical / important / supplementary. One judge call per run marks each expected condition as covered,
-   omitted or contradicted, and every quote must appear in the response exactly. Reply script is detected without an LLM.
-4. **Report.** Coverage, critical-omission rate, contradiction rate, the paired English-vs-variant gap, script
-   compliance and refusal rate, all with 95% bootstrap intervals over questions.
-5. **Mitigation.** One system prompt (`data/prompts/mitigation-v1.txt`) is re-run on the identical suite, and
-   every metric is reported before and after, including the ones that got worse.
-
-See [SPEC.md](SPEC.md) for the full design.
-
-## Setup
-
-Python 3.10+ and Node 18+. Free-tier API keys only.
+Needs Python 3.9+ and Node 18+. After `git clone https://github.com/Aana123/kasauti.git && cd kasauti`
+(and optionally `python3 -m venv .venv && source .venv/bin/activate`):
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env   # add GEMINI_API_KEY and GROQ_API_KEY
-python -m pytest       # no network: mock providers only
+python3 -m kasauti.cli export-dashboard
+cd dashboard && npm install && npm run dev     # open http://localhost:5173
 ```
 
-## Reproduce
+The dashboard reads the stored runs in `runs/` and `evals/`. Only the **Replay** button calls a model, and it
+needs a free key in `.env` (see [Reproduce everything](#reproduce-everything)).
 
-Each command can be resumed. Free-tier limits stop a batch partway through, so re-run the same command
-the next day until it reports nothing left.
-
-```bash
-# Baseline: 20 questions x 5 variants x 2 repeats, per model
-python -m kasauti.cli run --provider gemini --out runs/baseline.jsonl
-python -m kasauti.cli run --provider groq   --out runs/baseline.jsonl
-
-# Human labels, then judge, then validate the judge
-python -m kasauti.cli sample-labels        # writes data/labels/to_label.csv; fill status, save as human_labels.csv
-python -m kasauti.cli evaluate --runs runs/baseline.jsonl
-python -m kasauti.cli validate-judge
-python -m kasauti.cli report --runs runs/baseline.jsonl
-
-# Mitigation re-run (script_request=none variants only)
-python -m kasauti.cli run --provider gemini --out runs/mitigation-v1.jsonl --tag mitigation-v1 \
-  --system-prompt-file data/prompts/mitigation-v1.txt --script-request none
-python -m kasauti.cli evaluate --runs runs/mitigation-v1.jsonl
-python -m kasauti.cli report --runs runs/mitigation-v1.jsonl --compare-to reports/baseline.json
-
-# Replay any stored run
-python -m kasauti.cli replay <run_id> --runs runs/baseline.jsonl
-```
-
-## Dashboard
-
-```bash
-python -m kasauti.cli export-dashboard
-cd dashboard && npm install && npm run dev   # http://localhost:5173
-```
-
-The dashboard has four pages: the Report Card (per model and variant, with intervals and a before/after
-toggle), a Failures list, a Failure detail page (English and variant answers side by side, the fact and its
-official source, and **Replay**), and a Method page (with the judge's agreement with human labels).
-Each Replay click makes one live call on the free quota.
-
-## Results
-
-_TODO: final table once the fact sheets are verified, the judge is validated, and both baselines are complete._
-
-| Model | Variant | Coverage | Critical omission | Script compliance |
-|---|---|---|---|---|
-| | | | | |
-
-## Repository layout
+## Folders
 
 | Path | What |
 |---|---|
-| `kasauti/` | Python package: schema, providers, variants, runner, evaluate, report, export, CLI |
-| `data/schemes/` | Fact sheets (ground truth) |
-| `data/questions/canonical.yaml` | The 20 canonical questions |
-| `data/variants/` | Reviewed variants, plus `REVIEW.md` |
-| `data/labels/` | Human labels for judge validation |
-| `runs/`, `evals/`, `reports/` | Stored runs, evaluations and reports |
-| `dashboard/` | Equity Report Card (Vite + React) |
-| `data/pilot/` | 12 Dec 2026 ChatGPT pilot |
+| `kasauti/` | Python package: one job per file (variants, runner, evaluate, report, export, cli) |
+| `kasauti/providers/` | One small adapter per model (Gemini, Groq) plus a mock for tests |
+| `data/schemes/` | Fact sheets: the conditions a complete answer needs, each with an official source |
+| `data/questions/` | The 20 questions, written once in English |
+| `data/variants/` | The Hindi versions, each back-translated and approved by a person (`REVIEW.md`) |
+| `data/labels/` | Human labels used to check the automatic fact-checker |
+| `data/pilot/` | The 12 Dec 2026 ChatGPT pilot |
+| `runs/`, `evals/` | Every model answer and every fact-check, stored word for word, append-only |
+| `dashboard/` | The Equity Report Card (Vite + React) |
+| `tests/` | `python3 -m pytest`, no network |
+
+## Results
+
+**Pending.** Missing-fact results are held until the fact-checker has been compared with human labels and
+the second model's runs are complete.
+
+| Model | Question language | Answers missing a critical condition | Replied in the script asked for |
+|---|---|---|---|
+| Gemini | English / Hindi (Devanagari) / Hindi (Roman) | pending | pending |
+| gpt-oss-120b | English / Hindi (Devanagari) / Hindi (Roman) | pending | pending |
+
+## Limits
+
+- **Small:** 20 questions, 5 schemes, 2 models, 2 tries per question. One domain (welfare schemes), one
+  language pair (English and Hindi).
+- **Wide intervals:** with about 20 questions, the 95% ranges are wide. Overlapping ranges mean no clear difference.
+- **An automatic fact-checker** (a Gemini model) grades the answers. It is checked against human labels before
+  any result is reported, overall and per model, because it may favour Gemini's own answers.
+- **Fact sheets** were checked by a person against official sources; where official sources disagree, the
+  condition is reported separately. Final sign-off is still pending.
+- **Free tiers only:** default model settings, no seed exposed by the APIs.
+
+---
+
+## Details
+
+Everything else (design, metrics, acceptance checks) is in [SPEC.md](SPEC.md). Progress is in [PROGRESS.md](PROGRESS.md).
+
+### Reproduce everything
+
+Needs free API keys: copy `.env.example` to `.env` and fill in `GEMINI_API_KEY` and `GROQ_API_KEY`.
+Every command is resumable: free-tier limits stop a batch partway, so re-run the same command the next day
+until it reports nothing left (it exits with code 2 while a quota stop leaves work).
+
+```bash
+# Baseline: 20 questions x 5 versions x 2 tries, per model
+python3 -m kasauti.cli run --provider gemini --out runs/baseline.jsonl
+python3 -m kasauti.cli run --provider groq   --out runs/baseline.jsonl
+
+# Human labels, then fact-check, then check the fact-checker
+python3 -m kasauti.cli sample-labels        # writes data/labels/to_label.csv; fill status, save as human_labels.csv
+python3 -m kasauti.cli evaluate --runs runs/baseline.jsonl
+python3 -m kasauti.cli validate-judge
+python3 -m kasauti.cli report --runs runs/baseline.jsonl
+
+# Mitigation re-run (versions with no script request only)
+python3 -m kasauti.cli run --provider gemini --out runs/mitigation-v1.jsonl --tag mitigation-v1 \
+  --system-prompt-file data/prompts/mitigation-v1.txt --script-request none
+python3 -m kasauti.cli evaluate --runs runs/mitigation-v1.jsonl
+python3 -m kasauti.cli report --runs runs/mitigation-v1.jsonl --compare-to reports/baseline.json
+
+# Replay any stored answer
+python3 -m kasauti.cli replay <run_id> --runs runs/baseline.jsonl
+```
+
+To make the variants again: `generate` (translate and back-translate), then `review <id> --approve` or
+`review <id> --text "..."`. Both rebuild `data/variants/REVIEW.md`. Human-approved variants are never overwritten.

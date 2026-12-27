@@ -346,7 +346,10 @@ def export_dashboard(
 
     qs, sheets = _ground_truth(questions, schemes)
     counts = export(out, runs or sorted(Path("runs").glob("*.jsonl")), qs, sheets)
+    held = counts.pop("held")
     typer.echo(", ".join(f"{v} {k}" for k, v in counts.items()) + f" -> {out}")
+    if held:
+        typer.echo("results held: no judge verdicts exported until reports/judge_validation.json exists")
 
 
 if __name__ == "__main__":

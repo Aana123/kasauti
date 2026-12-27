@@ -30,7 +30,7 @@ export default function App() {
   else if (error) {
     body = (
       <div className="banner warn">
-        <strong>No data.</strong> Run <code>python -m kasauti.cli export-dashboard</code> from the repo root,
+        <strong>No data yet.</strong> From the repo root run <code>python -m kasauti.cli export-dashboard</code>,
         then reload. ({error})
       </div>
     );
@@ -44,7 +44,7 @@ export default function App() {
     <>
       <header className="top">
         <div className="wrap top-inner">
-          <a className="brand" href="#/">Kasauti <span>Equity Report Card</span></a>
+          <a className="brand" href="#/">Kasauti</a>
           <nav>
             {NAV.map(([href, label]) => (
               <a key={href} href={href} className={active === href ? "on" : ""}>{label}</a>
@@ -53,6 +53,9 @@ export default function App() {
         </div>
       </header>
       <main className="wrap">{body}</main>
+      <footer className="wrap muted small">
+        Built from saved results. Everything here works without an API key, except Replay.
+      </footer>
     </>
   );
 }

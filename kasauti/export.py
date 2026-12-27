@@ -8,6 +8,9 @@ A failure is either
   `en_covered` says whether the matched English run (same model, question and
   repeat) covered it, which is the finding the study is about; or
 - a script failure: the user asked for a reply script and didn't get it.
+
+Until the judge is validated (reports/judge_validation.json exists), results are
+held: nothing the judge decided is exported, only what detect_script scores.
 """
 
 from __future__ import annotations
@@ -72,6 +75,16 @@ def build_failures(
     return out
 
 
+# Report fields that don't depend on the judge, so they can be shown while results are held.
+HELD_GROUP_KEYS = ("provider", "model", "variant_kind", "n_runs", "n_questions", "default_script")
+
+
+def _held(report: dict) -> dict:
+    return {"tag": report.get("tag"), "generated_at": report.get("generated_at"),
+            "script_compliance": report.get("script_compliance", []),
+            "groups": [{k: g[k] for k in HELD_GROUP_KEYS if k in g} for g in report.get("groups", [])]}
+
+
 def _run_json(r: RunRecord, source: str) -> dict:
     return {**r.model_dump(mode="json"), "runs_file": source,
             "response_script": detect_script(r.response)}
@@ -92,8 +105,12 @@ def export(
         runs += rs
         sources.update({r.run_id: f.as_posix() for r in rs})
         evals.update(latest_evaluations(evals_dir / f.name))
-    failures = build_failures(runs, evals, questions, sheets)
     reports = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(reports_dir.glob("*.json"))}
+    held = "judge_validation" not in reports
+    if held:
+        evals = {k: v for k, v in evals.items() if v.judge is None}
+        reports = {k: _held(v) for k, v in reports.items()}
+    failures = build_failures(runs, evals, questions, sheets)
     files = {
         "runs.json": [_run_json(r, sources[r.run_id]) for r in runs],
         "evals.json": {k: v.model_dump(mode="json") for k, v in evals.items()},
@@ -101,7 +118,9 @@ def export(
         "questions.json": {k: q.model_dump(mode="json") for k, q in questions.items()},
         "schemes.json": {k: s.model_dump(mode="json") for k, s in sheets.items()},
         "reports.json": reports,
+        "status.json": {"held": held},
     }
     for name, data in files.items():
         (out_dir / name).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-    return {"runs": len(runs), "evals": len(evals), "failures": len(failures), "reports": len(reports)}
+    return {"runs": len(runs), "evals": len(evals), "failures": len(failures), "reports": len(reports),
+            "held": held}

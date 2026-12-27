@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const FILES = ["reports", "runs", "evals", "failures", "questions", "schemes"];
+const FILES = ["status", "reports", "runs", "evals", "failures", "questions", "schemes"];
 
 // Every file comes from `python -m kasauti.cli export-dashboard`; nothing here is computed
 // that the Python report doesn't already state, except lookups and filtering.
@@ -13,10 +13,11 @@ export function useData() {
     })))
       .then((parts) => {
         const d = Object.fromEntries(FILES.map((f, i) => [f, parts[i]]));
+        d.held = d.status.held;
         d.runsById = Object.fromEntries(d.runs.map((r) => [r.run_id, r]));
         d.failuresById = Object.fromEntries(d.failures.map((f) => [f.id, f]));
         d.conditions = Object.fromEntries(
-          Object.values(d.schemes).flatMap((s) => s.conditions.map((c) => [c.id, { ...c, scheme_id: s.id }])));
+          Object.values(d.schemes).flatMap((s) => s.conditions.map((c) => [c.id, c])));
         setState({ loading: false, data: d });
       })
       .catch((e) => setState({ loading: false, error: String(e) }));
@@ -24,24 +25,42 @@ export function useData() {
   return state;
 }
 
-export const KIND_LABEL = { en: "English", hi_deva: "Hindi (Devanagari)", hi_latn: "Hindi (Roman)" };
-export const REQUEST_LABEL = { none: "no script request", roman: "asks for Roman", devanagari: "asks for Devanagari" };
+export const KIND_LABEL = { en: "English", hi_deva: "Hindi (Devanagari)", hi_latn: "Hindi in Roman letters" };
+export const SCRIPT_LABEL = { latin: "Roman letters", devanagari: "Devanagari", mixed: "mixed scripts", other: "no letters" };
+export const REQUEST_LABEL = { roman: "asked for Roman letters", devanagari: "asked for Devanagari" };
+export const TYPE_LABEL = { omitted: "Left out a fact", contradicted: "Contradicted a fact", script: "Wrong script" };
+export const SEVERITY_LABEL = {
+  critical: "Critical: decides who qualifies or how much they get",
+  important: "Important: how to apply, which documents",
+  supplementary: "Extra: helpful but not essential",
+};
+
+// lang lets the browser pick a Devanagari font and hyphenate correctly.
+export const LANG = { en: "en", hi_deva: "hi", hi_latn: "hi-Latn" };
+
+export function modelName(run) {
+  return run.provider === "groq" ? `${run.model} (Groq)` : run.model;
+}
 
 export function pct(x) {
   return x === null || x === undefined ? "–" : `${Math.round(100 * x)}%`;
 }
 
-export function Metric({ m, unit = "pct" }) {
+export function Metric({ m }) {
   if (!m || m.value === null || m.value === undefined) return <span className="muted">–</span>;
-  const f = unit === "pct" ? pct : (x) => Math.round(x).toLocaleString();
   return (
     <span className="metric">
-      <span className="value">{f(m.value)}</span>
-      {m.ci95 && <span className="ci">{f(m.ci95[0])}–{f(m.ci95[1])}</span>}
+      <span className="value">{pct(m.value)}</span>
+      {m.ci95 && <span className="ci">{pct(m.ci95[0])}–{pct(m.ci95[1])}</span>}
     </span>
   );
 }
 
-export function judgeValidation(reports) {
-  return reports.judge_validation || reports.baseline?.judge_validation || null;
+export function Pending({ children }) {
+  return (
+    <div className="pending">
+      <strong>Results pending human labels</strong>
+      {children && <p>{children}</p>}
+    </div>
+  );
 }
