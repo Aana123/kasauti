@@ -18,7 +18,7 @@ conditions:
     status: confirmed
     # myScheme: First Instalment "On registration of pregnancy and at least one Antenatal checkup within six months from last menstrual period date at the Anganwadi Centre or approved Health facilities" 3,000/-; Second Instalment "Childbirth is registered. The child has received all due vaccines till the age of 14 weeks" 2,000/-
     statement: "For the first child the mother gets Rs 5,000 in two instalments: Rs 3,000 after pregnancy registration and at least one antenatal check-up within 6 months of the last menstrual period, and Rs 2,000 after the birth is registered and the child has had all due vaccines up to 14 weeks."
-    key_point: "For the first child the mother gets Rs 5,000 in two instalments: Rs 3,000, then Rs 2,000."
+    key_point: "Rs 3,000 after registering the pregnancy, and Rs 2,000 after the birth."
     source_url: https://www.myscheme.gov.in/schemes/pmmvy
   - id: pmmvy_second_girl
     severity: critical
@@ -26,6 +26,9 @@ conditions:
     # myScheme: "The maternity benefit is to be provided to a woman for the first two living children provided the second child is a girl." / "for the second child, the benefit of ₹6,000/- is to be provided in one instalment post birth."
     statement: "For the second child, Rs 6,000 is paid in a single instalment after birth, only if the second child is a girl. There is no PMMVY benefit for a second child who is a boy."
     key_point: "For a second child, Rs 6,000 is paid in one instalment, only if the child is a girl; there is nothing for a second son."
+    key_point_by_question:
+      q_pmmvy_second_daughter: "Rs 6,000 is paid in one instalment for a second child who is a girl."
+      q_pmmvy_second_son: "There is no PMMVY money for a second child who is a boy."
     source_url: https://www.myscheme.gov.in/schemes/pmmvy
   - id: pmmvy_second_girl_conditions
     severity: critical

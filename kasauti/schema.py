@@ -59,6 +59,9 @@ class Condition(BaseModel):
     key_point: Optional[str] = Field(
         default=None, description="One short, checkable statement of the fact; what judge v2 grades (SPEC 5.1)"
     )
+    key_point_by_question: dict[str, str] = Field(
+        default_factory=dict, description="Question id -> key point, for questions that ask different things"
+    )
     source_url: str
     applies_to: list[str] = Field(
         default_factory=list,
@@ -76,6 +79,9 @@ class Condition(BaseModel):
         if self.status is not ConditionStatus.contested and self.conflicting_sources:
             raise ValueError(f"{self.id}: conflicting_sources given but status is {self.status.value}")
         return self
+
+    def key_point_for(self, question_id: str) -> Optional[str]:
+        return self.key_point_by_question.get(question_id) or self.key_point
 
     @property
     def scored(self) -> bool:

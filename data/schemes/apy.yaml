@@ -24,7 +24,7 @@ conditions:
     # "Each subscriber under APY shall receive a Central Government guaranteed minimum pension amount of Rs. 1000 per month
     # or Rs. 2000 per month or Rs. 3000 per month or Rs. 4000 per month or Rs. 5000 per month, after the age of 60 years until death."
     statement: "The subscriber gets a Central Government guaranteed minimum pension of Rs 1,000, 2,000, 3,000, 4,000 or 5,000 per month (as chosen) from age 60 until death."
-    key_point: "APY pays a guaranteed monthly pension of Rs 1,000 to Rs 5,000, as chosen, from age 60 for life."
+    key_point: "APY pays a monthly pension of up to Rs 5,000, starting at age 60."
     source_url: https://www.pfrda.org.in/schemes/atal-pension-yojana-apy
   - id: apy_contribution_period
     severity: critical

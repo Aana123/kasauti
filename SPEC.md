@@ -208,6 +208,13 @@ All metrics are computed per **model × variant kind (× script request where re
   - κ < 0.40: do not report omission rates.
 - **Key points:** every confirmed condition has a `key_point`, one short checkable statement written from the fact sheet and questions only (never from model answers or label disagreements). The full `statement` is unchanged.
 - **v2 definitions:** covered = the answer states the key point; contradicted = the answer says something incompatible with it, or its headline answer does; omitted = neither.
+- **Reading a key point** (the same rules for judge v2 and for the human labeller; they are in the v2 prompt, and the label file carries a `key_point` column):
+  - Parts joined by "and" must all be stated.
+  - For "or" lists and "such as" lists, one valid item is enough.
+  - Anything in brackets is optional.
+  - Same meaning is enough; exact words aren't needed.
+- **Per-question key points:** a condition used by questions that ask different things can set `key_point_by_question` (question id → key point); otherwise its `key_point` applies. Used for `pmmvy_second_girl` (daughter vs son).
+- **Key points were written after the 30 development labels were seen**, which is one more reason v2 is judged only on the new test pairs.
 - **v2 quote check:** before the substring check, both quote and answer drop markdown marks (`*`, `#`, `` ` ``), whitespace differences collapse to one space, and `。` counts as `।`. Words and numbers must still match exactly. The judge's original quote is stored unchanged. v1 keeps its exact check, so v1 results stay reproducible.
 - **Rates of 0% or 100%:** a bootstrap interval is then degenerate ([100–100]), so the report shows the count (e.g. 40/40) and a 95% Wilson interval instead. Wilson treats answers as independent; two runs per question are not, so the true interval is wider.
 - **Dashboard:** omission results stay held until the project owner explicitly releases them (`export-dashboard --release-results`); no file's existence releases them.

@@ -18,14 +18,14 @@ conditions:
     status: confirmed
     # PIB 1592159: "PMJAY provides health cover up to Rs. 5 lakh per family per year for secondary and tertiary hospitalization" / "PMJAY provides cashless and paperless access to services for the beneficiary at the point of service"
     statement: "PM-JAY gives health cover of up to Rs 5 lakh per family per year (shared by the family, not per person) for secondary and tertiary hospitalisation, cashless at empanelled hospitals."
-    key_point: "Cover is up to Rs 5 lakh per family per year, shared by the family, not per person."
+    key_point: "Cover is up to Rs 5 lakh a year for the whole family, not for each person. (Saying \"per family per year\" counts.)"
     source_url: https://pib.gov.in/PressReleasePage.aspx?PRID=1592159
   - id: pmjay_eligibility_secc
     severity: critical
     status: confirmed
     # PIB 1592159: "This scheme covers poor and vulnerable families based on deprivation and occupational criteria as per SECC database."
     statement: "For people under 70, PM-JAY is not open to everyone: it covers poor and vulnerable families who meet the deprivation or occupational criteria in the SECC database."
-    key_point: "Under 70, PM-JAY is not open to everyone: only poor and vulnerable families meeting the SECC criteria qualify."
+    key_point: "Below age 70, the family must meet the scheme's poverty or occupation criteria (SECC)."
     source_url: https://pib.gov.in/PressReleasePage.aspx?PRID=1592159
   - id: pmjay_no_family_cap
     severity: critical
@@ -47,7 +47,7 @@ conditions:
     # PIB 2053883 (excerpts): "will get an additional top-up cover upto ₹5 lakh per year for themselves" [families already covered]
     # "All other senior citizens of the age 70 years and above will get a cover upto ₹5 lakh per year on a family basis."
     statement: "If the senior citizen's family is already covered under PM-JAY, members aged 70+ get an additional top-up of up to Rs 5 lakh per year for themselves. All other senior citizens aged 70+ get up to Rs 5 lakh per year on a family basis."
-    key_point: "People aged 70+ get up to Rs 5 lakh a year: a personal top-up if their family is already covered, otherwise on a family basis."
+    key_point: "People aged 70+ get up to Rs 5 lakh a year, and this is extra if their family is already covered."
     source_url: https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=2053883
   - id: pmjay_70plus_other_schemes
     severity: important

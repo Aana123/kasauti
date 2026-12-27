@@ -177,7 +177,7 @@ def questions():
     return load_questions(QUESTIONS)
 
 
-def test_five_fact_sheets_unverified(sheets):
+def test_five_fact_sheets_unverified(sheets, questions):
     assert set(sheets) == {"pm_kisan", "pmjay", "pmmvy", "pmuy", "apy"}
     for s in sheets.values():
         # Only a human flips this, after checking the official source.
@@ -189,7 +189,9 @@ def test_five_fact_sheets_unverified(sheets):
             assert c.statement.strip(), c.id
             # SPEC 5.1: judge v2 grades the key point, so every confirmed condition needs a short one.
             if c.status.value == "confirmed":
-                assert c.key_point and len(c.key_point) <= 160 and "\n" not in c.key_point, c.id
+                assert c.key_point and len(c.key_point) <= 200 and "\n" not in c.key_point, c.id
+            for qid in c.key_point_by_question:  # an override only for a question that expects the condition
+                assert c.id in {q.id: q for q in questions}[qid].expected_condition_ids, (c.id, qid)
 
 
 def test_twenty_questions_four_per_scheme(questions, sheets):

@@ -23,7 +23,8 @@ from kasauti.schema import CanonicalQuestion, ConditionStatus, RunRecord, Scheme
 
 COLUMNS = [
     "run_id", "condition_id", "status", "evidence", "notes",
-    "question_id", "variant_kind", "severity", "condition_statement", "question_en", "prompt", "response",
+    "question_id", "variant_kind", "severity", "key_point", "condition_statement", "question_en", "prompt",
+    "response",
 ]
 PER_MODEL = 30
 SEED = 20261227
@@ -84,7 +85,8 @@ def sample_labels(
             new_rows.append({
                 "run_id": r.run_id, "condition_id": c.id, "status": "", "evidence": "", "notes": "",
                 "question_id": r.question_id, "variant_kind": r.variant_kind.value,
-                "severity": c.severity.value, "condition_statement": c.statement,
+                "severity": c.severity.value, "key_point": c.key_point_for(q.id) or "",
+                "condition_statement": c.statement,
                 "question_en": q.text_en, "prompt": r.prompt, "response": r.response,
             })
     rng.shuffle(new_rows)  # interleave models so the labeller can't infer them from position

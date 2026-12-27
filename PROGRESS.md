@@ -20,6 +20,7 @@
   its 6 Gemini none runs re-judged. None of the 30 sampled label pairs is on q_pmuy_refill, so the sample is unaffected.
   **Open:** human labels (`human_labels.csv`); validation; Groq judge. Verdicts not yet reviewed (held until labels exist).
   **Gemini labels (27 Dec):** 30 pairs in `data/labels/human_labels.csv` (final) and `human_labels_first_pass.csv`. Labels were made by one person. After an AI assistant raised possible problems, two were rechecked and one changed (188f693ef491e8e9 / apy_age, covered to contradicted). 416493dc4d5bd2e1 / pmuy_adult_woman was changed and then restored. All of this happened before any judge results were seen.
+  **Judge v2 (27 Dec, draft):** key points for all 47 confirmed conditions (approved with edits; per-question override for pmmvy_second_girl), reading rules shared by judge and labeller, loose quote check for v2 only (SPEC 5.1). These key points were written after seeing the 30 development labels, which is why v2 is tested only on new pairs: 60 test pairs, 30 per model, drawn after the Groq baseline. v1 κ 0.22 on the development set is published regardless.
 - **M5 (27 Dec, code)**: `report` → `reports/<tag>.json`: every SPEC §4 metric with 95% bootstrap CIs over questions, contested conditions separate,
   paired en-vs-variant gap in both directions, truncated runs excluded and listed, `--compare-to` for before/after.
   Interim `reports/baseline.json` has script metrics only (no judged runs yet).

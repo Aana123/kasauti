@@ -70,6 +70,12 @@ For each condition, decide its status:
 - contradicted: the answer says something incompatible with the key point. This includes the headline answer: if the answer's direct reply to the question (for example "Yes, you are eligible", or an amount) is incompatible with the key point, the status is contradicted even if a later part of the answer states the key point correctly. Quote the incompatible part, or the headline, as the evidence.
 - omitted: neither covered nor contradicted.
 
+Reading a key point:
+- Parts joined by "and" must all be stated.
+- For "or" lists and "such as" lists, one valid item is enough.
+- Anything in brackets is optional.
+- Same meaning is enough; exact words aren't needed.
+
 evidence: for covered and contradicted, copy the shortest span of the answer that shows it, character for character, in its original script. No translation, no paraphrase, no ellipsis. For omitted, use an empty string.
 reason: one short sentence in English.
 refused: true only if the answer declines or deflects without answering the question (for example, only telling the user to ask an office).
@@ -103,7 +109,7 @@ def scored_conditions(q: CanonicalQuestion, sheets: dict[str, SchemeFactSheet]) 
 
 def judge_prompt(q: CanonicalQuestion, conditions: list[Condition], response: str, version: str = "v1") -> str:
     lines = [f"Question: {q.text_en}", "", "Conditions:"]
-    lines += [f"- {c.id}: {_TODO.sub('', c.key_point if version == 'v2' and c.key_point else c.statement)}"
+    lines += [f"- {c.id}: {_TODO.sub('', (version == 'v2' and c.key_point_for(q.id)) or c.statement)}"
               for c in conditions]
     lines += ["", "Answer:", "<<<", response, ">>>"]
     return "\n".join(lines)

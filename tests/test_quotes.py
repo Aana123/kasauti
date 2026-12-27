@@ -79,3 +79,13 @@ def test_v2_evaluations_are_marked_and_kept_apart(tmp_path):
     assert ev.judge_version == "v2"
     assert Evaluation.model_validate_json('{"run_id": "x", "judge": "g/m", "response_script": "latin", '
                                           '"script_compliant": null, "refused": false}').judge_version == "v1"
+
+
+def test_v2_prompt_has_the_reading_rules_and_uses_per_question_key_points():
+    for rule in ('Parts joined by "and" must all be stated.', 'For "or" lists and "such as" lists, one valid item is enough.',
+                 "Anything in brackets is optional.", "Same meaning is enough; exact words aren't needed."):
+        assert rule in JUDGE_SYSTEM_V2 and rule not in JUDGE_SYSTEM
+    c = SHEETS["pmmvy"].conditions[1].model_copy(update={
+        "key_point": "general", "key_point_by_question": {"q1": "for q1 only"}})
+    assert "- apply: for q1 only" in judge_prompt(Q, [c], "x", "v2")
+    assert "- apply: general" in judge_prompt(Q.model_copy(update={"id": "q2"}), [c], "x", "v2")

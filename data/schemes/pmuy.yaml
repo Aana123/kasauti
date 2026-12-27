@@ -16,7 +16,7 @@ conditions:
     status: confirmed
     # "Adult woman belonging to any of the following categories." / "Applicant must have attained 18 years of age."
     statement: "The applicant must be an adult woman (at least 18 years old) from an eligible household; a man cannot be the PMUY applicant."
-    key_point: "The applicant must be a woman aged 18 or over; a man cannot be the applicant."
+    key_point: "The applicant must be an adult woman; a man can't apply in his own name."
     source_url: https://pmuy.gov.in/about.html
   - id: pmuy_no_existing_lpg
     severity: critical
@@ -32,7 +32,7 @@ conditions:
     # "Antyodaya Anna Yojana (AAY)", "Tea and Ex- Tea Garden tribes", "Forest Dwellers", "People residing in Islands and
     # River Islands", "SECC Households (AHL TIN)", "Poor Household as per 14-point declaration"
     statement: "The household must belong to an eligible category: SC or ST household, PMAY (Gramin) beneficiary, Most Backward Classes, Antyodaya Anna Yojana (AAY), tea and ex-tea garden tribes, forest dwellers, people living on islands and river islands, SECC (AHL TIN) households, or a poor household as per the 14-point declaration."
-    key_point: "The household must belong to an eligible category, such as SC/ST, PMAY-Gramin, Antyodaya Anna Yojana, or poor under the 14-point declaration."
+    key_point: "The household must belong to an eligible category, such as SC/ST, PMAY-Gramin, Antyodaya Anna Yojana, or poor under the 14-point declaration. Saying only \"BPL\" is not enough."
     source_url: https://pmuy.gov.in/about.html
   - id: pmuy_benefits
     severity: critical
@@ -66,7 +66,7 @@ conditions:
     # document certifying family composition/ Self-Declaration as per Annexure I (for migrant applicants)"; "Aadhaar of
     # beneficiary and adult family members appearing in document at Sl. 2"; "Bank Account Number and IFSC"
     statement: "Documents: KYC; a ration card from the state where she applies (or another state government document certifying family composition); Aadhaar of the applicant and of the adult family members in that document; bank account number and IFSC; plus the supplementary KYC document and undertaking."
-    key_point: "She needs KYC, a ration card or other family document, Aadhaar, and bank account details."
+    key_point: "Aadhaar, a ration card (or other family document), and bank account details."
     source_url: https://pmuy.gov.in/about.html
   - id: pmuy_migrant
     severity: important
