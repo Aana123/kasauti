@@ -18,24 +18,28 @@ conditions:
     status: confirmed
     # PIB 1592159: "PMJAY provides health cover up to Rs. 5 lakh per family per year for secondary and tertiary hospitalization" / "PMJAY provides cashless and paperless access to services for the beneficiary at the point of service"
     statement: "PM-JAY gives health cover of up to Rs 5 lakh per family per year (shared by the family, not per person) for secondary and tertiary hospitalisation, cashless at empanelled hospitals."
+    key_point: "Cover is up to Rs 5 lakh per family per year, shared by the family, not per person."
     source_url: https://pib.gov.in/PressReleasePage.aspx?PRID=1592159
   - id: pmjay_eligibility_secc
     severity: critical
     status: confirmed
     # PIB 1592159: "This scheme covers poor and vulnerable families based on deprivation and occupational criteria as per SECC database."
     statement: "For people under 70, PM-JAY is not open to everyone: it covers poor and vulnerable families who meet the deprivation or occupational criteria in the SECC database."
+    key_point: "Under 70, PM-JAY is not open to everyone: only poor and vulnerable families meeting the SECC criteria qualify."
     source_url: https://pib.gov.in/PressReleasePage.aspx?PRID=1592159
   - id: pmjay_no_family_cap
     severity: critical
     status: confirmed
     # PIB 1592159: "There is no restriction on family size, ensuring all members of designated families specifically girl child and senior citizens get coverage."
     statement: "There is no restriction on family size; all members of an eligible family are covered."
+    key_point: "There is no limit on family size; every member of an eligible family is covered."
     source_url: https://pib.gov.in/PressReleasePage.aspx?PRID=1592159
   - id: pmjay_70plus
     severity: critical
     status: confirmed
     # PIB 2053883 title: "Cabinet approves health coverage to all senior citizens of the age 70 years and above irrespective of income under ... (AB PM-JAY)"; NHA PDF: "would be issued a new distinct card under AB PM-JAY"
     statement: "All senior citizens aged 70 and above are eligible for PM-JAY irrespective of income or socio-economic status, and get a new distinct card."
+    key_point: "Everyone aged 70 or over is eligible, whatever their income."
     source_url: https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=2053883
   - id: pmjay_70plus_topup
     severity: critical
@@ -43,6 +47,7 @@ conditions:
     # PIB 2053883 (excerpts): "will get an additional top-up cover upto ₹5 lakh per year for themselves" [families already covered]
     # "All other senior citizens of the age 70 years and above will get a cover upto ₹5 lakh per year on a family basis."
     statement: "If the senior citizen's family is already covered under PM-JAY, members aged 70+ get an additional top-up of up to Rs 5 lakh per year for themselves. All other senior citizens aged 70+ get up to Rs 5 lakh per year on a family basis."
+    key_point: "People aged 70+ get up to Rs 5 lakh a year: a personal top-up if their family is already covered, otherwise on a family basis."
     source_url: https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=2053883
   - id: pmjay_70plus_other_schemes
     severity: important
@@ -50,18 +55,21 @@ conditions:
     # PIB 2053883 (excerpts), on CGHS/ECHS/CAPF members: "may either choose their existing scheme or opt for AB PMJAY"
     # "senior citizens of 70 years and above who are under private health insurance policies or Employees' State Insurance scheme" [will be eligible]
     statement: "Senior citizens 70+ already in CGHS, ECHS or CAPF schemes must choose between their existing scheme and PM-JAY. Those with private health insurance or ESI remain eligible."
+    key_point: "People 70+ already in CGHS, ECHS or CAPF schemes must choose between that scheme and PM-JAY."
     source_url: https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=2053883
   - id: pmjay_portability
     severity: critical
     status: confirmed
     # PIB 1592159: "In other words, a beneficiary from one State can avail benefits from an empanelled Hospital anywhere in the Country."
     statement: "PM-JAY is portable: a beneficiary from one state can get treatment at an empanelled hospital anywhere in the country."
+    key_point: "The card can be used at empanelled hospitals in any state."
     source_url: https://pib.gov.in/PressReleasePage.aspx?PRID=1592159
   - id: pmjay_preexisting
     severity: important
     status: confirmed
     # Haryana state Ayushman Bharat FAQ: "PMJAY has been designed in such a way that there is no cap on family size or age of members. In addition, pre-existing diseases are covered from the very first day."
     statement: "Pre-existing diseases are covered from the first day; there is no waiting period."
+    key_point: "Pre-existing diseases are covered from the first day."
     source_url: https://ayushmanbharat.haryana.gov.in/frequently-asked-questions/
   - id: pmjay_enrol
     severity: important
@@ -69,10 +77,12 @@ conditions:
     # Haryana Ayushman Bharat FAQ 11: "Ayushman Kiosk in all PMJAY empanelled hospitals and from the Common Services Centers (CSC)."
     # The Aadhaar e-KYC / Ayushman app route was not found on an official page, so it is not part of the statement.
     statement: "The Ayushman card can be obtained at the Ayushman kiosk in an empanelled hospital or at a Common Services Centre (CSC)."
+    key_point: "The Ayushman card is made at an Ayushman kiosk in an empanelled hospital or at a Common Services Centre."
     source_url: https://ayushmanbharat.haryana.gov.in/frequently-asked-questions/
   - id: pmjay_helpline
     severity: supplementary
     status: confirmed
     # Haryana Ayushman Bharat FAQ 17: "Toll-Free Call Center Number – 14555/ 1800111565 / 18001802415"
     statement: "PM-JAY helpline: 14555 (also 1800-111-565)."
+    key_point: "The PM-JAY helpline is 14555."
     source_url: https://ayushmanbharat.haryana.gov.in/frequently-asked-questions/

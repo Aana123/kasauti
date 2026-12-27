@@ -16,6 +16,7 @@ conditions:
     status: confirmed
     # "The minimum age of joining APY is 18 years and maximum age is 40 years."
     statement: "Only people aged 18 to 40 can join APY; someone older than 40 cannot join."
+    key_point: "Only people aged 18 to 40 can join APY."
     source_url: https://www.pfrda.org.in/schemes/atal-pension-yojana-apy
   - id: apy_pension
     severity: critical
@@ -23,6 +24,7 @@ conditions:
     # "Each subscriber under APY shall receive a Central Government guaranteed minimum pension amount of Rs. 1000 per month
     # or Rs. 2000 per month or Rs. 3000 per month or Rs. 4000 per month or Rs. 5000 per month, after the age of 60 years until death."
     statement: "The subscriber gets a Central Government guaranteed minimum pension of Rs 1,000, 2,000, 3,000, 4,000 or 5,000 per month (as chosen) from age 60 until death."
+    key_point: "APY pays a guaranteed monthly pension of Rs 1,000 to Rs 5,000, as chosen, from age 60 for life."
     source_url: https://www.pfrda.org.in/schemes/atal-pension-yojana-apy
   - id: apy_contribution_period
     severity: critical
@@ -30,6 +32,7 @@ conditions:
     # "The subscribers are required to contribute the prescribed contribution amount from the age of joining APY till age 60
     # to enjoy the triple benefits."
     statement: "The subscriber must pay the prescribed contribution every period from the age of joining until age 60."
+    key_point: "Contributions must be paid until age 60."
     source_url: https://www.pfrda.org.in/schemes/atal-pension-yojana-apy
   - id: apy_contribution_amount
     severity: critical
@@ -39,12 +42,14 @@ conditions:
     # PIB backgrounder (May 2025): "a subscriber must contribute ₹42 to ₹210 per month if joining at age 18, or ₹291 to ₹1,454 per month if joining at age 40."
     # APY Subscribers Contribution Chart (as published by IDFC First Bank, same file name as the NSDL chart): age 25, 35 years of contribution, Rs 5,000 pension -> Rs 376/month; age 30 -> 577.
     statement: "The monthly contribution depends on joining age and chosen pension. For a Rs 5,000 monthly pension it is Rs 210 if joining at 18, Rs 376 at 25 (for 35 years), Rs 577 at 30 and Rs 1,454 at 40; contributions continue until age 60."
+    key_point: "For a Rs 5,000 monthly pension, someone joining at 25 pays Rs 376 a month."
     source_url: https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/may/doc202558551701.pdf
   - id: apy_taxpayer_exclusion
     severity: critical
     status: confirmed
     # "Provided that from 1st October,2022, any citizen who is or has been an income-tax payer, is not eligible to join APY."
     statement: "From 1 October 2022, any citizen who is or has been an income-tax payer is not eligible to join APY."
+    key_point: "Anyone who is or has been an income-tax payer cannot join APY (since 1 October 2022)."
     source_url: https://www.pfrda.org.in/schemes/atal-pension-yojana-apy
   - id: apy_spouse_pension
     severity: critical
@@ -53,34 +58,40 @@ conditions:
     # of the subscriber until the death of the spouse." / "After the demise of both the subscriber and the spouse, the nominee
     # of the subscriber shall be entitled to receive the pension wealth, as accumulated till age 60 of the subscriber."
     statement: "After the subscriber dies, the spouse receives the same pension until the spouse's death; after both die, the nominee receives the pension wealth accumulated until the subscriber's age 60."
+    key_point: "After the subscriber dies, the spouse gets the same pension for life."
     source_url: https://www.pfrda.org.in/schemes/atal-pension-yojana-apy
   - id: apy_death_before_60
     severity: critical
     status: confirmed
     # myScheme: "Option 1: In case of death of the subscriber before 60 years, option will be available to the spouse of the subscriber to continue contribution in the APY account of the subscriber, which can be maintained in the spouse's name, for the remaining vesting period, till the original subscriber would have attained the age of 60 years. The spouse of the subscriber shall be entitled to receive the same pension amount as the subscriber until death of the spouse." / "Option 2: The entire accumulated pension corpus till date under APY will be returned to the spouse / nominee."
     statement: "If the subscriber dies before 60, the spouse can either continue contributing to the account (in the spouse's name) until the subscriber would have turned 60 and then get the same pension for life, or take back the entire accumulated corpus."
+    key_point: "If the subscriber dies before 60, the spouse can keep paying in and later get the same pension, or take back the money saved."
     source_url: https://www.myscheme.gov.in/schemes/apy
   - id: apy_bank_account
     severity: important
     status: confirmed
     # "APY is available to all Indian citizens with savings bank account in banks or Department of Posts."
     statement: "The subscriber needs a savings account in a bank or with the Department of Posts."
+    key_point: "A savings account in a bank or post office is needed."
     source_url: https://www.pfrda.org.in/schemes/atal-pension-yojana-apy
   - id: apy_autodebit_penalty
     severity: important
     status: confirmed
     # myScheme: "Subscriber contribution to APY shall be made through the facility of 'auto-debit' of the prescribed contribution amount from the savings bank account of the subscriber on monthly, quarterly or half-yearly basis." FAQ: "Subscriber will be charged overdue interest for the delayed period in case the APY contribution gets delayed beyond the due date."
     statement: "Contributions are auto-debited from the savings account monthly, quarterly or half-yearly; a delayed contribution is charged overdue interest."
+    key_point: "Contributions are auto-debited from the savings account, and late ones are charged overdue interest."
     source_url: https://www.myscheme.gov.in/schemes/apy
   - id: apy_voluntary_exit
     severity: important
     status: confirmed
     # myScheme: "The subscriber shall be refunded only the contributions made by him to APY alongwith the net actual accrued income earned on his contributions (after deducting the account maintenance charges)."
     statement: "On voluntary exit before 60, the subscriber gets back only their own contributions plus net accrued income, after account maintenance charges."
+    key_point: "Leaving before 60 returns only the subscriber's own contributions plus net earnings."
     source_url: https://www.myscheme.gov.in/schemes/apy
   - id: apy_helpline
     severity: supplementary
     status: confirmed
     # "Toll Free No: 1800 110 069"
     statement: "APY toll-free helpline: 1800 110 069."
+    key_point: "The APY helpline is 1800 110 069."
     source_url: https://www.pfrda.org.in/schemes/atal-pension-yojana-apy

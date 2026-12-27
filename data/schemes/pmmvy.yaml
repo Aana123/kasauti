@@ -18,30 +18,35 @@ conditions:
     status: confirmed
     # myScheme: First Instalment "On registration of pregnancy and at least one Antenatal checkup within six months from last menstrual period date at the Anganwadi Centre or approved Health facilities" 3,000/-; Second Instalment "Childbirth is registered. The child has received all due vaccines till the age of 14 weeks" 2,000/-
     statement: "For the first child the mother gets Rs 5,000 in two instalments: Rs 3,000 after pregnancy registration and at least one antenatal check-up within 6 months of the last menstrual period, and Rs 2,000 after the birth is registered and the child has had all due vaccines up to 14 weeks."
+    key_point: "For the first child the mother gets Rs 5,000 in two instalments: Rs 3,000, then Rs 2,000."
     source_url: https://www.myscheme.gov.in/schemes/pmmvy
   - id: pmmvy_second_girl
     severity: critical
     status: confirmed
     # myScheme: "The maternity benefit is to be provided to a woman for the first two living children provided the second child is a girl." / "for the second child, the benefit of ₹6,000/- is to be provided in one instalment post birth."
     statement: "For the second child, Rs 6,000 is paid in a single instalment after birth, only if the second child is a girl. There is no PMMVY benefit for a second child who is a boy."
+    key_point: "For a second child, Rs 6,000 is paid in one instalment, only if the child is a girl; there is nothing for a second son."
     source_url: https://www.myscheme.gov.in/schemes/pmmvy
   - id: pmmvy_second_girl_conditions
     severity: critical
     status: confirmed
     # myScheme, Second Child single instalment conditions: "On registration of pregnancy and at least one Ante-Natal Check-up (ANC) within six months from LMP ... The girl child birth shall be registered under this Scheme. The girl child has received all due vaccines till the girl child attains age of fourteen weeks"
     statement: "For the second-girl benefit the pregnancy must have been registered with at least one antenatal check-up within 6 months of the last menstrual period, the girl's birth registered, and her vaccines completed up to 14 weeks."
+    key_point: "The second-girl payment needs the pregnancy registered with an antenatal check-up, the birth registered, and vaccines up to 14 weeks."
     source_url: https://www.myscheme.gov.in/schemes/pmmvy
   - id: pmmvy_eligibility
     severity: critical
     status: confirmed
     # myScheme list: SC/ST; partially (40%) or fully disabled; BPL ration card; PMJAY beneficiaries; e-Shram card; women farmers under Kisan Samman Nidhi; MGNREGA job card; "net family income is less than Rs. 8 Lakh per annum"; pregnant and lactating AWWs/AWHs/ASHAs; NFSA ration card; "Any other category as may be prescribed by the Central Government"
     statement: "The mother must belong to an eligible category: SC/ST, 40% or more disability, BPL ration card, PM-JAY beneficiary, e-Shram card, PM-KISAN beneficiary farmer, MGNREGA job card, net family income below Rs 8 lakh a year, Anganwadi worker/helper or ASHA, NFSA ration card, or another category the Central Government prescribes."
+    key_point: "The mother must belong to an eligible category, such as SC/ST, a BPL or NFSA ration card, or family income below Rs 8 lakh a year."
     source_url: https://www.myscheme.gov.in/schemes/pmmvy
   - id: pmmvy_exclusion_govt
     severity: critical
     status: confirmed
     # myScheme: "All pregnant women and lactating mothers in regular employment with the Central Government or State Government or Public Sector Undertaking or those who are in receipt of similar benefits under any law for the time being in force shall not be entitled to benefits under PMMVY." FAQ: "No, if you are already availing any paid maternity scheme or a paid maternity leave from your employer, then in that case you won't be eligible for this scheme."
     statement: "Women in regular employment with the central or state government or a PSU, or who get similar maternity benefits under any law (including paid maternity leave from an employer), are not eligible."
+    key_point: "Women in regular government or PSU jobs, or with paid maternity leave, are not eligible."
     source_url: https://www.myscheme.gov.in/schemes/pmmvy
   - id: pmmvy_age
     severity: critical
@@ -66,12 +71,14 @@ conditions:
     status: confirmed
     # myScheme: "Aadhaar card, Aadhaar mapped bank/post office, Bank account details, Eligibility proof, MCP/RCHI card, LMP date, ANC date, Child birth certificate, Child immunization details etc." / "The beneficiary's husband's Aadhaar is not mandatory"
     statement: "Documents: Aadhaar, an Aadhaar-mapped bank or post office account, eligibility proof, the MCP/RCH card, LMP and ANC dates, the child's birth certificate and immunisation details. The husband's Aadhaar is not mandatory."
+    key_point: "Aadhaar and an Aadhaar-linked bank or post office account are needed."
     source_url: https://www.myscheme.gov.in/schemes/pmmvy
   - id: pmmvy_apply
     severity: important
     status: confirmed
     # myScheme: registration "at the Anganwadi Centre or approved Health facilities"; online via the Ministry's portal Citizen login, and "Mobile App has been introduced for registration"
     statement: "Register at the Anganwadi Centre or an approved health facility, or online on the PMMVY portal or mobile app."
+    key_point: "Apply at the Anganwadi Centre, an approved health facility, or on the PMMVY portal or app."
     source_url: https://www.myscheme.gov.in/schemes/pmmvy
   - id: pmmvy_helpline
     severity: supplementary

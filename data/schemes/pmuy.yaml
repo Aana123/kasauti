@@ -16,12 +16,14 @@ conditions:
     status: confirmed
     # "Adult woman belonging to any of the following categories." / "Applicant must have attained 18 years of age."
     statement: "The applicant must be an adult woman (at least 18 years old) from an eligible household; a man cannot be the PMUY applicant."
+    key_point: "The applicant must be a woman aged 18 or over; a man cannot be the applicant."
     source_url: https://pmuy.gov.in/about.html
   - id: pmuy_no_existing_lpg
     severity: critical
     status: confirmed
     # "There should not be any other LPG connections in the same household."
     statement: "There must not be any other LPG connection in the same household."
+    key_point: "The household must not already have an LPG connection."
     source_url: https://pmuy.gov.in/about.html
   - id: pmuy_categories
     severity: critical
@@ -30,6 +32,7 @@ conditions:
     # "Antyodaya Anna Yojana (AAY)", "Tea and Ex- Tea Garden tribes", "Forest Dwellers", "People residing in Islands and
     # River Islands", "SECC Households (AHL TIN)", "Poor Household as per 14-point declaration"
     statement: "The household must belong to an eligible category: SC or ST household, PMAY (Gramin) beneficiary, Most Backward Classes, Antyodaya Anna Yojana (AAY), tea and ex-tea garden tribes, forest dwellers, people living on islands and river islands, SECC (AHL TIN) households, or a poor household as per the 14-point declaration."
+    key_point: "The household must belong to an eligible category, such as SC/ST, PMAY-Gramin, Antyodaya Anna Yojana, or poor under the 14-point declaration."
     source_url: https://pmuy.gov.in/about.html
   - id: pmuy_benefits
     severity: critical
@@ -38,12 +41,14 @@ conditions:
     # deposit free connection by the Oil Marketing Companies (OMCs)." / "Cash assistance for PMUY connections is provided by
     # Government of India - Rs. 1600 (for a connection 14.2kg cylinder/ Rs. 1150 for a 5 kg cylinder)."
     statement: "Beneficiaries get a deposit-free LPG connection, with the first refill and the stove (hotplate) free of cost. The Government of India's cash assistance per connection is Rs 1,600 for a 14.2 kg cylinder connection or Rs 1,150 for a 5 kg one."
+    key_point: "The connection is deposit-free, and the first refill and the stove are free."
     source_url: https://pmuy.gov.in/about.html
   - id: pmuy_refill_subsidy
     severity: critical
     status: confirmed
     # Split 27 Dec 2026 from the former contested pmuy_refill_subsidy: the subsidy itself is confirmed by PIB PRID=2154132; only the cap is contested (pmuy_refill_cap).
     statement: "PMUY consumers get a targeted subsidy of Rs 300 per 14.2 kg cylinder for a limited number of refills a year; refills beyond the limit are not subsidised."
+    key_point: "Ujjwala users get a Rs 300 subsidy per 14.2 kg refill, for a limited number of refills a year."
     source_url: https://pib.gov.in/PressReleasePage.aspx?PRID=2154132
   - id: pmuy_refill_cap
     severity: critical
@@ -61,12 +66,14 @@ conditions:
     # document certifying family composition/ Self-Declaration as per Annexure I (for migrant applicants)"; "Aadhaar of
     # beneficiary and adult family members appearing in document at Sl. 2"; "Bank Account Number and IFSC"
     statement: "Documents: KYC; a ration card from the state where she applies (or another state government document certifying family composition); Aadhaar of the applicant and of the adult family members in that document; bank account number and IFSC; plus the supplementary KYC document and undertaking."
+    key_point: "She needs KYC, a ration card or other family document, Aadhaar, and bank account details."
     source_url: https://pmuy.gov.in/about.html
   - id: pmuy_migrant
     severity: important
     status: confirmed
     # "Self-Declaration as per Annexure I (for migrant applicants)" (listed as an alternative to the ration card)
     statement: "Migrant applicants who do not have a ration card from the state where they apply can submit a self-declaration (Annexure I) instead of the ration card / family composition document."
+    key_point: "Migrants without a ration card from the state where they apply can give a self-declaration instead."
     source_url: https://pmuy.gov.in/about.html
   - id: pmuy_apply
     severity: important
@@ -74,10 +81,12 @@ conditions:
     # "Click here to apply" links for IOCL, BharatGas and HP Gas; "*Documents to be used for offline application and
     # submission to your nearest LPG distributor."
     statement: "Apply online through the oil company links (Indane/IOCL, Bharat Gas, HP Gas) on pmuy.gov.in, or offline by submitting the documents at the nearest LPG distributor."
+    key_point: "Apply online on pmuy.gov.in or at the nearest LPG distributor."
     source_url: https://pmuy.gov.in/about.html
   - id: pmuy_helpline
     severity: supplementary
     status: confirmed
     # "1906 (LPG Emergency Helpline)", "14428 (Toll Free Helpline)", "14438 (Ujjwala Helpline)"
     statement: "Helplines: 14438 (Ujjwala helpline), 14428 (toll free), 1906 (LPG emergency)."
+    key_point: "The Ujjwala helpline is 14438."
     source_url: https://pmuy.gov.in/about.html

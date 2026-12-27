@@ -187,6 +187,9 @@ def test_five_fact_sheets_unverified(sheets):
         for c in s.conditions:
             assert c.source_url.startswith("https://"), c.id
             assert c.statement.strip(), c.id
+            # SPEC 5.1: judge v2 grades the key point, so every confirmed condition needs a short one.
+            if c.status.value == "confirmed":
+                assert c.key_point and len(c.key_point) <= 160 and "\n" not in c.key_point, c.id
 
 
 def test_twenty_questions_four_per_scheme(questions, sheets):
