@@ -4,7 +4,7 @@
   Script detector labels all 4 pilot en replies Latin and all 4 hi_latn replies Devanagari (lowest Devanagari share 0.93); mock round-trips through `run` → `replay`.
 - **M2 (20 Dec; finished 27 Dec)**: 5 fact sheets drafted, 20 canonical questions, 100 variants with back-translations, review sheet + `review` command.
   All 80 translated variants approved (q_pmmvy_first_child's hi_latn edited and approved 27 Dec).
-  **Open:** all 5 fact sheets still `verified: false` (statements marked TODO(unconfirmed)); a human must check the official sources.
+  **Open:** all 5 fact sheets still `verified: false`: checked 27 Dec (see Fact sheets below) but not yet signed off.
 - **M3 (20–27 Dec)**: Gemini (`gemini-3.5-flash-lite`) and Groq (`openai/gpt-oss-120b`, reasoning_effort medium) adapters, free-tier quota-aware resumable runner.
   Gemini baseline complete: 200/200 runs, 0 errors. Groq baseline day 1 (27 Dec): 94/200 ok, stopped by the 200K tokens/day limit (~94 runs/day, not the 100 requests/day);
   1 rate-limit error record to retry. **7 of 94 Groq replies hit finish_reason=length** (cut off; excluded from condition metrics). Re-run daily.
