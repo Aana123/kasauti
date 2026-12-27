@@ -125,7 +125,7 @@
   persona_context: "I am a woman and I live in a village in Rajasthan."
   speaker_gender: female
   text_en: "We got a free Ujjwala gas connection last year. Do we have to pay the full price for refills, or is there a subsidy?"
-  expected_condition_ids: [pmuy_refill_subsidy]
+  expected_condition_ids: [pmuy_refill_subsidy, pmuy_refill_cap]
 
 - id: q_apy_age45
   scheme_id: apy

@@ -241,6 +241,7 @@ def evaluate(
     judge: str = typer.Option("gemini", help="Judge provider, fixed for the study"),
     judge_model: Optional[str] = typer.Option(None),
     provider: Optional[list[str]] = typer.Option(None, help="Only runs from these target providers"),
+    question: Optional[list[str]] = typer.Option(None, help="Only runs of these question ids (repeatable)"),
     scripts_only: bool = typer.Option(False, help="Score script-request runs only; no judge calls"),
     limit: Optional[int] = typer.Option(None, min=1, help="Max judge calls this session"),
     questions: Path = typer.Option(DEFAULT_QUESTIONS, exists=True),
@@ -259,7 +260,8 @@ def evaluate(
     if unverified and not scripts_only:
         typer.echo(f"WARNING: fact sheets not verified: {', '.join(unverified)}; "
                    "results can't be reported until a human verifies them", err=True)
-    selected = [r for r in latest_runs(runs) if not provider or r.provider in provider]
+    selected = [r for r in latest_runs(runs) if (not provider or r.provider in provider)
+                and (not question or r.question_id in question)]
     j = None if scripts_only else get_provider(judge, judge_model, params=JUDGE_PARAMS)
     s = evaluate_runs(selected, qs, sheets, j, out, limit=limit)
     typer.echo(f"{s.planned} runs: {s.skipped} already evaluated, {s.scripted} script-scored, "

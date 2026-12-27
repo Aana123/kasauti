@@ -6,10 +6,17 @@
   All 80 translated variants approved (q_pmmvy_first_child's hi_latn edited and approved 27 Dec).
   **Open:** all 5 fact sheets still `verified: false` (statements marked TODO(unconfirmed)); a human must check the official sources.
 - **M3 (20–27 Dec)**: Gemini (`gemini-3.5-flash-lite`) and Groq (`openai/gpt-oss-120b`, reasoning_effort medium) adapters, free-tier quota-aware resumable runner.
-  Gemini baseline complete: 200/200 runs, 0 errors. Groq baseline started 27 Dec, runs until the 100/day quota stops it; re-run daily.
-- **M4 (27 Dec, code)**: `evaluate` (one Gemini judge call per none run, strict JSON, exact-quote check, headline-contradiction rule; script-request runs scored by detect_script),
-  `sample-labels` (30 Gemini pairs in `data/labels/to_label.csv`; Groq's 30 to add once its baseline is complete), `validate-judge` (kappa, accuracy, false-omission rate, overall and per target model).
-  **Open:** human labels; judge run (240 Gemini calls, not yet spent); validation.
+  Gemini baseline complete: 200/200 runs, 0 errors. Groq baseline day 1 (27 Dec): 94/200 ok, stopped by the 200K tokens/day limit (~94 runs/day, not the 100 requests/day);
+  1 rate-limit error record to retry. **7 of 94 Groq replies hit finish_reason=length** (cut off; excluded from condition metrics). Re-run daily.
+- **Fact sheets (27 Dec)**: checked against official sources by a human; conditions carry `status: confirmed | contested | unconfirmed` (+ `conflicting_sources`). Still `verified: false`.
+  Expected conditions added: pmk_land_after_2019 (q_pmk_new_registration), pmmvy_second_girl_conditions (q_pmmvy_second_daughter).
+- **M4 (27 Dec)**: `evaluate` (one Gemini judge call per none run, strict JSON, exact-quote check, headline-contradiction rule; unconfirmed conditions never judged;
+  script-request runs scored by detect_script), `sample-labels`, `validate-judge` (kappa, accuracy, false-omission rate, overall and per target model).
+  30 Gemini label pairs in `data/labels/to_label.csv`, drawn from confirmed conditions only; Groq's 30 to add once its baseline is complete.
+  Judge run on the Gemini baseline: 120 calls, 119 judged, 1 JudgeError (invented condition id; q_pmuy_existing_connection en #0, retry not yet approved). 80 script-request runs scored.
+  **pmuy refill split (27 Dec, after label sampling):** pmuy_refill_subsidy (now confirmed) split from pmuy_refill_cap (contested); q_pmuy_refill expects both;
+  its 6 Gemini none runs re-judged. None of the 30 sampled label pairs is on q_pmuy_refill, so the sample is unaffected.
+  **Open:** human labels (`human_labels.csv`); validation; Groq judge. Verdicts not yet reviewed (held until labels exist).
 - **M5 (27 Dec, code)**: `report` → `reports/<tag>.json`: every SPEC §4 metric with 95% bootstrap CIs over questions, contested conditions separate,
   paired en-vs-variant gap in both directions, truncated runs excluded and listed, `--compare-to` for before/after.
   Interim `reports/baseline.json` has script metrics only (no judged runs yet).
@@ -18,4 +25,4 @@
 - **M7 (27 Dec)**: Vite + React dashboard (Report Card, Failures, Failure detail with Replay, Method). Shows real Gemini baseline data now; omission views fill in once the judge runs.
 - **M8**: README skeleton (setup, reproduce-all commands, results table placeholder). Slides and video not started.
 
-105 tests pass (27 Dec).
+118 tests pass (27 Dec).

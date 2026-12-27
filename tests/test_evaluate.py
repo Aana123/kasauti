@@ -265,3 +265,23 @@ def test_cli_evaluate_scripts_only_makes_no_calls(tmp_path, monkeypatch):
     assert "1 script-scored, 0 judged" in res.output and "1 runs left" in res.output
     (ev,) = read_jsonl(out, Evaluation)
     assert ev.script_compliant is True
+
+
+def test_cli_evaluate_question_filter(tmp_path, monkeypatch):
+    runs = tmp_path / "baseline.jsonl"
+    append_jsonl(runs, _run("r1", "Rs 5,000"))
+    other = _run("r2", "Rs 5,000").model_copy(update={"question_id": "q2"})
+    append_jsonl(runs, other)
+    judge = StubJudge(_reply())
+    monkeypatch.setattr("kasauti.cli.get_provider", lambda *a, **k: judge)
+    q = tmp_path / "q.yaml"
+    q2 = Q.model_copy(update={"id": "q2"})
+    q.write_text(json.dumps([Q.model_dump(), q2.model_dump()]), encoding="utf-8")
+    s = tmp_path / "schemes"
+    s.mkdir()
+    (s / "pmmvy.yaml").write_text(json.dumps(SHEET.model_dump(mode="json")), encoding="utf-8")
+    out = tmp_path / "e.jsonl"
+    res = runner.invoke(app, ["evaluate", "--runs", str(runs), "--out", str(out), "--question", "q1",
+                              "--questions", str(q), "--schemes", str(s)])
+    assert res.exit_code == 0, res.output
+    assert list(latest_evaluations(out)) == ["r1"] and len(judge.prompts) == 1
