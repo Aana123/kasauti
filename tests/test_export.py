@@ -38,7 +38,7 @@ def test_unjudged_none_runs_give_no_omission_failures():
     assert [x["type"] for x in build_failures(runs, {}, QS, SHEETS)] == ["script"]
 
 
-def _export(tmp_path, validated):
+def _export(tmp_path, validated, release=False):
     runs, evals = _pair()
     rdir, edir, repdir = tmp_path / "runs", tmp_path / "evals", tmp_path / "reports"
     for r in runs:
@@ -52,12 +52,12 @@ def _export(tmp_path, validated):
     if validated:
         (repdir / "judge_validation.json").write_text('{"overall": {}}', encoding="utf-8")
     out = tmp_path / "data"
-    counts = export(out, [rdir / "baseline.jsonl"], QS, SHEETS, reports_dir=repdir, evals_dir=edir)
+    counts = export(out, [rdir / "baseline.jsonl"], QS, SHEETS, reports_dir=repdir, evals_dir=edir, release=release)
     return counts, lambda name: json.loads((out / name).read_text(encoding="utf-8"))
 
 
-def test_export_writes_every_file_once_the_judge_is_validated(tmp_path):
-    counts, read = _export(tmp_path, validated=True)
+def test_export_writes_every_file_once_released(tmp_path):
+    counts, read = _export(tmp_path, validated=True, release=True)
     assert counts == {"runs": 4, "evals": 2, "failures": 5, "reports": 2, "held": False}  # en0 1, hl0 3, rom 1
     run0 = read("runs.json")[0]
     assert run0["runs_file"].endswith("runs/baseline.jsonl") and run0["response_script"] == "latin"
@@ -65,7 +65,7 @@ def test_export_writes_every_file_once_the_judge_is_validated(tmp_path):
     assert set(read("schemes.json")) == {"s"} and read("status.json") == {"held": False}
 
 
-def test_export_holds_judge_results_until_validated(tmp_path):
+def test_export_holds_judge_results_until_released(tmp_path):
     counts, read = _export(tmp_path, validated=False)
     assert counts == {"runs": 4, "evals": 0, "failures": 1, "reports": 1, "held": True}  # only rom's script failure
     assert read("evals.json") == {} and [f["type"] for f in read("failures.json")] == ["script"]
@@ -84,3 +84,9 @@ def test_replay_json(tmp_path, monkeypatch):
     assert res.exit_code == 0, res.output
     out = json.loads(res.output)
     assert out["identical"] is True and out["replay"] == "hello" and out["error"] is None
+
+
+def test_a_validation_file_alone_never_releases_results(tmp_path):
+    counts, read = _export(tmp_path, validated=True)
+    assert counts["held"] is True and read("evals.json") == {} and read("status.json") == {"held": True}
+    assert set(read("reports.json")) == {"baseline"}  # judge_validation (kappa) held too

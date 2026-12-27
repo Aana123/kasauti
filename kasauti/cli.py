@@ -340,16 +340,18 @@ def export_dashboard(
     out: Path = typer.Option(Path("dashboard/public/data")),
     questions: Path = typer.Option(DEFAULT_QUESTIONS, exists=True),
     schemes: Path = typer.Option(DEFAULT_SCHEMES, exists=True),
+    release_results: bool = typer.Option(
+        False, "--release-results", help="Show judge results. Only when the project owner has approved (SPEC 5.1)"),
 ):
     """Export reports, runs, evaluations, failures and fact sheets for the dashboard."""
     from kasauti.export import export
 
     qs, sheets = _ground_truth(questions, schemes)
-    counts = export(out, runs or sorted(Path("runs").glob("*.jsonl")), qs, sheets)
+    counts = export(out, runs or sorted(Path("runs").glob("*.jsonl")), qs, sheets, release=release_results)
     held = counts.pop("held")
     typer.echo(", ".join(f"{v} {k}" for k, v in counts.items()) + f" -> {out}")
     if held:
-        typer.echo("results held: no judge verdicts exported until reports/judge_validation.json exists")
+        typer.echo("results held: no judge verdicts exported (release with --release-results, owner's call)")
 
 
 if __name__ == "__main__":

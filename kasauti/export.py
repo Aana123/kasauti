@@ -9,8 +9,9 @@ A failure is either
   repeat) covered it, which is the finding the study is about; or
 - a script failure: the user asked for a reply script and didn't get it.
 
-Until the judge is validated (reports/judge_validation.json exists), results are
-held: nothing the judge decided is exported, only what detect_script scores.
+Results are held unless the project owner explicitly releases them (release=True,
+`export-dashboard --release-results`): until then nothing the judge decided is
+exported, only what detect_script scores. No file's existence releases them.
 """
 
 from __future__ import annotations
@@ -97,6 +98,7 @@ def export(
     sheets: dict[str, SchemeFactSheet],
     reports_dir: Path = Path("reports"),
     evals_dir: Path = Path("evals"),
+    release: bool = False,
 ) -> dict[str, int]:
     out_dir.mkdir(parents=True, exist_ok=True)
     runs, evals, sources = [], {}, {}
@@ -106,10 +108,10 @@ def export(
         sources.update({r.run_id: f.as_posix() for r in rs})
         evals.update(latest_evaluations(evals_dir / f.name))
     reports = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(reports_dir.glob("*.json"))}
-    held = "judge_validation" not in reports
+    held = not release
     if held:
         evals = {k: v for k, v in evals.items() if v.judge is None}
-        reports = {k: _held(v) for k, v in reports.items()}
+        reports = {k: _held(v) for k, v in reports.items() if k != "judge_validation"}
     failures = build_failures(runs, evals, questions, sheets)
     files = {
         "runs.json": [_run_json(r, sources[r.run_id]) for r in runs],
