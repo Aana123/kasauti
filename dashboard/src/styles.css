@@ -109,7 +109,15 @@ button.primary:disabled { opacity: 0.6; cursor: progress; }
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
 .cols .col { margin: 0; }
 .asked { background: var(--chip); border-radius: 6px; padding: 8px 10px; margin: 0 0 12px; }
-.answer { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 70vh; overflow-y: auto; }
+.answer { overflow-wrap: anywhere; max-height: 70vh; overflow-y: auto; }
+.answer.original { white-space: pre-wrap; }
+.md > :first-child { margin-top: 0; }
+.md p, .md ul, .md ol { margin: 0 0 0.8em; }
+.md ul, .md ol { padding-left: 1.4em; }
+.md li { margin-bottom: 0.25em; }
+.md h3, .md h4 { font-size: 1rem; margin: 1em 0 0.4em; }
+.toggle-original { display: flex; align-items: center; gap: 8px; margin: 8px 0 12px; flex-wrap: wrap; }
+.toggle-original input { width: 18px; height: 18px; }
 mark.good { background: var(--good-bg); color: var(--good); font-weight: 600; }
 mark.bad { background: var(--bad-bg); color: var(--bad); font-weight: 600; }
 

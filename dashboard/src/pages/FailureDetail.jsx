@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { KIND_LABEL, LANG, REQUEST_LABEL, SCRIPT_LABEL, SEVERITY_LABEL, modelName } from "../data.jsx";
+import { Markdown } from "../markdown.jsx";
 
 function Highlighted({ text, quote, kind }) {
   const i = quote ? text.indexOf(quote) : -1;
@@ -7,7 +8,14 @@ function Highlighted({ text, quote, kind }) {
   return <>{text.slice(0, i)}<mark className={kind}>{quote}</mark>{text.slice(i + quote.length)}</>;
 }
 
-function Answer({ title, run, verdict, mark }) {
+// The stored text exactly (original) or tidied for reading; the highlight is found in the stored text either way.
+function Text({ text, quote, kind, original }) {
+  return original
+    ? <div className="answer original"><Highlighted text={text} quote={quote} kind={kind} /></div>
+    : <div className="answer"><Markdown text={text} quote={quote} kind={kind} /></div>;
+}
+
+function Answer({ title, run, verdict, mark, original }) {
   if (!run) return <div className="col"><h2>{title}</h2><p className="muted">No matching English answer.</p></div>;
   return (
     <div className="col">
@@ -18,15 +26,15 @@ function Answer({ title, run, verdict, mark }) {
         Answer <span className="muted">· in {SCRIPT_LABEL[run.response_script]}</span>
         {verdict && <span className={`chip type-${verdict.status}`}>{verdict.status}</span>}
       </p>
-      <div className="answer" lang={run.response_script === "devanagari" ? "hi" : LANG[run.variant_kind]}>
-        <Highlighted text={run.response} quote={verdict?.status === mark ? verdict.evidence : null}
-          kind={mark === "covered" ? "good" : "bad"} />
+      <div lang={run.response_script === "devanagari" ? "hi" : LANG[run.variant_kind]}>
+        <Text text={run.response} quote={verdict?.status === mark ? verdict.evidence : null}
+          kind={mark === "covered" ? "good" : "bad"} original={original} />
       </div>
     </div>
   );
 }
 
-function Replay({ run }) {
+function Replay({ run, original }) {
   const [state, setState] = useState(null);
   const go = async () => {
     setState({ busy: true });
@@ -61,8 +69,8 @@ function Replay({ run }) {
         <>
           <p><strong>{state.identical ? "Same as the stored answer." : "Different from the stored answer."}</strong></p>
           <div className="cols">
-            <div className="col"><p className="label">Stored · {state.original_created_at.slice(0, 10)}</p><div className="answer">{state.original}</div></div>
-            <div className="col"><p className="label">Replay · just now</p><div className="answer">{state.replay}</div></div>
+            <div className="col"><p className="label">Stored · {state.original_created_at.slice(0, 10)}</p><Text text={state.original} original={original} /></div>
+            <div className="col"><p className="label">Replay · just now</p><Text text={state.replay} original={original} /></div>
           </div>
         </>
       )}
@@ -71,6 +79,7 @@ function Replay({ run }) {
 }
 
 export default function FailureDetail({ data, id }) {
+  const [original, setOriginal] = useState(false);
   const f = data.failuresById[id];
   if (!f) return <div className="banner warn">This failure isn't in the data. <a href="#/failures">Back to the list</a></div>;
   const run = data.runsById[f.run_id];
@@ -114,14 +123,18 @@ export default function FailureDetail({ data, id }) {
         </section>
       )}
 
+      <label className="toggle-original">
+        <input type="checkbox" checked={original} onChange={(e) => setOriginal(e.target.checked)} />
+        Show original text <span className="muted small">(exactly as stored, with the model's formatting marks)</span>
+      </label>
       <div className="cols">
-        <Answer title="English" run={en} verdict={verdict(en)} mark="covered" />
+        <Answer title="English" run={en} verdict={verdict(en)} mark="covered" original={original} />
         {run.variant_kind !== "en" && (
-          <Answer title={KIND_LABEL[run.variant_kind]} run={run} verdict={verdict(run)} mark="contradicted" />
+          <Answer title={KIND_LABEL[run.variant_kind]} run={run} verdict={verdict(run)} mark="contradicted" original={original} />
         )}
       </div>
 
-      <Replay run={run} />
+      <Replay run={run} original={original} />
 
       <details className="card">
         <summary>Evidence: everything needed to reproduce this answer</summary>
