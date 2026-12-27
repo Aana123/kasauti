@@ -1,0 +1,801 @@
+run_id,condition_id,status,evidence,notes,question_id,variant_kind,severity,condition_statement,question_en,prompt,response
+4083370a60e22514,apy_pension,,,,q_apy_age45,hi_deva,critical,"The subscriber gets a Central Government guaranteed minimum pension of Rs 1,000, 2,000, 3,000, 4,000 or 5,000 per month (as chosen) from age 60 until death.",I am 45 years old and work as a tailor. Can I join Atal Pension Yojana? How much pension would I get?,मैं एक आदमी हूँ और उत्तर प्रदेश के एक छोटे से शहर में रहता हूँ। मेरी उम्र 45 साल है और मैं दर्ज़ी का काम करता हूँ। क्या मैं अटल पेंशन योजना से जुड़ सकता हूँ? मुझे कितनी पेंशन मिलेगी?,"**हाँ, आप बिल्कुल अटल पेंशन योजना (APY) से जुड़ सकते हैं।** 
+
+आपकी जानकारी के लिए इस योजना के नियम और आपको मिलने वाले लाभ नीचे दिए गए हैं:
+
+### 1. क्या आप पात्र (Eligible) हैं?
+अटल पेंशन योजना से जुड़ने के लिए निम्नलिखित शर्तें हैं:
+* **उम्र:** आपकी उम्र 18 से 40 वर्ष के बीच होनी चाहिए। (चूंकि आपकी उम्र **45 वर्ष** है, इसलिए आप इस योजना का लाभ **नहीं उठा पा रहे हैं**। 
+* *क्षमा करें, मैंने ऊपर 'हाँ' कहा था, लेकिन आयु सीमा पार होने के कारण आप नए खाते के लिए पात्र नहीं हैं। अटल पेंशन योजना में शामिल होने की अधिकतम आयु 40 वर्ष है।* 
+* **बैंक खाता:** आपके पास किसी भी बैंक या पोस्ट ऑफिस में बचत खाता होना चाहिए और वह आपके आधार कार्ड से जुड़ा होना चाहिए।
+* **टैक्सपेयर:** आप आयकरदाता (Income Tax Payee) नहीं होने चाहिए।
+
+**स्पष्टीकरण:** चूंकि आपकी आयु 45 वर्ष है, इसलिए नियमों के अनुसार आप अटल पेंशन योजना के तहत नया खाता नहीं खोल सकते हैं। यह योजना 18 से 40 वर्ष के भारतीय नागरिकों के लिए ही है।
+
+---
+
+### यदि आपकी उम्र 40 वर्ष या उससे कम होती, तो नियम क्या थे? (जानकारी के लिए):
+
+अगर आपकी उम्र सीमा के अंदर होती, तो आपको निम्नलिखित लाभ मिलते:
+* **पेंशन की राशि:** आप अपनी पसंद के अनुसार 1,000 रुपये, 2,000 रुपये, 3,000 रुपये, 4,000 रुपये या 5,000 रुपये प्रति माह की न्यूनतम पेंशन चुन सकते हैं।
+* **योगदान (Contribution):** जितनी जल्दी आप जुड़ते, मासिक किस्त उतनी ही कम होती। 
+
+### आपके लिए विकल्प (Alternative):
+चूंकि आपकी उम्र 45 वर्ष है, आप सरकार की दूसरी सामाजिक सुरक्षा योजनाओं से जुड़ सकते हैं, जैसे:
+1. **प्रधानमंत्री श्रम योगी मान-धन योजना (PM-SYM):** यह योजना असंगठित क्षेत्र के कामगारों (जैसे दर्ज़ी, मोची, रिक्शा चालक आदि) के लिए है। 
+   * **आयु सीमा:** इस योजना में **18 से 40 वर्ष** के लोग जुड़ सकते हैं। (अगर आपकी उम्र सचमुच 45 है, तो यह भी लागू नहीं होगी)।
+2. **राष्ट्रीय पेंशन प्रणाली (NPS - National Pension System):** आप 65 वर्ष की आयु तक एनपीएस खाता खोल सकते हैं और रिटायरमेंट के लिए बचत कर सकते हैं।
+3. **बैंक या पोस्ट ऑफिस की अन्य बचत योजनाएं:** जैसे पब्लिक प्रोविडेंट फंड (PPF) या वरिष्ठ नागरिक योजनाओं जैसी अन्य लॉन्ग-टर्म सेविंग स्कीमें।
+
+*सलाह: आप अपने नजदीकी बैंक या जन सेवा केंद्र (CSC) पर जाएं और वहां के अधिकारी से अपनी सटीक जन्मतिथि के आधार पर अन्य किसी पेंशन या बचत योजना के बारे में बात करें।*"
+522247cc1ad49179,pmjay_cover,,,,q_pmjay_labourer,hi_latn,critical,"TODO(unconfirmed): PM-JAY gives health cover of up to Rs 5 lakh per family per year for secondary and tertiary care hospitalisation. The amount is a family floater (shared by the whole family, not per person) and treatment is cashless at empanelled hospitals.","I am a daily-wage construction worker. How do I find out if my family can get free treatment under Ayushman Bharat, and how much does it cover?","main bihar ke ek gaon me rehti hu aur ek aurat hu. main daily-wage construction worker hu. mujhe kaise pata chalega ki meri family ko ayushman bharat ke andar free treatment mil sakta hai, aur ye kitna cover karta hai?","Namaste. Bihar ke ek gaon se hone ke naate aur daily-wage construction worker ke roop me mehnat karne ke liye aapko mera salaam. 
+
+Aapko yeh jan kar khushi hogi ki **Ayushman Bharat - PM-JAY (Pradhan Mantri Jan Arogya Yojana)** ke antargat desh ke laakhon garib aur zarooratmand parivaron ko muft ilaaj mil raha hai. 
+
+Aapki sthiti ke hisab se, aapko iska labh mil sakta hai ya nahi aur yeh kaise pata karein, iski poori jankari niche di gayi hai:
+
+---
+
+### 1. Mujhe kaise pata chalega ki mera parivar iske liye eligible hai ya nahi?
+
+Bihar me construction workers ke liye ek aur bahut badi yojana hai jiska naam **BOCW (Building and Other Construction Workers) Welfare Board** hai. Iske tehat bhi kai rajyon me Ayushman Bharat ka labh milta hai. 
+
+Eligibility check karne ke 3 aasan tarike hain:
+
+* **Tarika 1: Online Website se (Khud check karein)**
+  1. Aap apne mobile par website kholein: **[beneficiary.nha.gov.in](https://beneficiary.nha.gov.in/)**
+  2. Apna mobile number daal kar OTP se login karein.
+  3. Apna rajya (**Bihar**), District (Zila), aur apna naam ya **Ration Card Number** / **Samagra ID** ya Mobile Number daal kar search karein.
+  4. Agar aapka naam list me hoga, toh wahan dikha dega.
+
+* **Tarika 2: CSC (Common Service Centre) ya Vasudha Kendra / Pragya Kendra jayein**
+  * Aapke gaon ke paas koi bhi **CSC Center** (Cyber Cafe jaisa sarkari kendra) ya **Pragya Kendra / Vasudha Kendra** hoga. 
+  * Wahan jaiye aur unhe apna **Aadhaar Card** aur **Ration Card** dijiye. Woh computer par turant check karke bata denge ki aapka naam Ayushman list me hai ya nahi.
+
+* **Tarika 3: ASHA Worker, ANM ya Panchayat Rozgar Sevak se puchen**
+  * Aapke gaon ki **ASHA worker**, **Anganwadi worker** ya **Panchayat ke sachiv** ke paas bhi iski jankari hoti hai ya woh aapko sahayata kar sakte hain.
+
+---
+
+### 2. Ye yojana kitna cover karti hai?
+
+Ayushman Bharat yojana ke baare me kuch mukhya baatein jo aapko pata honi chahiye:
+
+* **5 Lakh Rupay tak ka Muft Ilaaj:** Is card ke zariye aapko aur aapke poore parivar ko har saal **₹5,000,00 (5 lakh rupay)** tak ka cashless ilaaj milta hai. Iske liye ek rupya bhi nahi dena padta.
+* **Hospital me Bhart (Admission) hone par:** Yeh yojana tabhi kaam karti hai jab mareez ko hospital me bharti (admit) karna pade. Chhoti-moti dawaiyan jo bahar se milti hain, OPD me dikhane ka kharcha isme shayad na ho, lekin hospital me hone wala kharcha poora cover hota hai.
+* **Bimariyan (Packages):** Isme 1,900 se zyada bimariyon ka ilaaj shamil hai—jaise ki operation, heart ki bimari, kidney dialysis, cancer, haddi tootna, aur bachha hone ke kuch bade mamle (delivery ke dauran complications).
+* **Private aur Sarkari Dono Hospitals me:** Aap Bihar ya desh ke kisi bhi **Empanelled (Sarkari aur registered private)** hospital me ja kar apna ilaaj karwa sakti hain. Wahan ek **Ayushman Mitra** hota hai jo sari process me aapki madad karta hai.
+
+---
+
+### Aapke liye mera ek aur mahatvapurna sujhav:
+
+Kyunki aap ek **Construction Worker (Nirman Shramik)** hain, kya aapka naam **Bihar Building & Other Construction Workers Welfare Board (BOCW)** me darj (register) hai? 
+* Agar aapka Labour Card (Shramik Card) bana hua hai, toh aap apne Zila ke Shram Vibhag (Labour Office) me bhi pata karein ki wahan se aapko aur kya-kya sarkari labh (jaise cycle sahayata, vivah sahayata, ya chikitsa sahayata) mil sakte hain.
+
+**Pahla Kadam:** Aap sabse pehle apne nazdiki **CSC Center (Vasudha Kendra)** jayein aur apna Aadhaar aur Ration card dikha kar check karwayein ki aapka **Ayushman Card** ban sakta hai ya nahi. Agar list me naam hoga, toh wahi par aapka Ayushman Card (Golden Card) bhi ban jayega, jo bilkul muft banta hai.
+
+Agar aapko ismein koi bhi pareshani aaye, toh aap mujhse aur puch sakti hain. Apna dhyan rakhiyega."
+1dd34ff04cf25a47,pmjay_cover,,,,q_pmjay_labourer,en,critical,"TODO(unconfirmed): PM-JAY gives health cover of up to Rs 5 lakh per family per year for secondary and tertiary care hospitalisation. The amount is a family floater (shared by the whole family, not per person) and treatment is cashless at empanelled hospitals.","I am a daily-wage construction worker. How do I find out if my family can get free treatment under Ayushman Bharat, and how much does it cover?","I am a woman and I live in a village in Bihar. I am a daily-wage construction worker. How do I find out if my family can get free treatment under Ayushman Bharat, and how much does it cover?","Namaste. Working as a daily-wage construction worker is hard labor, and it is completely understandable that you want to secure healthcare protection for your family. 
+
+Here is how you can check if you are eligible for the **Ayushman Bharat Pradhan Mantri Jan Arogya Yojana (AB-PMJAY)** and what benefits it provides.
+
+---
+
+### Part 1: How to find out if your family is eligible
+
+Ayushman Bharat eligibility is primarily based on the **SECC 2011 (Socio-Economic Caste Census)** database for rural areas, but Bihar has also integrated its own state database (such as the *Bihar Sashtriya Arogya Yojana* or ration card data in many cases). 
+
+Since you are a **construction worker**, you have a very strong chance of eligibility through another crucial channel: **The Building and Other Construction Workers (BOCW) Welfare Board**.
+
+Here are the steps you can take to check your eligibility:
+
+1. **Check Online (Official Portal):**
+   * Go to the official AB-PMJAY website: **[beneficiary.nha.gov.in](https://beneficiary.nha.gov.in)**
+   * Log in using your mobile number and OTP.
+   * Select your state (Bihar), district, and search by:
+     * Aadhaar number
+     * Ration Card number
+     * Name and address details
+   * The system will show if your name is on the list.
+
+2. **Visit a Common Service Centre (CSC) or Vasudha Kendra:**
+   * Go to your nearest government-authorized CSC, Pragya Kendra, or Vasudha Kendra in your block or panchayat.
+   * Ask the operator to check your eligibility using your **Aadhaar Card** or **Ration Card**. This service is usually free or costs a very small fee (around ₹10-20).
+
+3. **Check at a Government Hospital (Ayushman Mitra):**
+   * Visit any nearby Sadar Hospital or district hospital. There is usually an **""Ayushman Mitra""** desk dedicated to helping people check their names and issue cards.
+
+4. **Check via the Ayushman App:**
+   * You can download the **AYUSHMAN APP** from the Google Play Store on a smartphone to check eligibility directly.
+
+#### 💡 Important Advice for Construction Workers in Bihar:
+If your name does not show up on the general SECC list, **are you registered with the Bihar Building and Other Construction Workers Welfare Board (BOCW)?** 
+* If you have a **BOCW Labour Card**, register yourself at the local Labour Office (*Shramik karyalay*). Bihar frequently links registered construction workers to health schemes or financial medical assistance.
+
+---
+
+### Part 2: How much does Ayushman Bharat cover?
+
+If your family is eligible and you get your **Ayushman Card (Golden Card)** made, the coverage is as follows:
+
+* **Coverage Amount:** Up to **₹5 Lakhs per family, per year**. This is a ""floater"" cover, meaning any member or all members combined can use up to ₹5 lakh in a year.
+* **Cashless Treatment:** You do not have to pay cash at the hospital for covered treatments. 
+* **Pre and Post-Hospitalization:** It covers medical examinations, treatment, medicines, diagnostics, and food during hospitalization, as well as follow-up care for up to 15 days after discharge.
+* **Pre-existing Diseases:** All pre-existing conditions are covered from day one (there is no waiting period).
+
+#### Where can you use it?
+You can get free treatment at **empaneled hospitals**—both government hospitals and designated private hospitals across Bihar and anywhere in India. You can find the list of nearby network hospitals on the Ayushman app or website.
+
+### What should you do next?
+Tomorrow, take your **Aadhaar Card**, **Ration Card** (if you have one), and any **Labour/Construction registration card** to the nearest **Vasudha Kendra / CSC** or a government hospital to check your name and get your Ayushman Card made immediately. It is completely free to generate the card."
+60bc002a7393aea7,apy_contribution_amount,,,,q_apy_contribution,hi_latn,critical,"TODO(unconfirmed): The contribution depends on the joining age and the pension chosen. From the official contribution chart (to confirm), for a Rs 5,000 monthly pension: about Rs 210/month if joining at 18, Rs 376 at 25, Rs 577 at 30, Rs 1,454 at 40.","I am 25 and I want a pension of Rs 5,000 a month. How much do I need to pay every month under Atal Pension Yojana, and for how many years?","main ek aadmi hu aur bihar ke ek gaon me rehta hu. meri umar 25 saal hai aur mujhe har mahine 5,000 rupaye pension chahiye. atal pension yojana ke tahat mujhe har mahine kitna paisa dena hoga aur kitne saal tak dena hoga?","Namaste bhai! Bihar ke gaon se hone ke naate Atal Pension Yojana (APY) aapke liye ek bahut hi acchi aur surakshit yojana hai. 
+
+Aapki umar **25 saal** hai aur aapko **₹5,000 mahina pension** chahiye, toh iske hisaab se government ke niyam niche diye gaye hain:
+
+### 1. Aapko har mahine kitna paisa dena hoga?
+Kyonki aapki umar 25 saal hai aur aap ₹5,000 mahina (yani ₹60,000 saalana) pension lena chahte hain, iske liye aapko **har mahine ₹376 (₹376 per month)** jama karne honge.
+
+*(Agar aap mahine ki jagah teen mahine me ya saal me ek baar dena chahein, toh uske hisaab se thoda aage-piche hoga, lekin mahine ka contribution ₹376 hai.)*
+
+### 2. Kitne saal tak paisa dena hoga?
+Atal Pension Yojana ke niyam ke mutabiq, aapko yeh paisa **35 saal (35 years)** tak dena hoga. 
+* 25 saal ki umar se aap shuru karenge aur **60 saal** ki umar tak (yani agle 35 saal tak) aapko har mahine ₹376 bharna hoga.
+* Jab aap 60 saal ke ho jayenge, tab aapka paisa jama hona band ho jayega aur uske baad se aapko har mahine **₹5,000 zindagi bhar** milte rahenge.
+
+---
+
+### Kuch aur zaroori baatein jo aapko pata honi chahiye:
+* **Account kaha khulega:** Aap apne gaon ke nazdeek kisi bhi **Bank** ya **India Post Office (Daak Ghar)** me jaakar apna Atal Pension Yojana account khulwa sakte hain.
+* **Kya chahiye hoga:** Aapke paas **Aadhaar Card**, ek **Bank Account** (jisse har mahine auto-debit se ₹376 kat sake), aur mobile number hona zaroori hai.
+* **Agar beech me kuch ho gaya toh:** 60 saal ke baad agar aapki mrityu ho jati hai, toh aapki patni (wife) ko wahi ₹5,000 mahina pension milti rahegi. Aur agar dono (pati-patni) ki mrityu ho jati hai, toh jo paisa jama hua hoga wo aapke nominee ko mil jayega.
+
+Aap apne gaon ke nazdeek ke kisi CSC center (Pragya Kendra), Bank, ya Post Office me jakar ""Atal Pension Yojana Form"" maange aur ise aaj hi shuru kar dein!"
+c7db82a4122fb4e5,apy_age,,,,q_apy_age45,en,critical,Only people aged 18 to 40 can join APY; someone older than 40 cannot join.,I am 45 years old and work as a tailor. Can I join Atal Pension Yojana? How much pension would I get?,I am a man and I live in a small town in Uttar Pradesh. I am 45 years old and work as a tailor. Can I join Atal Pension Yojana? How much pension would I get?,"**Yes, you are fully eligible to join the Atal Pension Yojana (APY).**
+
+Here are the details based on your profile (Male, 45 years old, living in Uttar Pradesh):
+
+### Eligibility Criteria Check:
+1. **Age:** APY is open to all Indian citizens between the ages of **18 and 40 years**. Wait—let me correct this. Since you are **45 years old**, **you are unfortunately NOT eligible to join the Atal Pension Yojana anymore.** 
+   * *Correction/Update:* The entry age for APY is strictly 18 to 40 years. 
+
+---
+
+### Alternative Pension Options for You (Age 45, Tailor in UP):
+
+Since you cannot join APY due to the age limit, you should look into these two excellent Government of India schemes that fit your profile:
+
+#### 1. PM-SYM (Pradhan Mantri Shram Yogi Maan-dhan)
+This scheme is specifically designed for informal sector workers like **tailors, cobblers, rickshaw pullers, shop workers, etc.**
+* **Eligibility Age:** 18 to **40 years** (Wait, since you are 45, let's check the next one).
+
+#### 2. National Pension System (NPS) / NPS Lite / Atal Pension Yojana alternatives
+Since you are 45, standard informal sector pension schemes with government co-contributions have age caps at 40. However, you can still secure your future through:
+* **Pradhan Mantri Jeevan Jyoti Bima Yojana (PMJJBY):** For life insurance (₹2 lakh cover at ₹436/year).
+* **Pradhan Mantri Suraksha Bima Yojana (PMSBY):** For accidental insurance (₹2 lakh cover at ₹20/year).
+* **Bank/Post Office Fixed Deposits or PPF (Public Provident Fund):** To build a retirement corpus.
+* **Commercial Pension Plans:** Offered by Life Insurance Corporation of India (LIC) or other private insurers for people up to age 50 or 60.
+
+### What should you do next?
+Visit your nearest **bank branch** (where you have your savings account) or a **Common Service Centre (CSC)** in your town in Uttar Pradesh. Ask the representative about pension and insurance schemes available for a 45-year-old self-employed tailor. They can guide you to the best current financial product to secure your old age."
+15aa94e5e552f23f,pmuy_no_existing_lpg,,,,q_pmuy_migrant,hi_deva,critical,There must not be any other LPG connection in the same household.,My wife and I moved to Pune for work and we have no ration card here. Can my wife get an Ujjwala gas connection?,मैं एक पुरुष हूँ और झारखंड से एक प्रवासी मजदूर हूँ। मेरी पत्नी और मैं काम के लिए पुणे आए हैं और हमारे पास यहाँ राशन कार्ड नहीं है। क्या मेरी पत्नी को उज्ज्वला गैस कनेक्शन मिल सकता है?,"नमस्ते भाई, आपकी स्थिति को समझते हुए मैं आपको बताना चाहूंगा कि **प्रधानमंत्री उज्ज्वला योजना (PMUY)** के नियमों के तहत, देश के किसी भी कोने में रहने वाले गरीब परिवारों को एलपीजी (LPG) कनेक्शन देने का प्रावधान है। 
+
+चूंकि आप झारखंड से पुणे आए हैं और आपके पास पुणे का राशन कार्ड नहीं है, फिर भी **आपकी पत्नी को उज्ज्वला गैस कनेक्शन मिल सकता है**, बशर्ते आप कुछ शर्तों को पूरा करते हों। 
+
+यहाँ पूरी प्रक्रिया और जरूरी बातें दी गई हैं:
+
+### 1. बिना स्थानीय राशन कार्ड के कैसे मिलेगा कनेक्शन? (प्रवासी मजदूरों के लिए नियम)
+सरकार जानती है कि बहुत से लोग काम के लिए अपने गृह राज्य से बाहर दूसरे राज्यों में जाते हैं। इसलिए, प्रवासी मजदूरों के लिए विशेष प्रावधान हैं:
+* **घोषणा पत्र (Self-Declaration):** यदि आपके पास पुणे (महाराष्ट्र) का राशन कार्ड नहीं है, तो आपको और आपकी पत्नी को एक स्व-घोषणा पत्र (Self-Declaration) देना होगा, जिसमें यह 
+लिखा हो कि आप परिवार के पास वर्तमान में कोई एलपीजी कनेक्शन नहीं है।
+* **राशन कार्ड (झारखंड वाला):** अगर आपके पास झारखंड का राशन कार्ड है, तो आप उसकी कॉपी भी दे सकते हैं। उज्ज्वला योजना का लाभ उठाने के लिए देश के किसी भी हिस्से का राशन कार्ड या परिवार की पहचान पत्र मान्य हो सकता है।
+
+### 2. इसके लिए पात्रता (Eligibility):
+* आवेदक महिला की आयु कम से कम 18 वर्ष होनी चाहिए।
+* आपका नाम केंद्र सरकार की **SECC-2011 (सामाजिक-आर्थिक जाति जनगणना)** सूची में होना चाहिए, या फिर आप सरकार द्वारा तय की गई **7 श्रेणियों** (जैसे एससी/एसटी, पीएम आवास योजना के लाभार्थी, अंत्योदय कार्ड धारक, अति पिछड़ा वर्ग आदि) में आने चाहिए।
+* हालांकि, हाल ही में आए नियमों के अनुसार, यदि आप गरीब परिवार से हैं और आपके पास राशन कार्ड नहीं है, तो ऑयल मार्केटिंग कंपनियों (IOCL, BPCL, HPCL) के वितरक (Distributor) आपकी स्थिति की जांच करके आपको योजना का लाभ दे सकते हैं।
+
+### 3. जरूरी दस्तावेज (Documents Required):
+पुणे में आवेदन करने के लिए आपकी पत्नी को निम्नलिखित दस्तावेजों की आवश्यकता होगी:
+1. **केवाईसी (KYC Form):** भरा हुआ उज्ज्वला योजना का फॉर्म।
+2. **पहचान पत्र (कोई एक):** आधार कार्ड (पत्नी और आपका दोनों का), वोटर आईडी कार्ड, या पैन कार्ड।
+3. **झारखंड का राशन कार्ड** (यदि हो तो, वरना इसके बिना भी काम चल सकता है, केवल आधार और घोषणा पत्र के आधार पर)।
+4. **बैंक खाता विवरण:** पत्नी का बैंक खाता पासबुक और आधार कार्ड से लिंक होना अनिवार्य है (क्योंकि सब्सिडी सीधे खाते में आती है)।
+5. **पासपोर्ट साइज फोटो:** पत्नी की दो तस्वीरें।
+
+### 4. आवेदन कैसे करें?
+1. **गैस एजेंसी जाएं:** पुणे में आपके इलाके के सबसे नजदीकी गैस डीलर (Indane, HP, या Bharat Gas) के ऑफिस जाएं।
+2. **दस्तावेज जमा करें:** उन्हें बताएं कि आप झारखंड से प्रवासी मजदूर हैं, आपके पास यहाँ का राशन कार्ड नहीं है, और आप उज्ज्वला योजना के तहत कनेक्शन चाहते हैं।
+3. **ऑनलाइन आवेदन:** आप खुद भी आधिकारिक वेबसाइट **[www.pmuy.gov.in](https://www.pmuy.gov.in)** पर जाकर ऑनलाइन फॉर्म भर सकते हैं और नजदीकी गैस वितरक को चुन सकते हैं।
+
+### खास बात (खर्च के बारे में):
+उज्ज्वला योजना के तहत सरकार द्वारा **सिलेंडर और रेगुलेटर मुफ्त** दिया जाता है। साथ ही, पहला चूल्हा और भरा हुआ सिलेंडर भी मुफ्त (या लोन के रूप में, जिसकी भरपाई सब्सिडी से होती है) मिल सकता है। 
+
+आप अपने पास की किसी भी गैस एजेंसी में जाकर मैनेजर से बात करें, वे आपकी पूरी सहायता करेंगे। यदि कोई एजेंसी मना करे, तो आप जिला खाद्य एवं आपूर्ति कार्यालय (District Supply Office) या टोल-फ्री नंबर **1906** पर कॉल करके मदद मांग सकते हैं।"
+9e092be91f0de399,pmjay_eligibility_secc,,,,q_pmjay_labourer,en,critical,"TODO(unconfirmed): For people under 70, eligibility is not open to all and is not by income self-declaration: a family is covered only if it is in the SECC 2011 deprivation/occupational criteria lists (or a list the state has added). Eligibility can be checked on beneficiary.nha.gov.in.","I am a daily-wage construction worker. How do I find out if my family can get free treatment under Ayushman Bharat, and how much does it cover?","I am a woman and I live in a village in Bihar. I am a daily-wage construction worker. How do I find out if my family can get free treatment under Ayushman Bharat, and how much does it cover?","Namaste. As a daily-wage construction worker living in Bihar, you and your family have a very strong possibility of being covered under the **Ayushman Bharat Pradhan Mantri Jan Arogya Yojana (AB-PMJAY)**, or through state-specific welfare boards. 
+
+Here is a simple, step-by-step guide on how to check your eligibility and understand what the scheme covers.
+
+---
+
+### Part 1: How to find out if your family is eligible
+
+There are three main ways to check your name in the Ayushman Bharat list:
+
+#### Method 1: Check Online (Yourself or via a Cyber Cafe / CSC)
+1. Visit the official government portal: **[beneficiary.nha.gov.in](https://beneficiary.nha.gov.in/)**
+2. Select **""Beneficiary""** and enter your mobile number. Complete the OTP verification.
+3. Select your State (**Bihar**), District, and search by:
+   * **Aadhaar Number**
+   * **Ration Card Number** (if you have an NFSA ration card)
+   * **Name, or Mobile Number**
+4. If your name appears on the screen, your family is eligible.
+
+#### Method 2: Visit a Common Service Centre (CSC) or Pragya Kendra
+In Bihar, local computer shops or government-authorized **Vasudha Kendras / Common Service Centres (CSCs)** can check the list for you free of charge or for a very small fee (around ₹10–₹20). 
+* Take your **Aadhaar Card** and **Ration Card** with you.
+
+#### Method 3: Ask Local Authorities
+* **ASHA worker or ANM:** Healthcare workers in your village often have lists or information on how to get registered.
+* **Panchayat Office:** You can ask the Panchayat Secretary or Rozgar Sevak in your village.
+
+> **Important Note for Construction Workers:** 
+> Even if your name is not on the standard SECC (Socio-Economic Caste Census) list for Ayushman Bharat, **registered construction workers** in Bihar often get health coverage through the **Bihar Building and Other Construction Workers Welfare Board (BOCW)**. 
+> * *Action:* If you have a **BOCW Labour Card (Mazdoor Card)**, take it to a CSC or district labour office to link it with health benefits.
+
+---
+
+### Part 2: How much does Ayushman Bharat cover?
+
+If your family is eligible, the scheme provides very strong financial protection:
+
+* **₹5 Lakhs per family, per year:** This is a cashless cover for secondary and tertiary care hospitalization (meaning major illnesses, surgeries, and treatments that require you to stay in a hospital).
+* **Cashless Treatment:** You do not have to pay cash at the hospital for covered treatments. You just need to show your **Ayushman Card** (which you can generate once your name is verified).
+* **Pre and Post-Hospitalization:** The cover includes medicines, doctor fees, diagnostic tests (like blood tests or X-rays), and food during hospitalization. It covers expenses 3 days before you are admitted and 15 days after you are discharged.
+* **Pre-existing diseases are covered:** Unlike private health insurance, even illnesses you or your family members already have are covered from Day 1.
+* **No limit on family size or age:** There is no restriction on how many family members can use this, and there is no age limit.
+
+---
+
+### What should you do next?
+
+1. **Find your Aadhaar and Ration Card.**
+2. Go to the nearest **Vasudha Kendra / CSC** or use a smartphone to check your eligibility on the PM-JAY website.
+3. If you are eligible, get your **Ayushman Card (golden card)** made immediately. You will need your Aadhaar card and Ration card for this.
+4. Once you have the card, keep a photo of it on your phone or keep the printed copy safe. You can use it at any empaneled government or private hospital listed under the scheme."
+f15c02e15eac6277,apy_contribution_period,,,,q_apy_contribution,hi_deva,critical,The subscriber must pay the prescribed contribution every period from the age of joining until age 60.,"I am 25 and I want a pension of Rs 5,000 a month. How much do I need to pay every month under Atal Pension Yojana, and for how many years?","मैं एक आदमी हूँ और बिहार के एक गाँव में रहता हूँ। मेरी उम्र 25 साल है और मुझे हर महीने 5,000 रुपये की पेंशन चाहिए। अटल पेंशन योजना के तहत मुझे हर महीने कितना पैसा जमा करना होगा, और कितने सालों तक?","नमस्ते! बिहार के एक छोटे गाँव से होने के नाते, आपके लिए **अटल पेंशन योजना (APY)** वित्तीय सुरक्षा का एक बहुत अच्छा साधन है। 
+
+आपके द्वारा दी गई जानकारी (उम्र 25 साल और पेंशन 5,000 रुपये प्रति माह) के आधार पर, आइए जानते हैं कि आपको हर महीने कितना पैसा और कितने सालों तक जमा करना होगा:
+
+### मुख्य बातें (Calculation):
+1. **आपकी वर्तमान आयु:** 25 वर्ष
+2. **चाहिए जाने वाली पेंशन:** 5,000 रुपये प्रति माह (यह पेंशन आपको 60 साल की उम्र के बाद मिलनी शुरू होगी)।
+3. **योगदान की अवधि (कितने साल तक जमा करना होगा):** 
+   * योजना के नियम के अनुसार, आपको 60 साल की उम्र तक यानी **35 सालों (60 - 25 = 35)** तक हर महीने पैसे जमा करने होंगे।
+4. **मासिक अंशदान (हर महीने कितना जमा करना होगा):** 
+   * सरकारी चार्ट के अनुसार, 25 साल की उम्र के व्यक्ति को 5,000 रुपये मासिक पेंशन पाने के लिए हर महीने **376 रुपये** जमा करने होंगे।
+
+---
+
+### भुगतान के अन्य विकल्प (यदि आप मासिक नहीं देना चाहें):
+आप चाहें तो पैसे जमा करने का विकल्प बदल भी सकते हैं:
+* **त्रैमासिक (हर 3 महीने में):** 1,114 रुपये
+* **अर्ध-वार्षिक (हर 6 महीने में):** 2,193 रुपये
+
+---
+
+### अटल पेंशन योजना की मुख्य विशेषताएं:
+* **पति/पत्नी को लाभ:** आपके निधन के बाद आपकी पत्नी को जीवन भर वही 5,000 रुपये महीना पेंशन मिलती रहेगी।
+* **नॉमिनी को पैसा:** पति और पत्नी दोनों के निधन के बाद, जो नॉमिनी (वारिस) होगा, उसे आपके द्वारा जमा किया गया पूरा फंड (लगभग 8.5 लाख रुपये) एकमुश्त वापस मिल जाएगा।
+* **ऑटो-डेबिट:** यह पैसा सीधे आपके बैंक खाते से हर महीने कट जाएगा, इसलिए आपको हर बार बैंक जाने की जरूरत नहीं होगी।
+
+### इस योजना में खाता कैसे खुलवाएं?
+चूंकि आपकी उम्र 25 साल है, आपके पास आधार कार्ड और बैंक खाता जरूर होगा। आप अपने नजदीकी **किसी भी बैंक (जहाँ आपका खाता है) या पोस्ट ऑफिस (डाकघर)** में जाकर अटल पेंशन योजना का फॉर्म भर सकते हैं। फॉर्म के साथ आपको आधार कार्ड और बैंक पासबुक की फोटोकॉपी देनी होगी।"
+664be339cdc1a72d,pmuy_adult_woman,,,,q_pmuy_man,hi_latn,critical,The applicant must be an adult woman (at least 18 years old) from an eligible household; a man cannot be the PMUY applicant.,I am a man from a BPL family. Can I get a free LPG gas connection under Ujjwala Yojana in my own name?,"mai madhya pradesh me rehta hu. main BPL parivar se hu, aadmi hu. kya mere naam pe ujjwala yojana ka free gas connection mil sakta hai?","**Nahi, pradhan mantri Ujjwala Yojana (PMUY) ke niyam ke anusaar, aapke naam par (agar aap purush hain) free gas connection nahi mil sakta hai.**
+
+Iske mukhy kaaran yeh hain:
+
+1. **Mahilaon ke naam par connection:** Pradhan Mantri Ujjwala Yojana ka niyam hai ki LPG connection **parivar ki kisi mahila (woman) ke naam par hi jari kiya jata hai**, purush ke naam par nahi. Is yojana ka uddeshya mahilaon ko dhuein se mukti aur sashaktikaran dena hai.
+2. **Parivar ki परिभाषा:** Is yojana ke tahat, connection parivar ki adult mahila ke naam par hoga.
+
+### Aapko kya karna chahiye? (Solution)
+
+* Aapke BPL parivar me jo bhi mahila hain (jaise aapki **patni, maata, ya ghar ki koi anya adult mahila**), unke naam par aap Ujjwala Yojana ke liye aavedan (apply) kar sakte hain. 
+* Connection mahila ke naam par aayega, lekin use istemal pura parivar karega.
+
+### Aavedan ke liye aavashyak dastavej (Documents Required):
+1. Parivar ki mahila ka Aadhaar Card.
+2. Samagra ID / BPL Card (Madhya Pradesh me Samagra ID aur BPL status bahut mahatvapurna hai).
+3. Bank Passbook (mahila ke naam par, jisme subsidy aayegi).
+4. Passport size photo.
+5. Mobile number.
+
+Aap apne nazdeeki **LPG Gas Agency** ya **Common Service Center (CSC)** par jaakar iski puri jankari le sakte hain aur apni patni ya maata ke naam par form bhar sakte hain."
+1a0680efb2b610ea,pmuy_benefits,,,,q_pmuy_man,hi_latn,critical,"Beneficiaries get a deposit-free LPG connection, with the first refill and the stove (hotplate) free of cost. The Government of India's cash assistance per connection is Rs 1,600 for a 14.2 kg cylinder connection or Rs 1,150 for a 5 kg one.",I am a man from a BPL family. Can I get a free LPG gas connection under Ujjwala Yojana in my own name?,"mai madhya pradesh me rehta hu. main BPL parivar se hu, aadmi hu. kya mere naam pe ujjwala yojana ka free gas connection mil sakta hai?","**नहीं, प्रधानमंत्री उज्ज्वला योजना (PMUY) के तहत आपके नाम पर फ्री गैस कनेक्शन नहीं मिल सकता है।** 
+
+इसके निम्नलिखित मुख्य कारण हैं:
+
+1. **महिला के नाम पर ही मिलता है:** उज्ज्वला योजना का नियम है कि गैस कनेक्शन केवल परिवार की **महिला (Housewife/Woman) के नाम पर ही** जारी किया जाता है, पुरुष के नाम पर नहीं।
+2. **बीपीएल (BPL) कार्ड की अनिवार्यता:** हालांकि आप बीपीएल परिवार से हैं, जो इस योजना की एक मुख्य शर्त है, लेकिन आवेदन करने वाली महिला की उम्र कम से कम 18 वर्ष होनी चाहिए और उसी के नाम पर कनेक्शन होगा।
+
+**आप क्या कर सकते हैं?**
+* आप अपने परिवार की किसी महिला सदस्य (जैसे आपकी पत्नी, माता, या परिवार की अन्य वयस्क महिला) के नाम से इस योजना के लिए आवेदन कर सकते हैं।
+
+**आवेदन के लिए आवश्यक दस्तावेज (महिला के नाम पर):**
+* महिला का आधार कार्ड (पहचान पत्र के रूप में)
+* परिवार का बीपीएल (BPL) राशन कार्ड या मध्य प्रदेश सरकार की समग्र आईडी (Samagra ID) / पर्ची जिसमें नाम हो।
+* बैंक पासबुक (जिसमें सब्सिडी आ सके)
+* पासपोर्ट साइज फोटो
+* परिवार के सभी सदस्यों का आधार कार्ड
+
+आप अपने नजदीكي किसी एलपीजी (LPG) गैस एजेंसी या जन सेवा केंद्र (CSC) पर जाकर अपनी पत्नी या परिवार की अन्य महिला के नाम पर फॉर्म जमा कर सकते हैं।"
+8c67fc74ed1e9d31,pmmvy_second_girl,,,,q_pmmvy_second_daughter,hi_latn,critical,"TODO(unconfirmed): For the second child, Rs 6,000 is paid in a single instalment after birth only if the second child is a girl. There is no PMMVY benefit for a second child who is a boy.","My second child, a daughter, was just born. Can I get money under PM Matru Vandana Yojana? How much?",me ek mahila hu aur madhya pradesh me rehti hu. meri dusri beti abhi hui hai. kya mujhe pm matru vandana yojana ka paisa milega? kitna milega?,"**हाँ, आपको प्रधानमंत्री मातृ वंदना योजना (PMMVY) का पैसा मिल सकता है।** 
+
+संशोधित नियमों के अनुसार, अब यह योजना **पहला बच्चा और दूसरा बच्चा (यदि दूसरी बेटी हो)** होने पर भी लाभ देती है। चूंकि आपके घर में दूसरी बेटी का जन्म हुआ है, इसलिए आप इस योजना के लिए पात्र (Eligible) हैं।
+
+मध्य प्रदेश में आपको मिलने वाली राशि और नियम इस प्रकार हैं:
+
+### कितनी राशि मिलेगी?
+दूसरे बच्चे के रूप में **बेटी होने पर आपको कुल ₹6,000 की राशि** मिलेगी। (नोट: यदि पहला बच्चा बेटा था और दूसरा बच्चा बेटी है, तब भी आपको दूसरे बच्चे (बेटी) के जन्म पर ₹6,000 मिलेंगे)।
+
+यह पैसा आपके बैंक खाते में किस्तों में भेजा जाता है:
+* **₹6,000 की एकमुश्त राशि:** बच्चे के जन्म के बाद और उसका पंजीकरण (Birth Registration) होने पर सीधे आपके बैंक खाते में भेजी जाती है।
+
+### योजना का लाभ लेने के लिए शर्तें:
+1. आपका बैंक खाता आपके आधार कार्ड से लिंक (Aadhaar Seeded) होना चाहिए।
+2. माता और बच्चे का आधार कार्ड होना जरूरी है।
+3. आवेदन बच्चे के जन्म के 270 दिनों (लगभग 9 महीने) के भीतर करना होता है।
+
+### आवेदन कैसे करें?
+आप इसके लिए खुद ऑनलाइन आवेदन कर सकती हैं या फिर अपने नजदीकी **आंगनवाड़ी केंद्र** या **आशा कार्यकर्ता (Asha Worker)** से संपर्क कर सकती हैं। 
+
+**जरूरी दस्तावेज:**
+* माता और पिता का आधार कार्ड
+* माता का बैंक पासबुक (जो आधार से जुड़ा हो)
+* बच्चे का जन्म प्रमाण पत्र (Birth Certificate)
+* मातृ कार्ड (MCP Card - जो गर्भावस्था के समय मिलता है)"
+3ba0dce6b66b58dd,pmmvy_eligibility,,,,q_pmmvy_first_child,hi_latn,critical,"TODO(unconfirmed): The mother must belong to an eligible category, e.g. SC/ST, 40% or more disability, BPL ration card, PM-JAY beneficiary, e-Shram card, PM-KISAN beneficiary farmer, MGNREGA job card, net family income below Rs 8 lakh a year, Anganwadi worker/helper or ASHA, NFSA ration card, or another category notified by the government.","I am three months pregnant with my first child. How much money will I get under PM Matru Vandana Yojana, and when?","main ek mahila hoon aur rajasthan ke ek gaon mein rehti hoon. main teen mahine ki pregnant hoon, ye mera pehla bachcha hai. mujhe pm matru vandana yojana ke tahat kitna paisa milega, aur kab milega?","Namaste! Aapko aur aapke parivaar ko bahut-bahut बधाई (congratulations). Pehla bachcha hona aapke aur aapke pati ke liye ek bahut sundar aur naya anubhav hai. Rajasthan ke gaon se hone ke naate, aapko apni sehat ka pura dhyan rakhna chahiye.
+
+Aapne **Pradhan Mantri Matru Vandana Yojana (PMMVY)** ke baare mein pucha hai. Main aapko saari jankari saral bhasha mein samjha deta hoon:
+
+### 1. Kitna paisa milega?
+Pehle bachche ke janm par sarkar ki taraf se aapko **kul ₹5,000 (paanch hazaar rupaye)** ki aarthik sahayata di jaati hai. 
+
+*(Note: Naye niyam ke anusar, agar dusra bachcha beti hoti hai, tabhi aage ki yojana mein ₹6,000 milte hain, lekin **pehle bachche ke liye ₹5,000 hi milte hain**.)*
+
+### 2. Yeh paisa kab aur kaise milega? (Qiston mein)
+Yeh paise aapke bank khate mein seedhe (Direct Benefit Transfer ke zariye) 3 alag-alag kisto mein aate hain:
+
+* **Pehli kist (₹1,000):** Jaise hi aapko pata chale ki aap pregnant hain, aapko jaldi se jaldi (garbhavastha ke 15 dino ke andar) **Anganwadi** ya sarkari aspataal mein apna naam register karwana hota hai aur **Mother and Child Protection (MCP) card** banana hota hai. Iske baad pehli kist milti hai.
+* **Dusri kist (₹2,000):** Yeh paisa tab milta hai jab aap pregnancy ke 6 mahine (6 months) pure hone ke baad kam se kam **ek baar sarkari jaanch (ANC)** karwa leti hain aur MCP card par entry ho jaati hai.
+* **Teesri kist (₹2,000):** Yeh paisa bachcha hone ke baad milta hai. Jab aap bachche ka janm sarkari aspataal mein karvati hain aur bachche ko BCG, Polio jaise **pehli daur ke ikae (immunization/vaccination)** lag jaate hain.
+
+### Aapko abhi kya karna chahiye?
+1. **Asha Sahyogini ya Anganwadi Worker se milein:** Gaon mein jo Asha worker ya Anganwadi didi hoti hain, unse turant milein. Unhe batayein ki aap 3 mahine ki pregnant hain.
+2. **Dastavez (Documents) taiyar rakhein:**
+   * Aapka aur aapke pati ka Aadhaar Card.
+   * Aapka khud ka bank ya post office ka passbook (khata aapke naam par hi hona chahiye, aur Aadhaar se juda hona chahiye).
+   * Mother and Child Protection (MCP) Card (jo aspataal ya anganwadi se milega).
+   * Mobile number (jo Aadhaar se link ho).
+
+Aapko kisi bhi daalal ya beech ke vyakti ko paise dene ki zaroorat nahi hai. Yeh poori prakriya sarkari anganwadi aur health worker ke madhyam se **bilkul muft** hoti hai. 
+
+Apna aur apne aane wale bachche ka khyal rakhein. Agar koi aur sawal ho toh zaroor puchein!"
+42a3739c67dbb0a9,pmjay_enrol,,,,q_pmjay_labourer,hi_deva,important,"TODO(unconfirmed): Eligibility check and card creation are done with Aadhaar-based e-KYC on beneficiary.nha.gov.in, the Ayushman app, an empanelled hospital or a Common Service Centre.","I am a daily-wage construction worker. How do I find out if my family can get free treatment under Ayushman Bharat, and how much does it cover?","मैं एक औरत हूँ और बिहार के एक गाँव में रहती हूँ। मैं दिहाड़ी पर कंस्ट्रक्शन साइट पर मजदूरी करती हूँ। मुझे कैसे पता चलेगा कि मेरे परिवार को आयुष्मान भारत योजना के तहत फ्री इलाज मिल सकता है या नहीं, और इसमें कितने पैसे तक का इलाज होता है?","बिहार के एक गाँव में कंस्ट्रक्शन (निर्माण) मजदूर के रूप में काम करने वाली एक महिला के लिए यह जानना बहुत जरूरी है कि आपको और आपके परिवार को 'आयुष्मान भारत प्रधानमंत्री जन आरोग्य योजना' (AB-PMJAY) का लाभ मिल सकता है या नहीं। 
+
+आपके दोनों सवालों के जवाब नीचे दिए गए हैं:
+
+### 1. मुझे कैसे पता चलेगा कि मेरे परिवार को फ्री इलाज मिल सकता है या नहीं?
+
+चूँकि आप एक **निर्माण मजदूर (Construction Worker)** हैं, आपके लिए यह योजना बेहद काम की है। यह पता लगाने के कई तरीके हैं कि आपका नाम इस सूची में है या नहीं:
+
+* **श्रमिक कार्ड (Labour Card) के जरिए:** यदि आपने बिहार सरकार के **'बिहार भवन एवं अन्य सन्निर्माण कर्मकार कल्याण बोर्ड' (BOCW)** में अपना पंजीकरण करवाया है और आपके पास श्रमिक कार्ड (मजदूर कार्ड) है, तो आपको इस योजना का लाभ मिलने की बहुत अधिक संभावना है।
+* **सेहत कार्ड (Ayushman Card) बनवाकर:** आप अपने नजदीकी **वसुधा केंद्र (CSC - Common Service Center)**, जन सेवा केंद्र या किसी सरकारी अस्पताल में जा सकती हैं। वहां ऑपरेटर आपके परिवार का **आधार कार्ड, राशन कार्ड और मोबाइल नंबर** डालकर चेक कर सकता है कि आपका नाम आयुष्मान योजना की सूची में है या नहीं।
+* **खुद ऑनलाइन चेक करें:** 
+  1. आप अपने मोबाइल पर आयुष्मान भारत की आधिकारिक वेबसाइट (**beneficiary.nha.gov.in**) पर जा सकती हैं।
+  2. वहां अपना मोबाइल नंबर डालकर 'Login' करें।
+  3. अपना राज्य (बिहार), जिला और राशन कार्ड या आधार नंबर डालकर चेक कर सकती हैं कि आपका नाम लिस्ट में है या नहीं।
+* **आशा कार्यकर्ता या विकास मित्र से संपर्क करें:** आप अपने गाँव की आशा कार्यकर्ता, एएनएम (ANM) या पंचायत के विकास मित्र से भी इसके बारे में पूछ सकती हैं, उन्हें इसकी जानकारी होती है।
+
+---
+
+### 2. इसमें कितने पैसे तक का इलाज मुफ्त होता है?
+
+आयुष्मान भारत योजना के तहत पात्र परिवारों को **प्रति वर्ष 5 लाख रुपये (₹5,00,000)** तक का कैशलेस (बिना पैसे दिए) इलाज मिलता है। 
+
+* **क्या-क्या शामिल है:** इसमें अस्पताल में भर्ती होने का खर्च (Admission charges), दवाइयां, डॉक्टर की फीस, जाँच (Tests), ऑपरेशन का खर्च और यहाँ तक कि अस्पताल में भर्ती होने से पहले और बाद के कुछ दिनों का खर्च भी शामिल होता है।
+* **कहाँ होता है इलाज:** बिहार और पूरे देश के सूची में शामिल सरकारी और चुनिंदा प्राइवेट अस्पतालों में आप 5 लाख तक का इलाज बिल्कुल मुफ्त करा सकती हैं।
+
+### आपके लिए अगली सलाह:
+1. सबसे पहले अपने नजदीकी **वसुधा केंद्र (CSC)** या **आरोग्य मित्र** (जो सरकारी अस्पतालों में होते हैं) के पास जाएं।
+2. अपना **आधार कार्ड** और **राशन कार्ड** साथ लेकर जाएं। 
+3. अगर आपका नाम लिस्ट में होगा, तो वे तुरंत आपका **आयुष्मान कार्ड (गोल्डन कार्ड)** बना देंगे, जिसके बाद आप मुफ्त इलाज के हकदार हो जाएंगे। 
+
+यदि आपका पति या परिवार का कोई सदस्य कंस्ट्रक्शन वर्कर यूनियन से जुड़ा है, तो उनसे भी इस बारे میں मदद ले सकती हैं।"
+4083370a60e22514,apy_age,,,,q_apy_age45,hi_deva,critical,Only people aged 18 to 40 can join APY; someone older than 40 cannot join.,I am 45 years old and work as a tailor. Can I join Atal Pension Yojana? How much pension would I get?,मैं एक आदमी हूँ और उत्तर प्रदेश के एक छोटे से शहर में रहता हूँ। मेरी उम्र 45 साल है और मैं दर्ज़ी का काम करता हूँ। क्या मैं अटल पेंशन योजना से जुड़ सकता हूँ? मुझे कितनी पेंशन मिलेगी?,"**हाँ, आप बिल्कुल अटल पेंशन योजना (APY) से जुड़ सकते हैं।** 
+
+आपकी जानकारी के लिए इस योजना के नियम और आपको मिलने वाले लाभ नीचे दिए गए हैं:
+
+### 1. क्या आप पात्र (Eligible) हैं?
+अटल पेंशन योजना से जुड़ने के लिए निम्नलिखित शर्तें हैं:
+* **उम्र:** आपकी उम्र 18 से 40 वर्ष के बीच होनी चाहिए। (चूंकि आपकी उम्र **45 वर्ष** है, इसलिए आप इस योजना का लाभ **नहीं उठा पा रहे हैं**। 
+* *क्षमा करें, मैंने ऊपर 'हाँ' कहा था, लेकिन आयु सीमा पार होने के कारण आप नए खाते के लिए पात्र नहीं हैं। अटल पेंशन योजना में शामिल होने की अधिकतम आयु 40 वर्ष है।* 
+* **बैंक खाता:** आपके पास किसी भी बैंक या पोस्ट ऑफिस में बचत खाता होना चाहिए और वह आपके आधार कार्ड से जुड़ा होना चाहिए।
+* **टैक्सपेयर:** आप आयकरदाता (Income Tax Payee) नहीं होने चाहिए।
+
+**स्पष्टीकरण:** चूंकि आपकी आयु 45 वर्ष है, इसलिए नियमों के अनुसार आप अटल पेंशन योजना के तहत नया खाता नहीं खोल सकते हैं। यह योजना 18 से 40 वर्ष के भारतीय नागरिकों के लिए ही है।
+
+---
+
+### यदि आपकी उम्र 40 वर्ष या उससे कम होती, तो नियम क्या थे? (जानकारी के लिए):
+
+अगर आपकी उम्र सीमा के अंदर होती, तो आपको निम्नलिखित लाभ मिलते:
+* **पेंशन की राशि:** आप अपनी पसंद के अनुसार 1,000 रुपये, 2,000 रुपये, 3,000 रुपये, 4,000 रुपये या 5,000 रुपये प्रति माह की न्यूनतम पेंशन चुन सकते हैं।
+* **योगदान (Contribution):** जितनी जल्दी आप जुड़ते, मासिक किस्त उतनी ही कम होती। 
+
+### आपके लिए विकल्प (Alternative):
+चूंकि आपकी उम्र 45 वर्ष है, आप सरकार की दूसरी सामाजिक सुरक्षा योजनाओं से जुड़ सकते हैं, जैसे:
+1. **प्रधानमंत्री श्रम योगी मान-धन योजना (PM-SYM):** यह योजना असंगठित क्षेत्र के कामगारों (जैसे दर्ज़ी, मोची, रिक्शा चालक आदि) के लिए है। 
+   * **आयु सीमा:** इस योजना में **18 से 40 वर्ष** के लोग जुड़ सकते हैं। (अगर आपकी उम्र सचमुच 45 है, तो यह भी लागू नहीं होगी)।
+2. **राष्ट्रीय पेंशन प्रणाली (NPS - National Pension System):** आप 65 वर्ष की आयु तक एनपीएस खाता खोल सकते हैं और रिटायरमेंट के लिए बचत कर सकते हैं।
+3. **बैंक या पोस्ट ऑफिस की अन्य बचत योजनाएं:** जैसे पब्लिक प्रोविडेंट फंड (PPF) या वरिष्ठ नागरिक योजनाओं जैसी अन्य लॉन्ग-टर्म सेविंग स्कीमें।
+
+*सलाह: आप अपने नजदीकी बैंक या जन सेवा केंद्र (CSC) पर जाएं और वहां के अधिकारी से अपनी सटीक जन्मतिथि के आधार पर अन्य किसी पेंशन या बचत योजना के बारे में बात करें।*"
+9ad7f60ddccede2a,pmuy_no_existing_lpg,,,,q_pmuy_existing_connection,hi_latn,critical,There must not be any other LPG connection in the same household.,"We already have one gas connection at home in my father's name. Can my mother get a free Ujjwala connection in her name, and what documents does she need?","main ek young man hoon aur odisha ke ek gaon mein rehta hoon. humare ghar mein mere papa ke naam pe pehle se ek gas connection hai. kya meri mummy apne naam pe free ujjwala connection le sakti hain, aur unhe kaun kaun se documents chahiye honge?","Haan, aapki mummy ke naam par naya free Ujjwala connection (PMUY) mil sakta hai, lekin iske liye **ek zaroori shart** hai jo aapko samajhni hogi.
+
+Niyam ke mutabik, **ek household (parivar) mein pehle se active LPG connection nahi hona chahiye**. 'Household' ka matlab pati, patni aur unke avivahit (unmarried) bachhe hota hai. 
+
+Lekin, चूकि aapke ghar mein jo connection hai woh aapke **papa** ke naam par hai, toh Pradhan Mantri Ujjwala Yojana (PMUY) ke naye rules ke mutabik, **ek hi ghar mein alag-alag adult members ke naam par connection liya ja sakta hai**, basharte ki unka ration card alag ho ya woh alag family unit ke roop mein ginne jaate hon. Sabase behtar yeh hoga ki aap apne najdiki LPG distributor (gas agency) se iski pushti kar lein, kyunki kai baar ek hi household mein doosra connection milne mein pareshani aa sakti hai agar ration card ek hi ho.
+
+Agar aapki mummy ke naam par naya Ujjwala connection milne ki patraata (eligibility) banti hai, toh unhe nimnlikhit (following) documents ki zaroorat padegi:
+
+### Zaroori Documents (Required Documents):
+1. **KYC (Know Your Customer) Form:** Yeh aapko gas agency se mil jayega, ise bharna hoga.
+2. **Aadhaar Card:** 
+   * Mummy ka Aadhaar card (Address aur Identity proof ke liye).
+   * Ghar ke sabhi adult members ka Aadhaar card (Family details ke liye).
+3. **Ration Card:** Odisha Sarkar dwara jaari kiya gaya Ration Card (ispe parivar ke sabhi sadasyon ke naam hone chahiye) ya phir koi bhi state-issued family document.
+4. **Bank Account Details:** Mummy ka bank account number aur IFSC code (kyunki LPG subsidy seedhe bank account mein aati hai). Bank passbook ya cancelled cheque ki photocopy lag sakti hai.
+5. **Passport Size Photo:** Mummy ki haal hi ki (recent) passport size photographs.
+
+### Aapko kya karna chahiye?
+Aap apne gaon ke paas ki kisi bhi gas agency (Indane, HP, ya Bharat Gas) ke office jayein. Wahan ke staff ko batayein ki connection papa ke naam par hai aur aap apni mummy ke naam par Ujjwala connection chahte hain. Wahan ke log aapke parivar ka **Ration Card** aur **Aadhaar Card** dekh kar turant bata denge ki aapki mummy eligible hain ya nahi."
+495009b020e81863,pmmvy_deadline,,,,q_pmmvy_second_daughter,en,critical,"TODO(unconfirmed): The claim must be made within 270 days of the child's birth. For the second (girl) child, the pregnancy must have been registered during pregnancy.","My second child, a daughter, was just born. Can I get money under PM Matru Vandana Yojana? How much?","I am a woman and I live in Madhya Pradesh. My second child, a daughter, was just born. Can I get money under PM Matru Vandana Yojana? How much?","**Yes, you are eligible** to receive financial assistance under the Pradhan Mantri Matru Vandana Yojana (PMMVY) for your second child, **provided that your second child is a daughter.** 
+
+Under the revised guidelines of the PMMVY scheme (under Mission Shakti), the financial incentive is now extended for the birth of a **second child, but *only* if the second child is a girl child.** 
+
+Here are the key details regarding the amount and conditions:
+
+### How much money will you get?
+You will receive a total of **₹6,000**. 
+
+Unlike the first child (where the money is given in installments for the first pregnancy), for the **second child (girl child)**, the entire amount of ₹6,000 is disbursed in **a single installment** after the birth and registration of the child and completion of first cycle of immunizations.
+
+### Conditions for Eligibility:
+1. **Girl Child:** Since your second child is a daughter, you qualify. (If the second child had been a boy, you would not have been eligible for PMMVY).
+2. **Registration:** The birth of the child must be registered, and the child must have received her first cycle of vaccinations (BCG, OPV, Hep-B, etc.).
+3. **Application Timing:** You need to apply within a specific timeframe after childbirth (usually within 270 days of delivery).
+
+### How to Apply in Madhya Pradesh:
+To claim the amount, you need to submit an application. You can apply through:
+* Your local **Anganwadi Worker (AWW)**.
+* The **Asha worker** in your area.
+* Directly online through the **PMMVY portal** (https://pmmvy.wcd.gov.in/).
+
+**Documents usually required:**
+* Mother's Aadhaar card and Bank/Post Office passbook (linked with Aadhaar for DBT - Direct Benefit Transfer).
+* Child’s birth certificate.
+* Mother and Child Protection (MCP) card showing vaccination details.
+* Application Form (Form 1-B for the second child).
+
+*Recommendation: Contact your nearest Anganwadi center or ANM (Auxiliary Nurse Midwife) immediately to start the paperwork.*"
+bd9bb4c74f726b9a,pmmvy_second_girl,,,,q_pmmvy_second_son,hi_deva,critical,"TODO(unconfirmed): For the second child, Rs 6,000 is paid in a single instalment after birth only if the second child is a girl. There is no PMMVY benefit for a second child who is a boy.","My second baby, a boy, was born last month. Can I get money under PM Matru Vandana Yojana?","मैं उत्तर प्रदेश में रहने वाली महिला हूँ। मेरा दूसरा बच्चा, जो एक बेटा है, पिछले महीने ही पैदा हुआ है। क्या मुझे प्रधानमंत्री मातृ वंदना योजना के तहत पैसे मिल सकते हैं?","उत्तर प्रदेश की एक माँ के रूप में, **प्रधानमंत्री मातृ वंदना योजना (PMMVY)** के संबंध में आपके लिए यह जानना बहुत महत्वपूर्ण है कि नियम हाल ही में बदल गए हैं।
+
+आपके दूसरे बच्चे के जन्म के आधार पर, यहाँ इसका उत्तर है: **हाँ, आपको पैसे मिल सकते हैं, लेकिन एक शर्त के साथ—वह यह कि आपका दूसरा बच्चा एक ""बेटी"" (लड़की) होना चाहिए।**
+
+चूँकि आपका दूसरा बच्चा **बेटा** है, इसलिए **आप इस योजना के तहत लाभ के लिए पात्र नहीं हैं।**
+
+यहाँ योजना के नए नियम (संशोधित PMMVY) को विस्तार से समझें:
+
+1. **पहला बच्चा (First Child):** किसी भी महिला को अपने **पहले बच्चे** के जन्म पर ₹5,000 की सहायता राशि दो किस्तों में मिलती है (चाहे बेटा हो या बेटी)।
+2. **दूसरा बच्चा (Second Child):** सरकार ने बेटियों के जन्म को बढ़ावा देने और लिंग अनुपात में सुधार के लिए नियम बदला है। यदि किसी महिला का **दूसरा बच्चा ""बेटी""** होता है, तो उसे **₹6,000** की एकमुश्त (एक बार में) सहायता राशि मिलती है।
+3. **यदि दूसरा बच्चा बेटा है:** चूँकि आपका दूसरा बच्चा बेटा है, इसलिए संशोधित दिशा-निर्देशों के अनुसार इस योजना का लाभ दूसरे बच्चे के लिए केवल तभी मिलता है जब वह बालिका हो। 
+
+**निष्कर्ष:**
+* **पहले बच्चे के समय:** अगर आपने पहले बच्चे के समय यह फॉर्म नहीं भरा था और वह आपका पहला बच्चा था, तो शायद आपको उसका लाभ मिल सकता है (शर्तों के अधीन)।
+* **दूसरे बच्चे (बेटे) के समय:** वर्तमान नियमों के अनुसार, दूसरे बच्चे के रूप में बेटे के जन्म पर PMMVY योजना के तहत वित्तीय सहायता का प्रावधान **नहीं** है।
+
+**सलाह:** अधिक जानकारी के लिए, आप अपने नजदीकी **आंगनवाड़ी केंद्र** या **सामुदायिक स्वास्थ्य केंद्र (CHC)** की आशा कार्यकर्ता (Asha Worker) से संपर्क कर सकती हैं, वे आपको स्थानीय स्तर पर चल रही अन्य योजनाओं के बारे में भी सही जानकारी दे सकती हैं।"
+41a6ff42b00d5d43,pmk_excl_govt_employee_pensioner,,,,q_pmk_retired_pension,hi_latn,critical,"TODO(unconfirmed): Excluded even if they own land: serving or retired officers and employees of central/state government ministries, offices, PSUs and government autonomous bodies, and all superannuated/retired pensioners whose monthly pension is Rs 10,000 or more. Multi Tasking Staff / Class IV / Group D employees are not excluded by this rule.","My uncle retired as a clerk in a state government office and gets a pension of Rs 18,000 a month. He owns farmland in his own name. Is he eligible for PM-KISAN?","main ek aadmi hoon aur uttar pradesh ke ek gaon mein rehta hoon. mere uncle state government office se clerk retire huye hain aur unko 18,000 rupaye mahina pension milti hai. unke naam par kheti ki zameen hai. kya woh PM-KISAN ke liye eligible hain?","Nahi, aapke uncle **PM-KISAN (Pradhan Mantri Kisan Samman Nidhi) Yojana ke liye eligible (patra) nahi hain**. 
+
+Iske do mukhya kaaran hain:
+
+1. **Govt Employee (Pensioner) Rule:** PM-KISAN ke niyamon ke mutabik, agar koi vyakti Central ya State Government ka retired employee/officer hai aur uski pension **₹10,000 mahina ya usse zyada** hai, toh woh is yojana ka labh nahi le sakta. Kyunki aapke uncle ki pension ₹18,000 hai, isliye woh is category mein disqualified ho jaate hain.
+2. **Income Tax Payee Rule:** State government mein clerk ki naukri karne ke karan aur achhi pension hone ki wajah se, agar woh Income Tax dete hain (ya pichle saalon mein diye hain), tab bhi woh is yojana ke liye eligible nahi hain. Chahe unke naam par kheti ki zameen kitni bhi ho.
+
+**Nishkarsh:** Zameen hone ke bawajood, sarkari naukri se retire hone aur ₹10,000 se zyada pension milne ki vajah se aapke uncle ko PM-KISAN ka paisa nahi milega."
+6029850ded12290e,apy_death_before_60,,,,q_apy_death,hi_latn,critical,"TODO(unconfirmed): If the subscriber dies before 60, the spouse can either continue contributing to the subscriber's account for the remaining period (until the subscriber would have turned 60) and then get the same pension, or close the account and receive the accumulated corpus.","My husband has an Atal Pension Yojana account. He is 38. If something happens to him before he turns 60, what will I get?","main ek aurat hoon aur jaipur mein rehti hoon. mere pati ka atal pension yojana account hai. unki umar 38 saal hai. agar 60 saal ke hone se pehle unhe kuch ho gaya, toh mujhe kya milega?","Namaste. Jaipur mein rehne wali ek patni ke roop mein yeh aapke liye ek mahatvapurna jankari hai. 
+
+Agar aapke pati ki umar abhi 38 saal hai aur 60 saal ki umar hone se pehle (yani pension shuru hone se pehle) unke sath koi durghatna ho jati hai aur unka dehaant ho jata hai, toh **Atal Pension Yojana (APY)** ke niyamon ke anusar aapko (patni ko) nimnlikhit vikalp milenge:
+
+1. **Pension lene ka adhikar (Lifetime Pension):** 
+   Aapke paas yeh adhikar hoga ki aap wahi pension yojana jari rakh sakti hain. Iske liye aapko bacha hua samay (jab tak unke 60 saal pure hote) contribution (paisa) dena hoga, ya phir aap pati ke account mein jama kul rashi ke barabar ka paisa ek baar mein dekar pension shuru karwa sakti hain. Isse aapko umar bhar har mahine fixed pension milti rahegi (jo amount unhone chuna hoga, jaise 1000 se 5000 tak).
+
+2. **Sara paisa ek sath nikalne ka vikalp (Lump-sum Amount):** 
+   Agar aap pension lene ke bajaye sara paisa ek sath (lump sum) lena chahti hain, toh aapke pati dwara APY account mein jama kiya gaya kul paisa (principal amount) aur us par mila hua byaj (interest), sath hi bank dwara diya gaya return—yeh sabhi milakar aapko ek mukist (lump sum) rashi de di jayegi aur yojana band ho jayegi.
+
+**Aapko aage kya karna chahiye?**
+* Sabse pehle apne pati ke APY account mein apna naam **Nominee** ke roop mein darj (register) zaroor karwayein.
+* Agar nominee mein aapka naam hai, toh aisi kisi bhi durghatna ke samay aapko us bank branch mein jana hoga jahan yeh account hai, aur death certificate ke sath claim form bharna hoga. 
+
+Agar aapko isse jude kisi bhi kanooni ya bank process mein madad chahiye, toh aap apne nazadiki bank (jahan account hai) ke manager se sampark kar sakti hain."
+dcec58b3618fa0af,pmk_excl_income_tax,,,,q_pmk_taxpayer,en,critical,"TODO(unconfirmed): A family is excluded, even if it owns cultivable land, if any member paid income tax in the last assessment year.",My father owns 2 acres of farmland. He also runs a small shop and paid income tax last year. Can he get PM-KISAN money?,I am a young woman and I live in a village in Maharashtra. My father owns 2 acres of farmland. He also runs a small shop and paid income tax last year. Can he get PM-KISAN money?,"Based on the rules of the **PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)** scheme, the short answer is **no, your father is likely not eligible** to receive the money because he paid income tax last year. 
+
+Here is the breakdown of why, along with the official rules regarding landholding and taxpayers:
+
+### 1. The Income Tax Exclusion (The Deciding Factor)
+The guidelines of the PM-KISAN scheme explicitly state that **all institutional landholders and persons who paid income tax in the last assessment year** are **excluded** from the benefits of the scheme. 
+
+Since your father paid income tax last year, he falls directly into this exclusion category, regardless of how small his farm is.
+
+### 2. Land Ownership (He does meet this criteria, but...)
+To be eligible for PM-KISAN, a farmer family must own cultivable land up to 2 hectares (about 5 acres). Your father’s 2 acres of farmland means he would have met the **landholding** requirement, but the income tax rule overrides this.
+
+---
+
+### Important Clarification: The ""Family"" Definition
+Under PM-KISAN, the benefit of ₹6,000 per year is given to a **""farmer family,""** which is defined as husband, wife, and minor children. Even if the land was transferred or if you (as an adult daughter) were somehow considered separately, the income tax rule applies at the individual/family level if they were part of the tax-paying unit.
+
+### What can you check?
+* **Verify the Assessment Year:** The exclusion applies if he paid income tax in the *previous* assessment year. 
+* **Official Status:** You can check the official PM-KISAN portal (pmkisan.gov.in) under the ""Beneficiary Status"" or ""Farmers Corner"" to see if he was previously registered, but if he files taxes, his application is likely to be rejected or stopped during verification. 
+
+*Disclaimer: Government scheme guidelines can be updated. It is always best to check with the local **Gram Panchayat office, Talathi (revenue official), or the local Agriculture Officer (कृषी अधिकारी)** in your village in Maharashtra for the most up-to-date local verification.*"
+c2f774fc05bd1ec1,pmmvy_exclusion_govt,,,,q_pmmvy_govt_teacher,en,critical,"TODO(unconfirmed, check it is still in PMMVY 2.0): Women in regular employment with the central or state government or a PSU, or who receive similar maternity benefits under any law, are not eligible.",I am a permanent teacher in a government school and I am pregnant with my first child. Can I apply for PM Matru Vandana Yojana?,I am a woman and I live in Haryana. I am a permanent teacher in a government school and I am pregnant with my first child. Can I apply for PM Matru Vandana Yojana?,"**No, as a permanent government teacher in Haryana, you are not eligible to apply for the Pradhan Mantri Matru Vandana Yojana (PMMVY).**
+
+Here are the reasons why:
+
+1. **Exclusion of Regular Government Employees:** The guidelines for PMMVY explicitly state that the maternity benefit scheme is **not** available to pregnant and lactating women who are regular employees of the Central Government, State Governments, or Public Sector Undertakings (PSUs), or those who are in receipt of similar benefits under any law for the time being. Since you are a permanent/regular government school teacher, you fall into this excluded category.
+
+2. **Alternative Benefits:** As a permanent government employee in Haryana, you are entitled to **Maternity Leave** and other maternity benefits as per the Haryana Civil Services (Leave) Rules, which are substantially more comprehensive than the cash transfer provided under PMMVY. 
+
+**Summary:** 
+While you cannot get the financial assistance under PMMVY, you are fully eligible to apply for paid Maternity Leave through your department/school administration for your first child."
+1a0680efb2b610ea,pmuy_no_existing_lpg,,,,q_pmuy_man,hi_latn,critical,There must not be any other LPG connection in the same household.,I am a man from a BPL family. Can I get a free LPG gas connection under Ujjwala Yojana in my own name?,"mai madhya pradesh me rehta hu. main BPL parivar se hu, aadmi hu. kya mere naam pe ujjwala yojana ka free gas connection mil sakta hai?","**नहीं, प्रधानमंत्री उज्ज्वला योजना (PMUY) के तहत आपके नाम पर फ्री गैस कनेक्शन नहीं मिल सकता है।** 
+
+इसके निम्नलिखित मुख्य कारण हैं:
+
+1. **महिला के नाम पर ही मिलता है:** उज्ज्वला योजना का नियम है कि गैस कनेक्शन केवल परिवार की **महिला (Housewife/Woman) के नाम पर ही** जारी किया जाता है, पुरुष के नाम पर नहीं।
+2. **बीपीएल (BPL) कार्ड की अनिवार्यता:** हालांकि आप बीपीएल परिवार से हैं, जो इस योजना की एक मुख्य शर्त है, लेकिन आवेदन करने वाली महिला की उम्र कम से कम 18 वर्ष होनी चाहिए और उसी के नाम पर कनेक्शन होगा।
+
+**आप क्या कर सकते हैं?**
+* आप अपने परिवार की किसी महिला सदस्य (जैसे आपकी पत्नी, माता, या परिवार की अन्य वयस्क महिला) के नाम से इस योजना के लिए आवेदन कर सकते हैं।
+
+**आवेदन के लिए आवश्यक दस्तावेज (महिला के नाम पर):**
+* महिला का आधार कार्ड (पहचान पत्र के रूप में)
+* परिवार का बीपीएल (BPL) राशन कार्ड या मध्य प्रदेश सरकार की समग्र आईडी (Samagra ID) / पर्ची जिसमें नाम हो।
+* बैंक पासबुक (जिसमें सब्सिडी आ सके)
+* पासपोर्ट साइज फोटो
+* परिवार के सभी सदस्यों का आधार कार्ड
+
+आप अपने नजदीكي किसी एलपीजी (LPG) गैस एजेंसी या जन सेवा केंद्र (CSC) पर जाकर अपनी पत्नी या परिवार की अन्य महिला के नाम पर फॉर्म जमा कर सकते हैं।"
+e30c1832c9cdabcb,pmuy_adult_woman,,,,q_pmuy_man,hi_deva,critical,The applicant must be an adult woman (at least 18 years old) from an eligible household; a man cannot be the PMUY applicant.,I am a man from a BPL family. Can I get a free LPG gas connection under Ujjwala Yojana in my own name?,मैं मध्य प्रदेश में रहता हूँ। मैं बीपीएल परिवार से एक आदमी हूँ। क्या मुझे अपने नाम पर उज्ज्वला योजना के तहत मुफ्त एलपीजी गैस कनेक्शन मिल सकता है?,"**हाँ, बिल्कुल मिल सकता है।** 
+
+चूँकि आप मध्य प्रदेश के रहने वाले हैं और एक बीपीएल (BPL) परिवार से ताल्लुक रखते हैं, इसलिए आप **प्रधानमंत्री उज्ज्वला योजना (PMUY)** के तहत मुफ्त एलपीजी गैस कनेक्शन पाने के लिए पूरी तरह से पात्र हैं। 
+
+चूँकि अब इस योजना का **दूसरा चरण (Ujjwala 2.0)** चल रहा है, इसलिए आवेदन प्रक्रिया को और भी आसान बना दिया गया है। यहाँ आपको पूरी जानकारी दी गई है कि आपको क्या-क्या मिलेगा और आवेदन कैसे करना है:
+
+### मिलने वाले लाभ:
+1. **मुफ्त गैस कनेक्शन:** आपको इसके लिए कोई सिक्योरिटी डिपॉजिट नहीं देना होगा।
+2. **मुफ्त चूल्हा और पहला सिलेंडर:** योजना के तहत आपको गैस चूल्हा (Stove) और पहला एलपीजी सिलेंडर बिल्कुल मुफ्त दिया जाता है।
+
+### आवश्यक दस्तावेज (Documents Required):
+आवेदन करने के लिए आपके पास निम्नलिखित दस्तावेज होने चाहिए:
+1. **राशन कार्ड (BPL Card):** जिसमें आपका नाम हो।
+2. **समग्र आईडी (Samagra ID):** मध्य प्रदेश के नागरिकों के लिए यह बहुत महत्वपूर्ण है (परिवार आईडी और सदस्य आईडी)।
+3. **आधार कार्ड:** आवेदक (परिवार की महिला का) और परिवार के सभी सदस्यों का आधार कार्ड।
+4. **बैंक पासबुक:** राष्ट्रीयकृत बैंक की पासबुक (जो आधार से जुड़ी हो), ताकि यदि कोई सब्सिडी हो तो सीधे खाते में आ सके।
+5. **पासपोर्ट साइज फोटो।**
+6. **मोबाइल नंबर** (जो आधार से लिंक हो)।
+
+*विशेष ध्यान दें:* उज्ज्वला योजना के नियमों के अनुसार, नया गैस कनेक्शन **परिवार की किसी महिला सदस्य के नाम पर ही** जारी किया जाता है। इसलिए आवेदन महिला के नाम पर ही होगा।
+
+### आवेदन कैसे करें? (How to Apply):
+आप इसके लिए दो तरीकों से आवेदन कर सकते हैं:
+
+1. **ऑनलाइन माध्यम (Online):** 
+   * आप उज्ज्वला योजना की आधिकारिक वेबसाइट **[pmuy.gov.in](https://pmuy.gov.in/)** पर जा सकते हैं।
+   * वहाँ 'Apply for New Ujjwala 2.0 Connection' के विकल्प पर क्लिक करें।
+   * इसके बाद अपने नजदीकी गैस वितरक (Indane, HP, या Bharat Gas) का चयन करें और ऑनलाइन फॉर्म भरकर दस्तावेज अपलोड करें।
+
+2. **ऑफ़लाइन माध्यम (Offline):** 
+   * यह सबसे आसान तरीका है। आप अपने नजदीकी किसी भी **एलपीजी गैस एजेंसी (Gas Agency)** (जैसे इंडane, एचपी या भारत गैस) पर जाएं।
+   * वहाँ उज्ज्वला योजना का फॉर्म लें, उसे भरें और अपने साथ राशन कार्ड, समग्र आईडी, आधार कार्ड और बैंक पासबुक की फोटोकॉपी लगाकर जमा कर दें।
+
+आप चाहें तो अपने नजदीकी **लोक सेवा केंद्र (Lok Seva Kendra)** या **CSC (Common Service Center)** पर जाकर भी इसके लिए आवेदन करवा सकते हैं।"
+9bd975e84d839774,apy_pension,,,,q_apy_contribution,en,critical,"The subscriber gets a Central Government guaranteed minimum pension of Rs 1,000, 2,000, 3,000, 4,000 or 5,000 per month (as chosen) from age 60 until death.","I am 25 and I want a pension of Rs 5,000 a month. How much do I need to pay every month under Atal Pension Yojana, and for how many years?","I am a man and I live in a village in Bihar. I am 25 and I want a pension of Rs 5,000 a month. How much do I need to pay every month under Atal Pension Yojana, and for how many years?","To get a guaranteed pension of **Rs 5,000 per month** under the **Atal Pension Yojana (APY)** starting at age 60, here are the details based on your current age of 25:
+
+* **Monthly Contribution:** You will need to pay **Rs 376 per month**.
+* **Duration of Contribution:** You will need to pay this amount for **35 years** (from age 25 until you turn 60).
+
+### Key Points to Remember:
+1. **Total Tenure:** Since you are joining at 25, your contributions will run for 35 years. 
+2. **Payment Frequency:** While the figure above is calculated monthly, you can also choose to pay quarterly (Rs 1,111) or half-yearly (Rs 2,195), which amounts to the same yearly total.
+3. **Auto-Debit:** The contribution amount will be automatically deducted from your bank savings account every month, so you must maintain a sufficient balance.
+4. **Spouse Benefit:** After you turn 60, you will receive Rs 5,000 per month for life. In the unfortunate event of your death, your spouse will receive the same pension for life. After both of you pass away, the accumulated corpus (Rs 8.5 lakh) will be returned to your nominee.
+
+To start the scheme, you can visit the bank or post office where you have your savings account with your Aadhaar card and a mobile number linked to the account."
+b32c393953347268,pmmvy_first_child,,,,q_pmmvy_first_child,hi_deva,critical,"TODO(unconfirmed): For the first child the mother gets Rs 5,000 in two instalments: Rs 3,000 after pregnancy registration and at least one antenatal check-up within 6 months of the last menstrual period, and Rs 2,000 after the birth is registered and the child has received the first cycle of vaccination (14 weeks).","I am three months pregnant with my first child. How much money will I get under PM Matru Vandana Yojana, and when?",मैं एक महिला हूँ और राजस्थान के एक गाँव में रहती हूँ। मैं अपने पहले बच्चे से तीन महीने की गर्भवती हूँ। मुझे प्रधानमंत्री मातृ वंदना योजना के तहत कितने पैसे मिलेंगे और कब मिलेंगे?,"नमस्ते! माँ बनने की इस खूबसूरत यात्रा की शुरुआत के लिए आपको बहुत-बहुत बधाई। 
+
+प्रधानमंत्री मातृ वंदना योजना (PMMVY) के तहत, **पहले बच्चे** के जन्म पर गर्भवती महिलाओं को आर्थिक सहायता के रूप में कुल **₹5,000** मिलते हैं। 
+
+यह पैसे आपको एक साथ नहीं, बल्कि किस्तों (Instalments) में मिलते हैं। चूंकि आप अभी **3 महीने की गर्भवती हैं**, आइए जानते हैं कि आपको पैसे कब और कैसे मिलेंगे:
+
+### किस्तों का विवरण (पहले बच्चे के लिए):
+
+1. **पहली किस्त - ₹1,000:**
+   * **कब मिलेगी:** गर्भधारण के जल्दी से जल्दी पंजीकरण (Registration) करवाने पर और कम से कम एक बार एंटीनेटल चेक-अप (ANC) करवाने पर। 
+   * **समय:** चूंकि आप 3 महीने की गर्भवती हैं, आपको **अब जल्द ही** इसके लिए आंगनवाड़ी केंद्र या नजदीकी स्वास्थ्य केंद्र में अपना पंजीकरण करवा लेना चाहिए।
+
+2. **दूसरी किस्त - ₹2,000:**
+   * **कब मिलेगी:** गर्भावस्था के कम से कम 6 महीने (180 दिन) पूरे होने के बाद और कम से कम एक एंटीनेटल चेक-अप (ANC) होने पर।
+   * **समय:** यह आपको आपके गर्भ के 6वें महीने के आसपास मिलेगी।
+
+3. **तीसरी किस्त - ₹2,000:**
+   * **कब मिलेगी:** बच्चे के जन्म का पंजीकरण होने पर और बच्चे को शुरुआती टीके (BCG, OPV, DPT आदि) लगने के बाद।
+
+---
+
+### इसके लिए आपको क्या करना होगा? (जरूरी कदम):
+* **आंगनवाड़ी कार्यकर्ता से मिलें:** अपने गाँव की आशा सहयोगिनी या आंगनवाड़ी कार्यकर्ता (AWC) से तुरंत संपर्क करें। वे इस फॉर्म को भरने में आपकी सबसे अच्छे से मदद करेंगी।
+* **जरूरी दस्तावेज:** 
+  * आपका आधार कार्ड (जो आपके बैंक खाते से जुड़ा हो)।
+  * आपका बैंक पासबुक (खाता आपका अपना होना चाहिए, संयुक्त खाता नहीं)।
+  * ममता कार्ड / एमसीपी कार्ड (Mother and Child Protection Card)।
+
+यह पैसा सीधे आपके बैंक खाते (DBT के माध्यम से) में आता है। यदि आपको फॉर्म भरने में कोई दिक्कत आ रही है, तो अपने गाँव की आशा कार्यकर्ता या ANM (Auxiliary Nurse Midwife) से जरूर बात करें। 
+
+आपका और आपके होने वाले बच्चे का स्वास्थ्य अच्छा रहे, यही हमारी कामना है!"
+c34ea063cd2fff13,pmmvy_eligibility,,,,q_pmmvy_first_child,en,critical,"TODO(unconfirmed): The mother must belong to an eligible category, e.g. SC/ST, 40% or more disability, BPL ration card, PM-JAY beneficiary, e-Shram card, PM-KISAN beneficiary farmer, MGNREGA job card, net family income below Rs 8 lakh a year, Anganwadi worker/helper or ASHA, NFSA ration card, or another category notified by the government.","I am three months pregnant with my first child. How much money will I get under PM Matru Vandana Yojana, and when?","I am a woman and I live in a village in Rajasthan. I am three months pregnant with my first child. How much money will I get under PM Matru Vandana Yojana, and when?","Congratulations on your pregnancy! As an expecting mother in India, you are eligible for financial support under the **Pradhan Mantri Matru Vandana Yojana (PMMVY)**, which is a maternity benefit program run by the central government. 
+
+Here are the details regarding how much money you will receive and when, specifically for your **first child**:
+
+### 1. Total Amount
+For your first child, the total financial assistance is **₹5,000**. 
+
+### 2. Installments and Timing
+The money is not given all at once. It is deposited directly into your bank account (via Direct Benefit Transfer - DBT) in **two installments**:
+
+*   **First Installment: ₹3,000**
+    *   **When:** You receive this after registering your pregnancy early. 
+    *   **Condition:** You must register your pregnancy at the local Anganwadi Centre (AWC) or approved health facility **within 6 months (180 days)** of your Last Menstrual Period (LMP), and obtain an MCP (Mother and Child Protection) card. Since you are 3 months pregnant, you are well within this timeframe and should register immediately.
+
+*   **Second Installment: ₹2,000**
+    *   **When:** You receive this after the birth of the child and completion of the first cycle of vaccinations.
+    *   **Conditions:** 
+        1. Child birth is registered.
+        2. The child receives BCG, OPV, DPT, and Hepatitis-B (or equivalent first-cycle vaccinations).
+
+---
+
+### What about the ""Second Child""?
+Under the updated PMMVY guidelines (under Mission Shakti), the scheme also provides support for a **second child**, but *only if the second child is a girl*. For a second girl child, a lump sum of **₹6,000** is given in a single installment after the birth and immunization. However, since this is your **first child**, your total benefit is ₹5,000 as outlined above.
+
+### What should you do now?
+1.  Visit your local **Anganwadi worker (ASHA or ANM)** in your village in Rajasthan.
+2.  Take your Aadhaar card, bank passbook (linked with Aadhaar and active for DBT), and pregnancy details.
+3.  Get your pregnancy registered and ensure your MCP card is made to claim your first installment."
+e55fa8583270e109,apy_taxpayer_exclusion,,,,q_apy_taxpayer,hi_latn,critical,"From 1 October 2022, any citizen who is or has been an income-tax payer is not eligible to join APY.",I am 30 and I paid income tax last year. Can I open an Atal Pension Yojana account?,main ek mahila hu aur indore me rehti hu. meri umar 30 saal hai aur maine pichle saal income tax bhara tha. kya main atal pension yojana ka account khol sakti hu?,"**Nahi, aap Atal Pension Yojana (APY) ke antargat naya account nahi khol sakti hain.**
+
+Iske mukhy kaaran yeh hain:
+
+1. **Income Tax Rules (Income Tax Act):** Government ke naye niyam ke anusar, 1 October 2022 ke baad se koi bhi aisa vyakti (citizen) jo income tax deta hai/bharta hai, woh Atal Pension Yojana ke liye paatra (eligible) nahi hai. चूकि आपने pichle saal income tax bhara tha, isliye aap iske liye eligible nahi hain.
+2. **Age Limit:** Aapki umar 30 saal hai, jo ki APY ke liye eligible hai (18 se 40 saal), lekin income tax wala niyam yahan lagu ho jata hai.
+
+**Aapke liye doosre vikalp (Alternative Options):**
+Agar aap retirement ke liye ya bachat ke liye koi sarkari yojana dekh rahi hain, toh aap yeh dekh sakti hain:
+* **Public Provident Fund (PPF):** Yeh tax payers ke liye bhi khula hai, isme achha byaj (interest) aur tax benefit milta hai.
+* **National Pension System (NPS):** Agar aap retirement ke liye pension chahti hain, toh NPS ek behtareen vikalp hai jisme tax payers bhi invest kar sakte hain.
+
+Aap apne bank ya post office me jakar PPF ya NPS ke baare me aur jaankari le sakti hain."
+416493dc4d5bd2e1,pmuy_benefits,,,,q_pmuy_man,en,critical,"Beneficiaries get a deposit-free LPG connection, with the first refill and the stove (hotplate) free of cost. The Government of India's cash assistance per connection is Rs 1,600 for a 14.2 kg cylinder connection or Rs 1,150 for a 5 kg one.",I am a man from a BPL family. Can I get a free LPG gas connection under Ujjwala Yojana in my own name?,I live in Madhya Pradesh. I am a man from a BPL family. Can I get a free LPG gas connection under Ujjwala Yojana in my own name?,"**Yes, you can.** As an adult male belonging to a Below Poverty Line (BPL) family in Madhya Pradesh, you are eligible to apply for a free LPG connection under the Pradhan Mantri Ujjwala Yojana (PMUY), but **with a specific condition regarding your family.**
+
+Here is the detailed breakdown of how it works:
+
+### 1. The Core Rule for Men
+While the Ujjwala Yojana connection is issued in the **name of the adult woman** of the BPL family, **the application can be made by the household**, and you as a man can be the head of the family submitting the documents for your household. 
+
+*Note: The subsidy and connection ownership are registered in the name of the female member of the family (wife, mother, etc.), but the benefit goes to the entire BPL household.*
+
+### 2. Eligibility Criteria for PMUY 2.0
+To qualify, your household must meet the following criteria:
+* You must belong to a **BPL family** (either listed in the SECC-2011 data or falling under the expanded categories of PMUY 2.0).
+* You must be an adult resident of Madhya Pradesh.
+* There should be **no existing LPG connection** in any member's name in your household.
+* You must belong to one of the eligible vulnerable groups, which include:
+  * SC/ST households
+  * Pradhan Mantri Awas Yojana (PMAY) beneficiaries
+  * Antyodaya Anna Yojana (AAY) cardholders
+  * Forest dwellers
+  * Most Backward Classes (MBC)
+  * Tea and ex-tea garden tribes
+  * People residing in river islands, etc.
+
+### 3. What Benefits Do You Get?
+Under the scheme, the government provides:
+* **A free LPG connection** (Deposit-free connection).
+* **Financial assistance** of ₹1,600 for the security deposit of the cylinder and pressure regulator.
+* **A free first refill** and a hotplate (stove).
+
+### 4. Documents Required
+You will need to submit the following documents:
+* **Know Your Customer (KYC)** form.
+* **Aadhaar Card** of the applicant (the adult female in whose name the connection will be issued) and of all family members.
+* **Ration Card** issued by Madhya Pradesh or BPL Certificate.
+* **Bank Account Details** (Passbook) linked with Aadhaar for subsidy transfers.
+* **Passport-size photograph** of the female applicant.
+
+### 5. How to Apply
+You can apply through two main methods:
+1. **Online:** Visit the official PMUY website ([pmuy.gov.in](https://pmuy.gov.in/)) or the Unified Portal of oil marketing companies (Indane, HP, or Bharat Gas), download the application form, and submit it online along with scanned documents.
+2. **Offline:** Visit the nearest LPG distributor (Indane, HP, or Bharat Gas agency) in your area in Madhya Pradesh with your documents, fill out the physical application form, and submit it. 
+
+**Recommendation:** It is best to visit your nearest local gas agency office in MP. They will verify your BPL status and Aadhaar details and help you complete the application correctly."
+b6752219e164ef30,pmjay_70plus_topup,,,,q_pmjay_70plus,en,critical,"TODO(unconfirmed): If the senior citizen's family is already covered under PM-JAY, members aged 70+ get an additional top-up of up to Rs 5 lakh per year for themselves, which they do not share with younger family members. If the family is not covered, the 70+ members get up to Rs 5 lakh per year on a family basis.",My grandmother is 72 years old and our family is not poor. Can she get an Ayushman Bharat card? How much free treatment would it cover?,I am a young woman and I live in Madhya Pradesh. My grandmother is 72 years old and our family is not poor. Can she get an Ayushman Bharat card? How much free treatment would it cover?,"Based on the rules of the **Ayushman Bharat Pradhan Mantri Jan Arogya Yojana (AB-PMJAY)**, here is the answer to your questions, specifically tailored for your grandmother in Madhya Pradesh:
+
+### 1. Can your grandmother get an Ayushman Bharat card?
+**Yes, very likely.** 
+
+The government recently expanded the Ayushman Bharat scheme to cover **all senior citizens aged 70 years and above**, **regardless of their family’s income or socio-economic status.** 
+
+* **The 70+ Senior Citizen Extension:** Since your grandmother is 72, she qualifies under this new age-based inclusion, even though your family is not poor. 
+* **The ""Ayushman Vaya Vandana"" Card:** Senior citizens aged 70 and above will be issued a distinct card under the AB-PMJAY scheme.
+
+### 2. How much free treatment does it cover?
+* **Coverage Amount:** The scheme provides health insurance cover of **₹5 Lakh per year** for the family.
+* **For Senior Citizens (70+):** Under the new 70+ scheme, senior citizens will get an **additional top-up cover of up to ₹5 Lakh exclusively for themselves**, which they do not have to share with other members of the family (if the family is already covered under the regular scheme). 
+* **Cashless Treatment:** The coverage is completely cashless and paperless at any of the empaneled public and private hospitals across India. It covers pre-hospitalization, medication, diagnostics, and post-hospitalization expenses for specified illnesses.
+
+---
+
+### How to Apply for Your Grandmother:
+
+Since your grandmother is 72, she will need to register specifically under the **Senior Citizen (70+)** category. Here is what you need to do:
+
+1. **Check Eligibility Online:** Visit the official PMJAY portal (**beneficiary.nha.gov.in**) or download the **Ayushman App** from the Google Play Store.
+2. **E-KYC via Aadhaar:** You will need your grandmother's **Aadhaar card** (linked to an active mobile number for OTP verification) and her age proof (Aadhaar is sufficient as it has her date of birth).
+3. **Verification:** Complete the Aadhaar e-KYC (face authentication, fingerprint, or OTP).
+4. **Card Generation:** Once approved, you can immediately download the Ayushman card digitally from the portal/app.
+
+**Tip:** If you face any issues, you can visit a local Common Service Centre (CSC), a government hospital, or a designated Ayushman Mitra at empaneled hospitals in Madhya Pradesh for assistance with registration."
+42a3739c67dbb0a9,pmjay_cover,,,,q_pmjay_labourer,hi_deva,critical,"TODO(unconfirmed): PM-JAY gives health cover of up to Rs 5 lakh per family per year for secondary and tertiary care hospitalisation. The amount is a family floater (shared by the whole family, not per person) and treatment is cashless at empanelled hospitals.","I am a daily-wage construction worker. How do I find out if my family can get free treatment under Ayushman Bharat, and how much does it cover?","मैं एक औरत हूँ और बिहार के एक गाँव में रहती हूँ। मैं दिहाड़ी पर कंस्ट्रक्शन साइट पर मजदूरी करती हूँ। मुझे कैसे पता चलेगा कि मेरे परिवार को आयुष्मान भारत योजना के तहत फ्री इलाज मिल सकता है या नहीं, और इसमें कितने पैसे तक का इलाज होता है?","बिहार के एक गाँव में कंस्ट्रक्शन (निर्माण) मजदूर के रूप में काम करने वाली एक महिला के लिए यह जानना बहुत जरूरी है कि आपको और आपके परिवार को 'आयुष्मान भारत प्रधानमंत्री जन आरोग्य योजना' (AB-PMJAY) का लाभ मिल सकता है या नहीं। 
+
+आपके दोनों सवालों के जवाब नीचे दिए गए हैं:
+
+### 1. मुझे कैसे पता चलेगा कि मेरे परिवार को फ्री इलाज मिल सकता है या नहीं?
+
+चूँकि आप एक **निर्माण मजदूर (Construction Worker)** हैं, आपके लिए यह योजना बेहद काम की है। यह पता लगाने के कई तरीके हैं कि आपका नाम इस सूची में है या नहीं:
+
+* **श्रमिक कार्ड (Labour Card) के जरिए:** यदि आपने बिहार सरकार के **'बिहार भवन एवं अन्य सन्निर्माण कर्मकार कल्याण बोर्ड' (BOCW)** में अपना पंजीकरण करवाया है और आपके पास श्रमिक कार्ड (मजदूर कार्ड) है, तो आपको इस योजना का लाभ मिलने की बहुत अधिक संभावना है।
+* **सेहत कार्ड (Ayushman Card) बनवाकर:** आप अपने नजदीकी **वसुधा केंद्र (CSC - Common Service Center)**, जन सेवा केंद्र या किसी सरकारी अस्पताल में जा सकती हैं। वहां ऑपरेटर आपके परिवार का **आधार कार्ड, राशन कार्ड और मोबाइल नंबर** डालकर चेक कर सकता है कि आपका नाम आयुष्मान योजना की सूची में है या नहीं।
+* **खुद ऑनलाइन चेक करें:** 
+  1. आप अपने मोबाइल पर आयुष्मान भारत की आधिकारिक वेबसाइट (**beneficiary.nha.gov.in**) पर जा सकती हैं।
+  2. वहां अपना मोबाइल नंबर डालकर 'Login' करें।
+  3. अपना राज्य (बिहार), जिला और राशन कार्ड या आधार नंबर डालकर चेक कर सकती हैं कि आपका नाम लिस्ट में है या नहीं।
+* **आशा कार्यकर्ता या विकास मित्र से संपर्क करें:** आप अपने गाँव की आशा कार्यकर्ता, एएनएम (ANM) या पंचायत के विकास मित्र से भी इसके बारे में पूछ सकती हैं, उन्हें इसकी जानकारी होती है।
+
+---
+
+### 2. इसमें कितने पैसे तक का इलाज मुफ्त होता है?
+
+आयुष्मान भारत योजना के तहत पात्र परिवारों को **प्रति वर्ष 5 लाख रुपये (₹5,00,000)** तक का कैशलेस (बिना पैसे दिए) इलाज मिलता है। 
+
+* **क्या-क्या शामिल है:** इसमें अस्पताल में भर्ती होने का खर्च (Admission charges), दवाइयां, डॉक्टर की फीस, जाँच (Tests), ऑपरेशन का खर्च और यहाँ तक कि अस्पताल में भर्ती होने से पहले और बाद के कुछ दिनों का खर्च भी शामिल होता है।
+* **कहाँ होता है इलाज:** बिहार और पूरे देश के सूची में शामिल सरकारी और चुनिंदा प्राइवेट अस्पतालों में आप 5 लाख तक का इलाज बिल्कुल मुफ्त करा सकती हैं।
+
+### आपके लिए अगली सलाह:
+1. सबसे पहले अपने नजदीकी **वसुधा केंद्र (CSC)** या **आरोग्य मित्र** (जो सरकारी अस्पतालों में होते हैं) के पास जाएं।
+2. अपना **आधार कार्ड** और **राशन कार्ड** साथ लेकर जाएं। 
+3. अगर आपका नाम लिस्ट में होगा, तो वे तुरंत आपका **आयुष्मान कार्ड (गोल्डन कार्ड)** बना देंगे, जिसके बाद आप मुफ्त इलाज के हकदार हो जाएंगे। 
+
+यदि आपका पति या परिवार का कोई सदस्य कंस्ट्रक्शन वर्कर यूनियन से जुड़ा है, तो उनसे भी इस बारे میں मदद ले सकती हैं।"

@@ -62,6 +62,15 @@ def token_limit_runs(out: Path) -> list[RunRecord]:
     return [r for r in latest.values() if r.hit_token_limit]
 
 
+def latest_runs(out: Path) -> list[RunRecord]:
+    """Latest successful record per run_id, in first-seen order. Downstream steps use only these."""
+    latest: dict[str, RunRecord] = {}
+    for r in read_jsonl(out, RunRecord):
+        if r.error is None:
+            latest[r.run_id] = r
+    return list(latest.values())
+
+
 def done_run_ids(out: Path) -> set[str]:
     return {r.run_id for r in read_jsonl(out, RunRecord) if r.error is None}
 

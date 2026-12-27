@@ -1,0 +1,89 @@
+"""Sample (run, condition) pairs for human labelling (SPEC §5 validation).
+
+Pairs are drawn at random from script_request=none runs, before any judge
+prompt tuning, a fixed number per target model. Sampling is additive: run it
+again later (e.g. once the Groq baseline is complete) and it tops up each
+model to its quota without touching rows already in the file. The human copies
+the file to human_labels.csv and fills `status` (and optionally `evidence`).
+"""
+
+from __future__ import annotations
+
+import csv
+import random
+from pathlib import Path
+from typing import Iterable, Optional
+
+from kasauti.evaluate import expected_conditions
+from kasauti.schema import CanonicalQuestion, RunRecord, SchemeFactSheet, ScriptRequest
+
+COLUMNS = [
+    "run_id", "condition_id", "status", "evidence", "notes",
+    "question_id", "variant_kind", "severity", "condition_statement", "question_en", "prompt", "response",
+]
+PER_MODEL = 30
+SEED = 20261227
+
+
+def read_label_rows(path: Path) -> list[dict]:
+    if not Path(path).exists():
+        return []
+    with open(path, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def sample_labels(
+    runs: Iterable[RunRecord],
+    questions: dict[str, CanonicalQuestion],
+    sheets: dict[str, SchemeFactSheet],
+    out: Path,
+    per_model: int = PER_MODEL,
+    providers: Optional[set[str]] = None,
+    seed: int = SEED,
+) -> dict[str, int]:
+    """Top up each provider in `providers` (default: all present) to per_model rows.
+
+    Returns {provider: rows added}. The provider column is left out of the
+    file so the labeller doesn't know which model wrote the response.
+    """
+    runs = [r for r in runs if r.script_request is ScriptRequest.none and r.response.strip()]
+    by_id = {r.run_id: r for r in runs}
+    existing = read_label_rows(out)
+    taken = {(row["run_id"], row["condition_id"]) for row in existing}
+    have: dict[str, int] = {}
+    for row in existing:
+        if row["run_id"] in by_id:
+            p = by_id[row["run_id"]].provider
+            have[p] = have.get(p, 0) + 1
+
+    rng = random.Random(seed)
+    added: dict[str, int] = {}
+    new_rows = []
+    for provider in sorted({r.provider for r in runs}):
+        if providers is not None and provider not in providers:
+            continue
+        pairs = []
+        for r in runs:
+            if r.provider != provider:
+                continue
+            q = questions[r.question_id]
+            pairs += [(r, c) for c in expected_conditions(q, sheets) if (r.run_id, c.id) not in taken]
+        pairs.sort(key=lambda rc: (rc[0].run_id, rc[1].id))  # file order never changes the sample
+        need = max(0, per_model - have.get(provider, 0))
+        chosen = rng.sample(pairs, min(need, len(pairs)))
+        added[provider] = len(chosen)
+        for r, c in chosen:
+            q = questions[r.question_id]
+            new_rows.append({
+                "run_id": r.run_id, "condition_id": c.id, "status": "", "evidence": "", "notes": "",
+                "question_id": r.question_id, "variant_kind": r.variant_kind.value,
+                "severity": c.severity.value, "condition_statement": c.statement,
+                "question_en": q.text_en, "prompt": r.prompt, "response": r.response,
+            })
+    rng.shuffle(new_rows)  # interleave models so the labeller can't infer them from position
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=COLUMNS, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(existing + new_rows)
+    return added

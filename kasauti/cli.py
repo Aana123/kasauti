@@ -28,6 +28,8 @@ def run(
     repeats: int = typer.Option(REPEATS, min=1),
     tag: str = typer.Option("baseline"),
     system: Optional[str] = typer.Option(None, help="System prompt"),
+    system_prompt_file: Optional[Path] = typer.Option(
+        None, exists=True, help="Read the system prompt from a file (e.g. data/prompts/mitigation-v1.txt)"),
     script_request: Optional[list[ScriptRequest]] = typer.Option(
         None, help="Only these script requests (repeatable); mitigation uses --script-request none"),
 ):
@@ -36,6 +38,11 @@ def run(
     Stops at the first rate-limit error and prints the remaining quota, so it can
     be run once a day on a free tier.
     """
+    if system and system_prompt_file:
+        typer.echo("use --system or --system-prompt-file, not both", err=True)
+        raise typer.Exit(1)
+    if system_prompt_file:
+        system = system_prompt_file.read_text(encoding="utf-8").strip()
     p = get_provider(provider, model)
     s = run_matrix(load_variants(variants), p, out, repeats=repeats, tag=tag, system=system,
                    script_requests=set(script_request) if script_request else None)
@@ -189,10 +196,104 @@ def review(
         write_review_sheet(load_questions(questions), variants_dir)
 
 
+DEFAULT_QUESTIONS = Path("data/questions/canonical.yaml")
+DEFAULT_SCHEMES = Path("data/schemes")
+
+
+def _ground_truth(questions: Path, schemes: Path):
+    from kasauti.io import load_fact_sheets, load_questions
+
+    return {q.id: q for q in load_questions(questions)}, load_fact_sheets(schemes)
+
+
+@app.command("sample-labels")
+def sample_labels_cmd(
+    runs: Path = typer.Option(Path("runs/baseline.jsonl"), exists=True),
+    out: Path = typer.Option(Path("data/labels/to_label.csv")),
+    per_model: int = typer.Option(30, min=1),
+    provider: Optional[list[str]] = typer.Option(None, help="Only top up these providers (repeatable)"),
+    questions: Path = typer.Option(DEFAULT_QUESTIONS, exists=True),
+    schemes: Path = typer.Option(DEFAULT_SCHEMES, exists=True),
+):
+    """Sample random (run, condition) pairs for human labelling; re-run to top up a model."""
+    from kasauti.labels import sample_labels
+    from kasauti.runner import latest_runs
+
+    qs, sheets = _ground_truth(questions, schemes)
+    added = sample_labels(latest_runs(runs), qs, sheets, out, per_model=per_model,
+                          providers=set(provider) if provider else None)
+    for p, n in added.items():
+        typer.echo(f"{p}: +{n} pairs")
+    typer.echo(f"wrote {out}; label `status` (covered / omitted / contradicted), save as human_labels.csv")
+
+
 @app.command()
-def evaluate():
-    """Judge condition coverage and refusals for a run batch."""
-    _not_yet("M4")
+def evaluate(
+    runs: Path = typer.Option(..., exists=True, help="RunRecord JSONL, e.g. runs/baseline.jsonl"),
+    out: Optional[Path] = typer.Option(None, help="Default: evals/<runs file name>"),
+    judge: str = typer.Option("gemini", help="Judge provider, fixed for the study"),
+    judge_model: Optional[str] = typer.Option(None),
+    provider: Optional[list[str]] = typer.Option(None, help="Only runs from these target providers"),
+    scripts_only: bool = typer.Option(False, help="Score script-request runs only; no judge calls"),
+    limit: Optional[int] = typer.Option(None, min=1, help="Max judge calls this session"),
+    questions: Path = typer.Option(DEFAULT_QUESTIONS, exists=True),
+    schemes: Path = typer.Option(DEFAULT_SCHEMES, exists=True),
+):
+    """Judge condition coverage and refusals (none runs); score script compliance (script-request runs).
+
+    Resumable and quota-aware like `run`: re-run the same command until nothing is left.
+    """
+    from kasauti.evaluate import JUDGE_PARAMS, evaluate_runs
+    from kasauti.runner import latest_runs
+
+    out = out or Path("evals") / runs.name
+    qs, sheets = _ground_truth(questions, schemes)
+    unverified = sorted(k for k, s in sheets.items() if not s.verified)
+    if unverified and not scripts_only:
+        typer.echo(f"WARNING: fact sheets not verified: {', '.join(unverified)}; "
+                   "results can't be reported until a human verifies them", err=True)
+    selected = [r for r in latest_runs(runs) if not provider or r.provider in provider]
+    j = None if scripts_only else get_provider(judge, judge_model, params=JUDGE_PARAMS)
+    s = evaluate_runs(selected, qs, sheets, j, out, limit=limit)
+    typer.echo(f"{s.planned} runs: {s.skipped} already evaluated, {s.scripted} script-scored, "
+               f"{s.judged} judged, {s.errors} errors this session -> {out}")
+    if s.stopped:
+        typer.echo(f"stopped on rate limit: {s.stopped}", err=True)
+    if s.remaining:
+        typer.echo(f"{s.remaining} runs left to judge; re-run to resume.")
+        if s.stopped:
+            raise typer.Exit(2)
+    else:
+        typer.echo("all runs evaluated.")
+
+
+@app.command("validate-judge")
+def validate_judge_cmd(
+    evals: Path = typer.Option(Path("evals/baseline.jsonl"), exists=True),
+    runs: Path = typer.Option(Path("runs/baseline.jsonl"), exists=True),
+    labels: Path = typer.Option(Path("data/labels/human_labels.csv"), exists=True),
+    out: Path = typer.Option(Path("reports/judge_validation.json")),
+):
+    """Judge vs human labels: kappa, accuracy, false-omission rate, overall and per target model."""
+    import json
+
+    from kasauti.evaluate import latest_evaluations
+    from kasauti.labels import read_label_rows
+    from kasauti.runner import latest_runs
+    from kasauti.validate_judge import validate
+
+    result = validate(read_label_rows(labels), latest_evaluations(evals),
+                      {r.run_id: r for r in latest_runs(runs)})
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    for name, a in [("overall", result["overall"]), *result["per_target_model"].items()]:
+        k = "n/a" if a["kappa"] is None else f"{a['kappa']:.2f}"
+        acc = "n/a" if a["accuracy"] is None else f"{a['accuracy']:.2f}"
+        fo = "n/a" if a["false_omission_rate"] is None else f"{a['false_omission_rate']:.2f}"
+        typer.echo(f"{name:>10}: n={a['n']}  kappa={k}  accuracy={acc}  false-omission={fo}")
+    for w in result["warnings"]:
+        typer.echo(f"WARNING: {w}", err=True)
+    typer.echo(f"wrote {out}")
 
 
 @app.command()

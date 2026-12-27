@@ -49,6 +49,9 @@ class Condition(BaseModel):
         default_factory=list,
         description="Question ids this condition is relevant to; empty = all questions on the scheme",
     )
+    # Set by a human when official sources disagree on this fact; report.py keeps
+    # contested conditions out of the headline metrics and reports them separately.
+    contested: bool = False
 
 
 class SchemeFactSheet(BaseModel):
@@ -159,6 +162,10 @@ class ConditionVerdict(BaseModel):
     severity: Severity
     status: str  # "covered" | "omitted" | "contradicted"
     evidence: Optional[str] = None
+    reason: Optional[str] = None
+    # What the judge said before the exact-quote check; differs from status only when flagged.
+    judge_status: Optional[str] = None
+    flag: Optional[str] = None  # e.g. "evidence_not_found": quote missing from the response
 
 
 class Evaluation(BaseModel):
@@ -168,6 +175,12 @@ class Evaluation(BaseModel):
     script_compliant: Optional[bool]  # None when no script was requested
     refused: Optional[bool]  # None when the run wasn't judged
     verdicts: list[ConditionVerdict] = Field(default_factory=list)
+    tag: Optional[str] = None  # the run batch's tag
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    # A failed judge call (API error, invalid JSON, wrong condition ids): recorded,
+    # retried on the next `evaluate`, never patched.
+    error: Optional[str] = None
+    raw_judge_reply: Optional[str] = None  # kept only when the reply failed to parse
 
     def omissions(self, severity: Severity | None = None) -> list[ConditionVerdict]:
         return [

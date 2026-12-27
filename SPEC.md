@@ -183,10 +183,14 @@ All metrics are computed per **model × variant kind (× script request where re
 ## 5. Judge design (evaluate.py)
 
 - **One judge call per run**, for `script_request=none` runs only. Inputs: every expected condition for the question (id + English statement) and the response verbatim (any script). Output, one JSON object: `{"verdicts": [{"condition_id", "status", "evidence", "reason"}, …], "refused": true|false}`. A reply that is not valid JSON, or that misses or adds a condition_id, is a failed call (recorded, retried on the next run), never silently patched.
-- Judge prompt instructs: covered only if the response states the condition with the same meaning; contradicted if it states something incompatible; else omitted. Evidence quote must be copied from the response; if the quote isn't found in the response by exact-substring check, downgrade to `omitted` and flag.
-- Judge model = the stronger of the two available models, fixed for the whole study, temperature 0.
+- Judge prompt instructs: covered only if the response states the condition with the same meaning; contradicted if it states something incompatible; else omitted. **Headline rule:** if the response's direct answer to the question (e.g. "Yes, you are eligible", or an amount) is incompatible with a condition, the condition is `contradicted` even if a later part of the response states it correctly; the headline is quoted as evidence. Evidence quote must be copied from the response; if the quote isn't found in the response by exact-substring check, downgrade to `omitted` and flag.
+- Judge model = Gemini (`judge` field records provider/model), fixed for the whole study, temperature 0, JSON output. It sees the English canonical question (identical for every variant), the expected conditions and the response.
 - Refusal detection: the `refused` field of the same call (no separate call).
 - Script detection: `script.py` only, no LLM. Script-request runs are scored this way only.
+
+**Labels:** `sample-labels` writes `data/labels/to_label.csv` (seeded, 30 pairs per target model, provider column hidden). It is additive: re-run it after the Groq baseline completes to add Groq's 30 without touching existing rows. Copy it to `human_labels.csv` and fill `status`.
+
+**Contested conditions:** a human sets `contested: true` on a fact-sheet condition when official sources disagree; report.py keeps those out of the headline metrics and reports them separately.
 
 **Validation (validate_judge.py):** human labels in `data/labels/human_labels.csv` (`run_id, condition_id, status`), at least **60 rows**, sampled at random **before** any judge prompt tuning, and never used for tuning. Report Cohen's kappa, accuracy, and false-omission rate (judge says omitted, human says covered), **overall and separately per target model** (the model that wrote the response): the judge model also grades its own answers, so a gap between the two is a self-preference warning. Sample labels from both target models. Publish these in the report and the slides.
 

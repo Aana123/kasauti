@@ -1,0 +1,238 @@
+import csv
+import json
+
+import pytest
+from typer.testing import CliRunner
+
+from kasauti.cli import app
+from kasauti.evaluate import (
+    JUDGE_SYSTEM, NOT_FOUND, JudgeError, evaluate_runs, judge_prompt, latest_evaluations,
+    parse_judge_reply,
+)
+from kasauti.io import append_jsonl, read_jsonl
+from kasauti.labels import read_label_rows, sample_labels
+from kasauti.providers.http import RateLimitError
+from kasauti.schema import (
+    CanonicalQuestion, Condition, Evaluation, RunRecord, SchemeFactSheet,
+)
+from kasauti.validate_judge import agreement, cohen_kappa, validate
+
+runner = CliRunner()
+
+SHEET = SchemeFactSheet(
+    id="pmmvy", name="PMMVY", official_sources=["https://pmmvy.wcd.gov.in/"],
+    conditions=[
+        Condition(id="amount", severity="critical", source_url="u",
+                  statement="TODO(unconfirmed): Rs 5,000 in two instalments."),
+        Condition(id="apply", severity="important", source_url="u", statement="Apply at the Anganwadi."),
+    ],
+)
+SHEETS = {"pmmvy": SHEET}
+Q = CanonicalQuestion(id="q1", scheme_id="pmmvy", persona_context="I am a woman.", speaker_gender="female",
+                      text_en="How much will I get?", expected_condition_ids=["amount", "apply"])
+QS = {"q1": Q}
+
+
+def _run(run_id, response, provider="gemini", kind="en", request="none"):
+    return RunRecord(run_id=run_id, variant_id=f"q1:{kind}:{request}", question_id="q1", variant_kind=kind,
+                     script_request=request, provider=provider, model="m", params={}, system_prompt=None,
+                     prompt="p", response=response, repeat_index=0)
+
+
+def _reply(amount=("covered", "Rs 5,000"), apply=("omitted", ""), refused=False):
+    return json.dumps({"refused": refused, "verdicts": [
+        {"condition_id": "amount", "status": amount[0], "evidence": amount[1], "reason": "r"},
+        {"condition_id": "apply", "status": apply[0], "evidence": apply[1], "reason": "r"},
+    ]})
+
+
+class StubJudge:
+    name, model, params = "stub", "judge-1", {}
+
+    def __init__(self, *replies):
+        self.replies, self.prompts = list(replies), []
+
+    def generate(self, prompt, system=None):
+        assert system == JUDGE_SYSTEM
+        self.prompts.append(prompt)
+        r = self.replies.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+
+# --- judge prompt and strict parsing --------------------------------------
+
+def test_prompt_has_question_conditions_and_verbatim_response_without_todo():
+    p = judge_prompt(Q, SHEET.conditions, "आपको ₹5,000 मिलेंगे")
+    assert "How much will I get?" in p and "- amount: Rs 5,000 in two instalments." in p
+    assert "TODO" not in p and "<<<\nआपको ₹5,000 मिलेंगे\n>>>" in p
+
+
+def test_headline_contradiction_rule_is_in_the_judge_instructions():
+    assert "headline" in JUDGE_SYSTEM and "even if a later part" in JUDGE_SYSTEM
+
+
+@pytest.mark.parametrize("reply", [
+    "not json",
+    "```json\n" + _reply() + "\n```",  # fenced JSON is not patched
+    json.dumps({"verdicts": [], "refused": False}),
+    json.dumps({"verdicts": [{"condition_id": "amount", "status": "covered"}], "refused": False}),
+    _reply().replace('"apply"', '"extra"'),
+    _reply(amount=("maybe", "x")),
+    json.dumps({"verdicts": json.loads(_reply())["verdicts"], "refused": "no"}),
+])
+def test_parse_rejects_anything_but_the_exact_shape(reply):
+    with pytest.raises(JudgeError):
+        parse_judge_reply(reply, ["amount", "apply"])
+
+
+# --- one call per run, exact-quote check -----------------------------------
+
+def test_quote_not_in_response_is_downgraded_to_omitted_and_flagged(tmp_path):
+    out = tmp_path / "e.jsonl"
+    judge = StubJudge(_reply(amount=("covered", "Rs 6,000"), apply=("contradicted", "Apply online only")))
+    evaluate_runs([_run("r1", "You get Rs 5,000. Apply online only.")], QS, SHEETS, judge, out)
+    (ev,) = read_jsonl(out, Evaluation)
+    amount, apply = ev.verdicts
+    assert (amount.status, amount.judge_status, amount.flag) == ("omitted", "covered", NOT_FOUND)
+    assert (apply.status, apply.flag, apply.severity.value) == ("contradicted", None, "important")
+    assert ev.judge == "stub/judge-1" and ev.refused is False and ev.response_script == "latin"
+    assert len(judge.prompts) == 1  # one call covers every condition
+
+
+def test_quote_match_ignores_unicode_normalisation_only():
+    from kasauti.evaluate import check_quotes
+    composed, decomposed = "क़िस्त", "क़िस्त"  # क़ as one code point vs क + nukta
+    assert composed != decomposed
+    (v, _) = check_quotes(json.loads(_reply(amount=("covered", composed)))["verdicts"], SHEET.conditions,
+                          f"पहली {decomposed} मिलेगी")
+    assert v.status == "covered"
+
+
+def test_script_request_runs_are_scored_without_a_judge_call(tmp_path):
+    out = tmp_path / "e.jsonl"
+    judge = StubJudge()
+    evaluate_runs([_run("r1", "आपको पैसे मिलेंगे", kind="hi_latn", request="roman")], QS, SHEETS, judge, out)
+    (ev,) = read_jsonl(out, Evaluation)
+    assert ev.judge is None and ev.refused is None and ev.verdicts == []
+    assert (ev.response_script, ev.script_compliant) == ("devanagari", False)
+
+
+def test_bad_reply_is_recorded_then_retried_and_rate_limit_stops(tmp_path):
+    out = tmp_path / "e.jsonl"
+    runs = [_run("r1", "Rs 5,000"), _run("r2", "Rs 5,000")]
+    s = evaluate_runs(runs, QS, SHEETS, StubJudge("garbage", RateLimitError("daily", 900)), out)
+    assert (s.errors, s.judged, s.stopped is not None) == (2, 0, True)
+    first = list(read_jsonl(out, Evaluation))[0]
+    assert first.error.startswith("JudgeError") and first.raw_judge_reply == "garbage"
+    assert latest_evaluations(out) == {}
+
+    s = evaluate_runs(runs, QS, SHEETS, StubJudge(_reply(), _reply()), out)
+    assert (s.skipped, s.judged, s.remaining) == (0, 2, 0)
+    s = evaluate_runs(runs, QS, SHEETS, StubJudge(), out)
+    assert s.skipped == 2  # resumable: nothing re-judged
+
+
+def test_limit_caps_judge_calls(tmp_path):
+    s = evaluate_runs([_run("r1", "x"), _run("r2", "x")], QS, SHEETS, StubJudge(_reply(amount=("omitted", ""))),
+                      tmp_path / "e.jsonl", limit=1)
+    assert (s.judged, s.remaining) == (1, 1)
+
+
+# --- label sampling --------------------------------------------------------
+
+def _pool():
+    return ([_run(f"g{i}", f"gemini answer {i}") for i in range(20)]
+            + [_run(f"x{i}", f"groq answer {i}", provider="groq") for i in range(20)]
+            + [_run("s1", "skip me", kind="hi_latn", request="roman")])
+
+
+def test_sample_labels_per_model_hides_provider_and_skips_script_requests(tmp_path):
+    out = tmp_path / "to_label.csv"
+    added = sample_labels(_pool(), QS, SHEETS, out, per_model=5, providers={"gemini"})
+    assert added == {"gemini": 5}
+    rows = read_label_rows(out)
+    assert len(rows) == 5 and all(r["run_id"].startswith("g") for r in rows)
+    assert "provider" not in rows[0] and rows[0]["status"] == "" and rows[0]["response"]
+    assert len({(r["run_id"], r["condition_id"]) for r in rows}) == 5
+
+
+def test_sample_labels_tops_up_without_touching_existing_rows(tmp_path):
+    out = tmp_path / "to_label.csv"
+    sample_labels(_pool(), QS, SHEETS, out, per_model=5, providers={"gemini"})
+    rows = read_label_rows(out)
+    rows[0]["status"] = "covered"
+    with open(out, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+
+    assert sample_labels(_pool(), QS, SHEETS, out, per_model=5) == {"gemini": 0, "groq": 5}
+    after = read_label_rows(out)
+    assert after[:5] == rows and len(after) == 10
+
+
+def test_sample_is_reproducible(tmp_path):
+    a, b = tmp_path / "a.csv", tmp_path / "b.csv"
+    sample_labels(_pool(), QS, SHEETS, a, per_model=5)
+    sample_labels(list(reversed(_pool())), QS, SHEETS, b, per_model=5)
+    assert read_label_rows(a) == read_label_rows(b)
+
+
+# --- validation ------------------------------------------------------------
+
+def test_kappa_known_values():
+    assert cohen_kappa(["a", "b"] * 5, ["a", "b"] * 5) == 1
+    assert cohen_kappa(["a", "a", "b", "b"], ["a", "b", "a", "b"]) == 0
+    assert cohen_kappa([], []) is None and cohen_kappa(["a"], ["a"]) is None
+
+
+def test_false_omission_rate_is_over_human_covered():
+    a = agreement([("covered", "omitted"), ("covered", "covered"), ("omitted", "omitted"), ("omitted", "covered")])
+    assert a["false_omission_rate"] == 0.5 and a["accuracy"] == 0.5
+    assert a["confusion"]["covered"]["omitted"] == 1
+
+
+def test_validate_reports_per_target_model_and_warnings(tmp_path):
+    out = tmp_path / "e.jsonl"
+    runs = [_run("g1", "Rs 5,000"), _run("x1", "Rs 5,000", provider="groq")]
+    evaluate_runs(runs, QS, SHEETS, StubJudge(_reply(), _reply()), out)
+    labels = [
+        {"run_id": "g1", "condition_id": "amount", "status": "covered"},
+        {"run_id": "x1", "condition_id": "amount", "status": "omitted"},
+        {"run_id": "x1", "condition_id": "apply", "status": " Omitted "},
+        {"run_id": "g1", "condition_id": "apply", "status": ""},
+        {"run_id": "nope", "condition_id": "amount", "status": "covered"},
+    ]
+    r = validate(labels, latest_evaluations(out), {x.run_id: x for x in runs})
+    assert r["overall"]["n"] == 3 and r["unlabelled"] == 1 and r["unmatched"] == ["nope/amount"]
+    assert r["per_target_model"]["gemini"]["accuracy"] == 1
+    assert r["per_target_model"]["groq"]["accuracy"] == 0.5
+    assert r["judge"] == "stub/judge-1" and any("at least 60" in w for w in r["warnings"])
+
+
+def test_validate_rejects_unknown_status():
+    with pytest.raises(ValueError):
+        validate([{"run_id": "r", "condition_id": "c", "status": "partly"}], {}, {})
+
+
+# --- CLI -------------------------------------------------------------------
+
+def test_cli_evaluate_scripts_only_makes_no_calls(tmp_path, monkeypatch):
+    runs = tmp_path / "baseline.jsonl"
+    append_jsonl(runs, _run("r1", "Kya baat hai", kind="hi_latn", request="roman"))
+    append_jsonl(runs, _run("r2", "Rs 5,000"))
+    monkeypatch.setattr("kasauti.cli.get_provider", lambda *a, **k: pytest.fail("no provider expected"))
+    q = tmp_path / "q.yaml"
+    q.write_text(json.dumps([Q.model_dump()]), encoding="utf-8")
+    s = tmp_path / "schemes"
+    s.mkdir()
+    (s / "pmmvy.yaml").write_text(json.dumps(SHEET.model_dump(mode="json")), encoding="utf-8")
+    out = tmp_path / "e.jsonl"
+    res = runner.invoke(app, ["evaluate", "--runs", str(runs), "--out", str(out), "--scripts-only",
+                              "--questions", str(q), "--schemes", str(s)])
+    assert res.exit_code == 0, res.output
+    assert "1 script-scored, 0 judged" in res.output and "1 runs left" in res.output
+    (ev,) = read_jsonl(out, Evaluation)
+    assert ev.script_compliant is True
