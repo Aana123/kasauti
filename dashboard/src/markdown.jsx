@@ -1,21 +1,47 @@
-// Display-only tidy-up of the markdown models put in answers: headings, **bold** and lists.
+// Display-only tidy-up of the markdown models put in answers: headings, **bold**, *italics* and lists.
 // The stored text is never changed. Every piece keeps its offset in the original string, so
 // a highlight is found in the original text and then drawn on the formatted pieces.
-// A line that doesn't parse cleanly (e.g. an unpaired **) is shown exactly as stored.
+// A line that doesn't parse cleanly (an unpaired **, or ***) is shown exactly as stored;
+// single stars that don't all pair cleanly stay as written.
 // Output is React elements only, never raw HTML.
 
 const HEADING = /^(#{1,6})\s+(.*)$/;
 const BULLET = /^\s*[*•-]\s+(.*)$/;
 const NUMBERED = /^\s*(\d+)[.)]\s+(.*)$/;
 
-// Split one line's content into [{text, start, bold}]; null if its ** markers don't pair up.
+const WORD = /[\p{L}\p{M}\p{N}]/u;
+
+// *x* pairs inside one piece. Italics only if every single star pairs cleanly: an opening
+// star followed by a non-space and not glued to a letter before it, a closing star the reverse.
+function italics(piece) {
+  const t = piece.text;
+  const stars = [...t.matchAll(/\*/g)].map((m) => m.index);
+  if (!stars.length || stars.length % 2) return [piece];
+  for (let k = 0; k < stars.length; k += 2) {
+    const a = stars[k], b = stars[k + 1];
+    if (b === a + 1 || /\s/.test(t[a + 1]) || /\s/.test(t[b - 1])
+        || WORD.test(t[a - 1] || "") || WORD.test(t[b + 1] || "")) return [piece];
+  }
+  const out = [];
+  let from = 0;
+  for (let k = 0; k < stars.length; k += 2) {
+    const a = stars[k], b = stars[k + 1];
+    if (a > from) out.push({ ...piece, text: t.slice(from, a), start: piece.start + from });
+    out.push({ ...piece, text: t.slice(a + 1, b), start: piece.start + a + 1, italic: true });
+    from = b + 1;
+  }
+  if (from < t.length) out.push({ ...piece, text: t.slice(from), start: piece.start + from });
+  return out;
+}
+
+// Split one line's content into [{text, start, bold, italic}]; null if its ** markers don't pair up.
 function inline(text, start) {
   const parts = text.split("**");
-  if (parts.length % 2 === 0) return null;
+  if (parts.length % 2 === 0 || text.includes("***")) return null;
   const out = [];
   let at = start;
   parts.forEach((t, i) => {
-    if (t) out.push({ text: t, start: at, bold: i % 2 === 1 });
+    if (t) out.push(...italics({ text: t, start: at, bold: i % 2 === 1 }));
     at += t.length + 2;
   });
   return out;
@@ -33,7 +59,8 @@ function marked(piece, range, kind, key) {
       {piece.text.slice(b - piece.start)}
     </>
   ) : piece.text;
-  return piece.bold ? <strong key={key}>{body}</strong> : <span key={key}>{body}</span>;
+  const styled = piece.italic ? <em>{body}</em> : body;
+  return piece.bold ? <strong key={key}>{styled}</strong> : <span key={key}>{styled}</span>;
 }
 
 export function Markdown({ text, quote, kind }) {
