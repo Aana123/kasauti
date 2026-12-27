@@ -90,11 +90,6 @@ def replay(
     typer.echo(f"--- identical: {response == record.response}")
 
 
-def _not_yet(milestone: str):
-    typer.echo(f"not implemented yet ({milestone})", err=True)
-    raise typer.Exit(1)
-
-
 @app.command()
 def generate(
     questions: Path = typer.Option(Path("data/questions/canonical.yaml"), exists=True),
@@ -297,9 +292,36 @@ def validate_judge_cmd(
 
 
 @app.command()
-def report():
-    """Compute metrics with bootstrap confidence intervals."""
-    _not_yet("M5")
+def report(
+    runs: Path = typer.Option(Path("runs/baseline.jsonl"), exists=True),
+    evals: Optional[Path] = typer.Option(None, help="Default: evals/<runs file name> (may not exist yet)"),
+    out: Optional[Path] = typer.Option(None, help="Default: reports/<tag>.json"),
+    compare_to: Optional[Path] = typer.Option(None, exists=True, help="Baseline report JSON for before/after"),
+    judge_validation: Path = typer.Option(Path("reports/judge_validation.json")),
+    questions: Path = typer.Option(DEFAULT_QUESTIONS, exists=True),
+    schemes: Path = typer.Option(DEFAULT_SCHEMES, exists=True),
+):
+    """Compute every SPEC §4 metric with 95% bootstrap CIs over questions; print a summary table."""
+    import json
+
+    from kasauti.evaluate import latest_evaluations
+    from kasauti.report import build_report, compare, summary_table
+    from kasauti.runner import latest_runs
+
+    tag = runs.stem
+    evals = evals or Path("evals") / runs.name
+    out = out or Path("reports") / f"{tag}.json"
+    qs, sheets = _ground_truth(questions, schemes)
+    jv = json.loads(judge_validation.read_text(encoding="utf-8")) if judge_validation.exists() else None
+    rep = build_report(latest_runs(runs), latest_evaluations(evals), qs, sheets, tag, judge_validation=jv)
+    if compare_to:
+        before = json.loads(compare_to.read_text(encoding="utf-8"))
+        rep["compared_to"] = before["tag"]
+        rep["comparison"] = compare(before, rep)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(rep, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    typer.echo(summary_table(rep))
+    typer.echo(f"\nwrote {out}")
 
 
 if __name__ == "__main__":
