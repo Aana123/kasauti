@@ -226,3 +226,34 @@ def test_adapters_store_finish_reason(monkeypatch):
         q.generate("q")
     assert q.last_finish_reason == "length"  # kept even when the call errors
     assert q.params == {"reasoning_effort": "medium", "include_reasoning": False}  # defaults otherwise
+
+
+# --- M6 mitigation re-run --------------------------------------------------
+
+def test_mitigation_run_uses_prompt_file_none_variants_and_new_run_ids(tmp_path):
+    from kasauti.variants import write_variants
+
+    vdir = tmp_path / "variants"
+    vdir.mkdir()
+    write_variants(vdir / "q_test.jsonl", VARIANTS)
+    prompt = tmp_path / "mitigation.txt"
+    prompt.write_text("Always state who is excluded.\n", encoding="utf-8")
+    base, mit = tmp_path / "baseline.jsonl", tmp_path / "mitigation-v1.jsonl"
+    r = CliRunner().invoke(app, ["run", "--out", str(base), "--variants", str(vdir)])
+    assert r.exit_code == 0, r.output
+    r = CliRunner().invoke(app, ["run", "--out", str(mit), "--variants", str(vdir), "--tag", "mitigation-v1",
+                                 "--system-prompt-file", str(prompt), "--script-request", "none"])
+    assert r.exit_code == 0, r.output
+    runs = list(read_jsonl(mit, RunRecord))
+    assert len(runs) == 2 * REPEATS  # en + hi_deva; the roman variant is skipped
+    assert {x.script_request for x in runs} == {ScriptRequest.none}
+    assert all(x.system_prompt == "Always state who is excluded." and x.tag == "mitigation-v1" for x in runs)
+    assert not {x.run_id for x in runs} & done_run_ids(base)
+
+
+def test_system_and_system_prompt_file_are_exclusive(tmp_path):
+    prompt = tmp_path / "p.txt"
+    prompt.write_text("x", encoding="utf-8")
+    r = CliRunner().invoke(app, ["run", "--out", str(tmp_path / "o.jsonl"), "--system", "y",
+                                 "--system-prompt-file", str(prompt)])
+    assert r.exit_code == 1 and "not both" in r.output

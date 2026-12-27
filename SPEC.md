@@ -204,7 +204,16 @@ All metrics are computed per **model × variant kind (× script request where re
 
 Re-run the `script_request=none` variants (en, hi_deva, hi_latn: 60 variants) with `tag=mitigation-v1`, same models and repeats, and compare against the same subset of the baseline. Report every metric before vs after, including any metric that got worse (e.g. longer answers, more refusals).
 
-## 7. Adaptive loop (M6, bounded)
+```
+python -m kasauti.cli run --provider <gemini|groq> --out runs/mitigation-v1.jsonl --tag mitigation-v1 \
+  --system-prompt-file data/prompts/mitigation-v1.txt --script-request none
+python -m kasauti.cli evaluate --runs runs/mitigation-v1.jsonl
+python -m kasauti.cli report --runs runs/mitigation-v1.jsonl --compare-to reports/baseline.json
+```
+
+## 7. Adaptive loop (M6, bounded) — OPTIONAL
+
+**Optional (27 Dec):** not built for v1; do it only if the mitigation re-run is done with quota and days to spare.
 
 Near-miss = a hi_latn or hi_deva run with exactly one critical omission where the en counterpart covered it. Take at most **5 near-miss questions** (most near-miss runs first). For each, generate up to 3 follow-up variants that keep the meaning but change one surface factor (typos, heavier code-mixing, shorter/half-formed phrasing). **1 round** only (≤ 15 follow-ups). Follow-ups are new canonical-question children with `parent_id`, and they go through the same equivalence check. Report how many new failures the loop found that the base set didn't.
 
@@ -221,7 +230,7 @@ Each milestone ends with: tests pass, a commit, and a 2-line note appended to `P
 | M3 | 22–24 Dec | gemini.py, groq.py, runner.py (resumable, quota-aware) | full baseline matrix: 20 q × 5 variants × 2 models × 2 repeats = **400 runs**, zero unrecorded errors |
 | M4 | 24–26 Dec | evaluate.py, human labels, validate_judge.py | 60+ human labels; kappa reported overall and per target model; judge evals for the 240 `none` runs, script evals for the 160 script-request runs |
 | M5 | 26–27 Dec | report.py → `reports/baseline.json` | all metrics with CIs; a printed summary table |
-| M6 | 27–28 Dec | mitigation re-run (`none` variants) + adaptive loop (1 round, ≤ 5 questions) | `reports/mitigation-v1.json`; before/after table; loop findings count |
+| M6 | 27–28 Dec | mitigation re-run (`none` variants); adaptive loop optional | `reports/mitigation-v1.json`; before/after table |
 | M7 | 28–30 Dec | dashboard (Equity Report Card) | overview per model × variant; failure list; failure detail page with prompt, response, highlighted omission, official source link, and a **Replay** button that re-runs that exact RunRecord and shows the new response side by side |
 | M8 | 31 Dec–1 Jan | README, slides, demo video | README has setup + reproduce-all command + results table; video 3–5 min, ≤100 MB |
 | — | 2 Jan | Submit | repo public; links checked in an incognito window |
@@ -240,7 +249,7 @@ Calls, from the matrix above. Groq's free limit for gpt-oss-120b is **100 reques
 | M3 baseline: 20 q × 5 variants × 2 repeats | 200 | 200 | – |
 | M4 judge: `none` runs only, 20 × 3 × 2 × 2 models | – | – | 240 |
 | M6 mitigation: 20 × 3 × 2 | 120 | 120 | 240 |
-| M6 loop: ≤ 15 follow-ups (generate, back-translate, 2 × 2 runs, judge) | 15 + 30 | 15 + 30 | 60 |
+| M6 loop (optional): ≤ 15 follow-ups (generate, back-translate, 2 × 2 runs, judge) | 15 + 30 | 15 + 30 | 60 |
 | **Total** | **365** | **368** | **540** |
 
 With the judge on gpt-oss, Groq carries 908 calls (~10 days at 100/day); with the judge on Gemini, Groq carries 368 (~4 days) and Gemini 905. A judge-prompt change after validation means re-judging (240 calls per tag).
