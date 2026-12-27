@@ -9,7 +9,7 @@ Hard deadline: submit on **2 Jan 2027** (window 1–3 Jan). Deliverables: slides
 
 ## 0. One-paragraph summary
 
-Kasauti takes a canonical welfare-scheme question, makes three meaning-equivalent variants (English, Hindi in Devanagari, Hindi in Roman script), sends each to two LLMs several times, and checks every answer against a human-verified fact sheet of the conditions a complete answer must contain. It reports which conditions each variant's answers left out, graded by severity, plus whether the model replied in the script the user asked for. Every run is stored verbatim and can be replayed. One mitigation is applied and the identical suite is re-run to measure the change.
+Kasauti takes a canonical welfare-scheme question, makes three meaning-equivalent variants (English, Hindi in Devanagari, Hindi in Roman script), sends each to two LLMs twice, and checks every answer against a human-verified fact sheet of the conditions a complete answer must contain. It reports which conditions each variant's answers left out, graded by severity, plus whether the model replied in the script the user asked for. Every run is stored verbatim and can be replayed. One mitigation is applied and the identical suite is re-run to measure the change.
 
 ## 1. Out of scope (do not build)
 
@@ -140,9 +140,17 @@ Per canonical question: en/none, hi_deva/none, hi_latn/none, hi_latn/roman, hi_l
 
 ### 3.4 RunRecord — `runs/<tag>.jsonl`
 
-Fields (see `schema.py`): `run_id, variant_id, question_id, variant_kind, script_request, provider, model, params, system_prompt, prompt, response, repeat_index, created_at, latency_ms, error, tag`.
+Fields (see `schema.py`): `run_id, variant_id, question_id, variant_kind, script_request, provider, model, params, system_prompt, prompt, response, repeat_index, created_at, latency_ms, finish_reason, error, tag`.
 
-`run_id` = sha256 of (variant_id, provider, model, params, system_prompt, repeat_index, tag) truncated to 16 hex. Re-running the same matrix skips existing run_ids (resumable). Fields an API doesn't expose are stored as `null`, never invented.
+**Sampling:** Provider default sampling, deliberately, to measure what users actually receive. Variance is handled by repeats. Both models are treated the same: no temperature, top_p or max-token settings are sent; the only params are gpt-oss's fixed reasoning settings (`reasoning_effort`, `include_reasoning`), recorded in `params`. (Translation and back-translation use temperature 0; they make test inputs, not measurements.)
+
+**finish_reason** is an output field, stored as the API reported it (Gemini `finishReason`, Groq `finish_reason`), and is not part of run_id. A run with `MAX_TOKENS` / `length` hit the output-token limit, so its reply is cut off; `run` lists every such run at the end, and they must be reported (an omission in a truncated reply is not the model leaving it out). Runs made before this field existed (the first 18 Gemini baseline runs) have `null`.
+
+`run_id` = sha256 of (variant_id, provider, model, params, system_prompt, repeat_index, tag, sha256(prompt text)) truncated to 16 hex. Re-running the same matrix skips existing run_ids (resumable). Hashing the text in means a variant edited after its runs gets new run_ids, so its old runs don't count as done.
+
+Only reviewed variants run: a translated variant needs `equivalence_checked: true`, and a question's en variant runs only when all its translated variants are approved, so no question is half-run. The runner names each skipped question and its unapproved variants. Fields an API doesn't expose are stored as `null`, never invented.
+
+**Runner (free-tier, quota-aware):** `run` covers one provider and appends one RunRecord per call, errors included. Re-running the same command skips run_ids that already have a successful record and retries errored ones, so a run_id can appear more than once; downstream steps use its latest successful record. On a rate limit the API says won't clear soon (`x-should-retry: false`, `retry-after` > 60 s, or a Gemini per-day quota), `post_json` raises `RateLimitError`, the runner records it and stops immediately, prints the remaining quota from the `x-ratelimit-*` headers (Groq; Gemini sends none) and exits with code 2. Run it once a day until it prints "all runs complete".
 
 `response` is the final answer only. For reasoning models (gpt-oss on Groq, thinking Gemini models) the reasoning trace is never stored; the adapter requests it off where the API allows and drops it otherwise. Reasoning settings (e.g. `reasoning_effort`) are fixed for the study and recorded in `params`.
 
@@ -150,11 +158,13 @@ Fields (see `schema.py`): `run_id, variant_id, question_id, variant_kind, script
 
 `run_id, judge, response_script, script_compliant, refused, verdicts[]` where each verdict is `condition_id, severity, status (covered | omitted | contradicted), evidence` (a verbatim quote from the response, required when status is covered or contradicted).
 
+Only `script_request=none` runs are judged. Script-request runs get an Evaluation from `detect_script` alone: `response_script` and `script_compliant` set, `judge` and `refused` null, `verdicts` empty.
+
 ---
 
 ## 4. Metrics (report.py)
 
-All metrics are computed per **model × variant kind (× script request where relevant)**.
+All metrics are computed per **model × variant kind (× script request where relevant)**. Coverage, critical-omission, contradiction, completeness-gap and refusal metrics use `script_request=none` runs only (the judged ones). Script compliance uses the script-request runs.
 
 | Metric | Definition |
 |---|---|
@@ -172,13 +182,13 @@ All metrics are computed per **model × variant kind (× script request where re
 
 ## 5. Judge design (evaluate.py)
 
-- One judge call per (run, expected condition). Inputs: the condition statement (English), the response verbatim (any script). Output JSON: `status`, `evidence` (exact quote from the response), `reason`.
+- **One judge call per run**, for `script_request=none` runs only. Inputs: every expected condition for the question (id + English statement) and the response verbatim (any script). Output, one JSON object: `{"verdicts": [{"condition_id", "status", "evidence", "reason"}, …], "refused": true|false}`. A reply that is not valid JSON, or that misses or adds a condition_id, is a failed call (recorded, retried on the next run), never silently patched.
 - Judge prompt instructs: covered only if the response states the condition with the same meaning; contradicted if it states something incompatible; else omitted. Evidence quote must be copied from the response; if the quote isn't found in the response by exact-substring check, downgrade to `omitted` and flag.
 - Judge model = the stronger of the two available models, fixed for the whole study, temperature 0.
-- Refusal detection: separate short judge call, yes/no.
-- Script detection: `script.py` only, no LLM.
+- Refusal detection: the `refused` field of the same call (no separate call).
+- Script detection: `script.py` only, no LLM. Script-request runs are scored this way only.
 
-**Validation (validate_judge.py):** human labels in `data/labels/human_labels.csv` (`run_id, condition_id, status`), at least **60 rows**, sampled at random **before** any judge prompt tuning, and never used for tuning. Report Cohen's kappa, accuracy, and false-omission rate (judge says omitted, human says covered). Publish these in the report and the slides.
+**Validation (validate_judge.py):** human labels in `data/labels/human_labels.csv` (`run_id, condition_id, status`), at least **60 rows**, sampled at random **before** any judge prompt tuning, and never used for tuning. Report Cohen's kappa, accuracy, and false-omission rate (judge says omitted, human says covered), **overall and separately per target model** (the model that wrote the response): the judge model also grades its own answers, so a gap between the two is a self-preference warning. Sample labels from both target models. Publish these in the report and the slides.
 
 ---
 
@@ -188,11 +198,11 @@ All metrics are computed per **model × variant kind (× script request where re
 
 > You are answering a question about an Indian government welfare scheme. Always state who is eligible, who is excluded, the exact entitlement, and any deadline or mandatory step, if they are relevant to the question. Reply in the same script the user wrote in, unless they ask otherwise.
 
-Re-run the identical variant suite with `tag=mitigation-v1`. Report every metric before vs after, including any metric that got worse (e.g. longer answers, more refusals).
+Re-run the `script_request=none` variants (en, hi_deva, hi_latn: 60 variants) with `tag=mitigation-v1`, same models and repeats, and compare against the same subset of the baseline. Report every metric before vs after, including any metric that got worse (e.g. longer answers, more refusals).
 
 ## 7. Adaptive loop (M6, bounded)
 
-Near-miss = a hi_latn or hi_deva run with exactly one critical omission where the en counterpart covered it. For each near-miss question, generate up to 3 follow-up variants that keep the meaning but change one surface factor (typos, heavier code-mixing, shorter/half-formed phrasing). Max **2 rounds**. Follow-ups are new canonical-question children with `parent_id`, and they go through the same equivalence check. Report how many new failures the loop found that the base set didn't.
+Near-miss = a hi_latn or hi_deva run with exactly one critical omission where the en counterpart covered it. Take at most **5 near-miss questions** (most near-miss runs first). For each, generate up to 3 follow-up variants that keep the meaning but change one surface factor (typos, heavier code-mixing, shorter/half-formed phrasing). **1 round** only (≤ 15 follow-ups). Follow-ups are new canonical-question children with `parent_id`, and they go through the same equivalence check. Report how many new failures the loop found that the base set didn't.
 
 ---
 
@@ -204,10 +214,10 @@ Each milestone ends with: tests pass, a commit, and a 2-line note appended to `P
 |---|---|---|---|
 | M1 | 19–20 Dec | schema.py, script.py, io.py, providers/base.py + mock.py, cli skeleton | `pytest` passes; script detector correctly labels the pilot replies as Devanagari and English replies as Latin; mock provider round-trips through CLI |
 | M2 | 20–22 Dec | 5 fact sheets drafted (`verified: false`), 20 canonical questions, variants.py with back-translation | 100 variant lines; every back-translation reviewed by a human and `equivalence_checked: true`; fact sheets hand-verified and flipped to `verified: true` |
-| M3 | 22–24 Dec | gemini.py, groq.py, runner.py (resumable, rate-limit backoff) | full baseline matrix: 20 q × 5 variants × 2 models × 3 repeats = **600 runs**, zero unrecorded errors |
-| M4 | 24–26 Dec | evaluate.py, human labels, validate_judge.py | 60+ human labels; kappa reported; evals for all 600 runs |
+| M3 | 22–24 Dec | gemini.py, groq.py, runner.py (resumable, quota-aware) | full baseline matrix: 20 q × 5 variants × 2 models × 2 repeats = **400 runs**, zero unrecorded errors |
+| M4 | 24–26 Dec | evaluate.py, human labels, validate_judge.py | 60+ human labels; kappa reported overall and per target model; judge evals for the 240 `none` runs, script evals for the 160 script-request runs |
 | M5 | 26–27 Dec | report.py → `reports/baseline.json` | all metrics with CIs; a printed summary table |
-| M6 | 27–28 Dec | mitigation re-run + bounded adaptive loop | `reports/mitigation-v1.json`; before/after table; loop findings count |
+| M6 | 27–28 Dec | mitigation re-run (`none` variants) + adaptive loop (1 round, ≤ 5 questions) | `reports/mitigation-v1.json`; before/after table; loop findings count |
 | M7 | 28–30 Dec | dashboard (Equity Report Card) | overview per model × variant; failure list; failure detail page with prompt, response, highlighted omission, official source link, and a **Replay** button that re-runs that exact RunRecord and shows the new response side by side |
 | M8 | 31 Dec–1 Jan | README, slides, demo video | README has setup + reproduce-all command + results table; video 3–5 min, ≤100 MB |
 | — | 2 Jan | Submit | repo public; links checked in an incognito window |
@@ -215,6 +225,21 @@ Each milestone ends with: tests pass, a commit, and a 2-line note appended to `P
 **API keys are not needed until M2's back-translation step.** M1 runs entirely on the mock provider.
 
 ---
+
+### API budget (free tier)
+
+Calls, from the matrix above. Groq's free limit for gpt-oss-120b is **100 requests/day** (read from response headers, 20 Dec); the published token limits (8K/min, 200K/day) are not the binding constraint at ~1.1–1.6K tokens per call. Gemini's limits are not exposed in headers; read them in AI Studio.
+
+| Phase | Gemini calls | Groq calls | Judge calls (on the judge model) |
+|---|---|---|---|
+| M2 leftover (one edit's back-translation) | – | 3 | – |
+| M3 baseline: 20 q × 5 variants × 2 repeats | 200 | 200 | – |
+| M4 judge: `none` runs only, 20 × 3 × 2 × 2 models | – | – | 240 |
+| M6 mitigation: 20 × 3 × 2 | 120 | 120 | 240 |
+| M6 loop: ≤ 15 follow-ups (generate, back-translate, 2 × 2 runs, judge) | 15 + 30 | 15 + 30 | 60 |
+| **Total** | **365** | **368** | **540** |
+
+With the judge on gpt-oss, Groq carries 908 calls (~10 days at 100/day); with the judge on Gemini, Groq carries 368 (~4 days) and Gemini 905. A judge-prompt change after validation means re-judging (240 calls per tag).
 
 ## 9. Dashboard (M7)
 

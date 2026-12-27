@@ -2,67 +2,63 @@
 
 from __future__ import annotations
 
-import time
 from pathlib import Path
 from typing import Optional
 
 import typer
 
-from kasauti.io import append_jsonl, read_jsonl
+from kasauti.io import read_jsonl
 from kasauti.pilot import PILOT_FILE
-from kasauti.providers import Provider, get_provider
-from kasauti.schema import RunRecord, Variant, make_run_id
+from kasauti.providers import get_provider
+from kasauti.providers.http import RateLimitError
+from kasauti.runner import (
+    REPEATS, call, format_error, format_quota, load_variants, run_matrix, token_limit_runs,
+)
+from kasauti.schema import RunRecord, ScriptRequest
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 
 
-def _call(provider: Provider, prompt: str, system: Optional[str]) -> tuple[str, int, Optional[str]]:
-    start = time.perf_counter()
-    try:
-        response, error = provider.generate(prompt, system), None
-    except Exception as e:  # recorded, never swallowed silently
-        response, error = "", f"{type(e).__name__}: {e}"
-    return response, round((time.perf_counter() - start) * 1000), error
-
-
 @app.command()
 def run(
-    variants: Path = typer.Option(..., exists=True, help="Variants JSONL"),
-    out: Path = typer.Option(..., help="RunRecord JSONL to append to"),
+    out: Path = typer.Option(..., help="RunRecord JSONL to append to (also used to resume)"),
+    variants: Path = typer.Option(Path("data/variants"), exists=True, help="Variants JSONL or directory"),
     provider: str = typer.Option("mock"),
     model: Optional[str] = typer.Option(None),
-    repeats: int = typer.Option(1, min=1),
+    repeats: int = typer.Option(REPEATS, min=1),
     tag: str = typer.Option("baseline"),
     system: Optional[str] = typer.Option(None, help="System prompt"),
+    script_request: Optional[list[ScriptRequest]] = typer.Option(
+        None, help="Only these script requests (repeatable); mitigation uses --script-request none"),
 ):
-    """Send each variant to a provider and append one RunRecord per call.
+    """Run variants × repeats on one provider. Resumable: re-run the same command until done.
 
-    Minimal M1 version; M3 adds resumability, rate-limit backoff and the full matrix.
+    Stops at the first rate-limit error and prints the remaining quota, so it can
+    be run once a day on a free tier.
     """
     p = get_provider(provider, model)
-    n = 0
-    for v in read_jsonl(variants, Variant):
-        for i in range(repeats):
-            response, latency_ms, error = _call(p, v.text, system)
-            append_jsonl(out, RunRecord(
-                run_id=make_run_id(v.id, p.name, p.model, p.params, system, i, tag),
-                variant_id=v.id,
-                question_id=v.question_id,
-                variant_kind=v.kind,
-                script_request=v.script_request,
-                provider=p.name,
-                model=p.model,
-                params=p.params,
-                system_prompt=system,
-                prompt=v.text,
-                response=response,
-                repeat_index=i,
-                latency_ms=latency_ms,
-                error=error,
-                tag=tag,
-            ))
-            n += 1
-    typer.echo(f"wrote {n} runs to {out}")
+    s = run_matrix(load_variants(variants), p, out, repeats=repeats, tag=tag, system=system,
+                   script_requests=set(script_request) if script_request else None)
+    for qid, ids in s.unreviewed.items():
+        typer.echo(f"skip {qid}: not reviewed ({', '.join(i.split(':', 1)[1] for i in ids)} "
+                   f"lack equivalence_checked); approve with `review <id> --approve`")
+    typer.echo(f"{p.name}/{p.model} [{tag}]: {s.planned} planned, {s.skipped} already done, "
+               f"{s.ok} ok, {s.errors} errors this session -> {out}")
+    typer.echo(f"quota: {format_quota(s.quota)}")
+    cut = token_limit_runs(out)
+    if cut:
+        typer.echo(f"WARNING: {len(cut)} runs hit the output-token limit (reply cut off):", err=True)
+        for r in cut:
+            typer.echo(f"  {r.run_id}  {r.variant_id} #{r.repeat_index}  {r.provider}/{r.model}  "
+                       f"finish_reason={r.finish_reason}  error={r.error}", err=True)
+    if s.stopped:
+        typer.echo(f"stopped on rate limit: {s.stopped}", err=True)
+    if s.remaining:
+        typer.echo(f"{s.remaining} runs left; re-run the same command to resume.")
+        if s.stopped:
+            raise typer.Exit(2)
+    else:
+        typer.echo("all runs complete.")
 
 
 @app.command()
@@ -78,9 +74,9 @@ def replay(
     p = get_provider(record.provider, record.model)
     if p.params != record.params:
         typer.echo(f"warning: params differ: stored {record.params}, now {p.params}", err=True)
-    response, _, error = _call(p, record.prompt, record.system_prompt)
+    response, _, error = call(p, record.prompt, record.system_prompt)
     if error:
-        typer.echo(f"replay failed: {error}", err=True)
+        typer.echo(f"replay failed: {format_error(error)}", err=True)
         raise typer.Exit(1)
     typer.echo(f"--- original ({record.created_at})\n{record.response}")
     typer.echo(f"--- replay\n{response}")
@@ -133,9 +129,64 @@ def generate(
             typer.echo(f"FAIL {q.id}: {type(e).__name__}: {e}", err=True)
             continue
         typer.echo(f"wrote {path}")
+    from kasauti.review import write_review_sheet
+
+    typer.echo(f"review sheet: {write_review_sheet(load_questions(questions), out)}")
     if failed:
         typer.echo(f"{len(failed)} failed: {', '.join(failed)} (re-run to resume)", err=True)
         raise typer.Exit(1)
+
+
+@app.command("review-sheet")
+def review_sheet(
+    questions: Path = typer.Option(Path("data/questions/canonical.yaml"), exists=True),
+    variants_dir: Path = typer.Option(Path("data/variants")),
+):
+    """Rebuild data/variants/REVIEW.md from the variant files."""
+    from kasauti.io import load_questions
+    from kasauti.review import write_review_sheet
+
+    typer.echo(f"wrote {write_review_sheet(load_questions(questions), variants_dir)}")
+
+
+@app.command()
+def review(
+    variant_id: str = typer.Argument(..., help="<question_id>:<kind>:<script_request>"),
+    approve: bool = typer.Option(False, "--approve", help="Set equivalence_checked: true"),
+    text: Optional[str] = typer.Option(None, help="Replace the text (marks human_edited, re-back-translates)"),
+    questions: Path = typer.Option(Path("data/questions/canonical.yaml"), exists=True),
+    variants_dir: Path = typer.Option(Path("data/variants")),
+    back_translator: str = typer.Option("groq"),
+):
+    """Show a variant; approve it, or replace its text. With neither flag, just show it."""
+    from kasauti.io import load_questions
+    from kasauti.review import ReviewError, _load, approve as do_approve, replace_text, write_review_sheet
+    from kasauti.variants import TRANSLATION_PARAMS, ScriptMismatch
+
+    if approve and text is not None:
+        typer.echo("use --approve or --text, not both: check the new back-translation first", err=True)
+        raise typer.Exit(1)
+    try:
+        if approve:
+            changed = [do_approve(variants_dir, variant_id)]
+        elif text is not None:
+            bt = get_provider(back_translator, params=TRANSLATION_PARAMS)
+            changed = replace_text(variants_dir, variant_id, text, bt)
+        else:
+            _, variants, i = _load(variants_dir, variant_id)
+            changed = [variants[i]]
+    except (ReviewError, ScriptMismatch) as e:
+        typer.echo(f"error: {e}", err=True)
+        raise typer.Exit(1)
+    except RateLimitError as e:
+        typer.echo(f"rate limited, nothing written; try again after the quota resets: {e}", err=True)
+        raise typer.Exit(2)
+    for v in changed:
+        source = v.text_source.value if v.text_source else None
+        typer.echo(f"--- {v.id}  text_source={source}  equivalence_checked={v.equivalence_checked}")
+        typer.echo(f"text: {v.text}\nback: {v.back_translation}")
+    if approve or text is not None:
+        write_review_sheet(load_questions(questions), variants_dir)
 
 
 @app.command()

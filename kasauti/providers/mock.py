@@ -12,6 +12,8 @@ class MockProvider:
     def __init__(self, model: str = "mock-echo-1", replies: Optional[dict[str, str]] = None):
         self.model = model
         self.params: dict = {}
+        self.quota: dict = {}
+        self.last_finish_reason: Optional[str] = None  # a fake model has none to report
         self.replies = replies or {}
 
     def generate(self, prompt: str, system: Optional[str] = None) -> str:

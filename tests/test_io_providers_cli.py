@@ -11,8 +11,9 @@ runner = CliRunner()
 
 VARIANTS = [
     Variant(question_id="q_test", kind="en", text="Is a landless farmer eligible for PM-KISAN?"),
-    Variant(question_id="q_test", kind="hi_deva", text="क्या भूमिहीन किसान पीएम-किसान के पात्र हैं?"),
-    Variant(question_id="q_test", kind="hi_latn", script_request="roman",
+    Variant(question_id="q_test", kind="hi_deva", equivalence_checked=True,
+            text="क्या भूमिहीन किसान पीएम-किसान के पात्र हैं?"),
+    Variant(question_id="q_test", kind="hi_latn", script_request="roman", equivalence_checked=True,
             text="Kya bhoomiheen kisan PM-KISAN ke paatra hain? Roman script mein jawab dein."),
 ]
 
@@ -61,10 +62,12 @@ def test_mock_provider_is_deterministic_and_satisfies_protocol():
 
 
 def test_run_id_is_stable_and_sensitive_to_inputs():
-    args = ("q:en:none", "mock", "m", {}, None, 0, "baseline")
+    args = ("q:en:none", "mock", "m", {}, None, 0, "baseline", "Am I eligible?")
     assert make_run_id(*args) == make_run_id(*args)
     assert len(make_run_id(*args)) == 16
-    assert make_run_id(*args[:5], 1, "baseline") != make_run_id(*args)
+    assert make_run_id(*args[:5], 1, *args[6:]) != make_run_id(*args)
+    # An edited variant text gets a new run_id, so its old runs don't count as done.
+    assert make_run_id(*args[:7], "Am I eligible? (edited)") != make_run_id(*args)
 
 
 def test_cli_run_then_replay_round_trip(tmp_path):
@@ -113,7 +116,7 @@ def _groq_with_reply(monkeypatch, message, params=None):
 
     sent = {}
 
-    def fake_post(url, payload, headers):
+    def fake_post(url, payload, headers, **kw):
         sent.update(payload)
         return {"choices": [{"message": message, "finish_reason": "stop"}]}
 
