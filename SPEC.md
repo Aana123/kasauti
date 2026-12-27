@@ -190,11 +190,26 @@ All metrics are computed per **model × variant kind (× script request where re
 - Refusal detection: the `refused` field of the same call (no separate call).
 - Script detection: `script.py` only, no LLM. Script-request runs are scored this way only.
 
-**Labels:** `sample-labels` writes `data/labels/to_label.csv` (seeded, 30 pairs per target model, provider column hidden). It is additive: re-run it after the Groq baseline completes to add Groq's 30 without touching existing rows. Copy it to `human_labels.csv` and fill `status`.
+**Labels:** `sample-labels` writes `data/labels/to_label.csv` (seeded, 30 pairs per target model, provider column hidden). Copy it to `human_labels.csv` and fill `status`. Since 27 Dec those 30 Gemini pairs are the development set; the test set is drawn separately (§5.1).
 
 **Condition status:** every fact-sheet condition has `status: confirmed | contested | unconfirmed`; a contested one also lists `conflicting_sources` (what each official source says). Only `confirmed` conditions count in the main metrics and are sampled for labels; `contested` ones are judged and reported separately; `unconfirmed` ones are never sent to the judge or scored. Fact sheets and canonical questions reject unknown fields. A question with no confirmed critical condition has no critical-omission rate (report lists them; none since the 27 Dec pmuy refill split).
 
 **Validation (validate_judge.py):** human labels in `data/labels/human_labels.csv` (`run_id, condition_id, status`), at least **60 rows**, sampled at random **before** any judge prompt tuning, and never used for tuning. Report Cohen's kappa, accuracy, and false-omission rate (judge says omitted, human says covered), **overall and separately per target model** (the model that wrote the response): the judge model also grades its own answers, so a gap between the two is a self-preference warning. Sample labels from both target models. Publish these in the report and the slides.
+
+### 5.1 Judge v2 and reporting rules (decided 27 Dec 2026, before any v2 result exists)
+
+- **v1 result, published whatever happens next:** on the 30 Gemini development labels, judge v1 had Cohen's κ **0.22** (accuracy 57%, false-omission rate 32%). v1 evaluations stay in `evals/baseline.jsonl`; v2 writes to its own file (`evals/<runs>.judge-v2.jsonl`). Neither overwrites the other.
+- **Development set:** the 30 Gemini pairs labelled on 27 Dec (`data/labels/human_labels.csv`; first pass in `human_labels_first_pass.csv`) were used to see v1's failure modes, so they can no longer validate any judge.
+- **Test set:** 60 new pairs, 30 per target model, with no (run, condition) pair in common with the development set, drawn by `sample-labels` only after the Groq baseline is complete, and labelled before any v2 verdict on them is seen. Only this set decides whether results are reported.
+- **Reporting thresholds, on the test set's overall κ** (per-model κ is reported alongside):
+  - κ ≥ 0.60: report omission rates normally.
+  - 0.40 ≤ κ < 0.60: report them, labelled exploratory.
+  - κ < 0.40: do not report omission rates.
+- **Key points:** every confirmed condition has a `key_point`, one short checkable statement written from the fact sheet and questions only (never from model answers or label disagreements). The full `statement` is unchanged.
+- **v2 definitions:** covered = the answer states the key point; contradicted = the answer says something incompatible with it, or its headline answer does; omitted = neither.
+- **v2 quote check:** before the substring check, both quote and answer drop markdown marks (`*`, `#`, `` ` ``), whitespace differences collapse to one space, and `。` counts as `।`. Words and numbers must still match exactly. The judge's original quote is stored unchanged. v1 keeps its exact check, so v1 results stay reproducible.
+- **Rates of 0% or 100%:** a bootstrap interval is then degenerate ([100–100]), so the report shows the count (e.g. 40/40) and a 95% Wilson interval instead. Wilson treats answers as independent; two runs per question are not, so the true interval is wider.
+- **Dashboard:** omission results stay held until the project owner explicitly releases them (`export-dashboard --release-results`); no file's existence releases them.
 
 ---
 
