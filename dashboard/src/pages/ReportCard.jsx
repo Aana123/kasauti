@@ -100,8 +100,8 @@ export default function ReportCard({ data }) {
         <div className="card scroll"><ScriptTable report={report} /></div>
       )}
       <p className="muted small">
-        Ranges are 95% intervals over about 20 questions, so they are wide: treat overlapping ranges as no
-        clear difference. <a href="#/method">How this was measured</a>
+        {report && "Ranges are 95% intervals over about 20 questions, so they are wide: treat overlapping ranges as no clear difference. "}
+        <a href="#/method">How this was measured</a>
       </p>
     </>
   );
