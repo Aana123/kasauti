@@ -239,6 +239,7 @@ def evaluate(
     runs: Path = typer.Option(..., exists=True, help="RunRecord JSONL, e.g. runs/baseline.jsonl"),
     out: Optional[Path] = typer.Option(None, help="Default: evals/<runs file name>"),
     judge: str = typer.Option("gemini", help="Judge provider, fixed for the study"),
+    judge_version: str = typer.Option("v1", help="v1, or the v2 draft (SPEC 5.1); each has its own eval file"),
     provider: Optional[list[str]] = typer.Option(None, help="Only runs from these target providers"),
     question: Optional[list[str]] = typer.Option(None, help="Only runs of these question ids (repeatable)"),
     scripts_only: bool = typer.Option(False, help="Score script-request runs only; no judge calls"),
@@ -250,10 +251,13 @@ def evaluate(
 
     Resumable and quota-aware like `run`: re-run the same command until nothing is left.
     """
-    from kasauti.evaluate import JUDGE_PARAMS, evaluate_runs
+    from kasauti.evaluate import JUDGE_PARAMS, JUDGE_SYSTEMS, evaluate_runs
     from kasauti.runner import latest_runs
 
-    out = out or Path("evals") / runs.name
+    if judge_version not in JUDGE_SYSTEMS:
+        typer.echo(f"--judge-version must be one of {', '.join(JUDGE_SYSTEMS)}", err=True)
+        raise typer.Exit(1)
+    out = out or Path("evals") / (runs.name if judge_version == "v1" else f"{runs.stem}.judge-{judge_version}.jsonl")
     qs, sheets = _ground_truth(questions, schemes)
     unverified = sorted(k for k, s in sheets.items() if not s.verified)
     if unverified and not scripts_only:
@@ -262,7 +266,7 @@ def evaluate(
     selected = [r for r in latest_runs(runs) if (not provider or r.provider in provider)
                 and (not question or r.question_id in question)]
     j = None if scripts_only else get_provider(judge, params=JUDGE_PARAMS)
-    s = evaluate_runs(selected, qs, sheets, j, out, limit=limit)
+    s = evaluate_runs(selected, qs, sheets, j, out, limit=limit, version=judge_version)
     typer.echo(f"{s.planned} runs: {s.skipped} already evaluated, {s.truncated} cut off (not evaluated), "
                f"{s.scripted} script-scored, "
                f"{s.judged} judged, {s.errors} errors this session -> {out}")

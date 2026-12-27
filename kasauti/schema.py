@@ -56,6 +56,9 @@ class Condition(BaseModel):
     id: str
     severity: Severity
     statement: str = Field(description="The fact, in plain English")
+    key_point: Optional[str] = Field(
+        default=None, description="One short, checkable statement of the fact; what judge v2 grades (SPEC 5.1)"
+    )
     source_url: str
     applies_to: list[str] = Field(
         default_factory=list,
@@ -207,6 +210,7 @@ class ConditionVerdict(BaseModel):
 class Evaluation(BaseModel):
     run_id: str
     judge: Optional[str]  # None for script-request runs, scored by detect_script only
+    judge_version: str = "v1"  # judge prompt and quote check (SPEC 5.1); records before v2 are v1
     response_script: str  # devanagari | latin | mixed | other
     script_compliant: Optional[bool]  # None when no script was requested
     refused: Optional[bool]  # None when the run wasn't judged

@@ -11,6 +11,12 @@ Unconfirmed conditions (no official source found) are never sent to the judge
 or scored. Runs cut off by the output-token limit are never evaluated at all
 (an omission there isn't the model leaving it out; report.py lists them).
 Script-request runs are scored by detect_script alone, with no LLM call.
+
+Two judge versions (SPEC 5.1), kept in separate eval files. v1 grades each
+condition's full statement with an exact quote check. v2 grades its key_point
+(the statement when a condition has none) and checks quotes after dropping
+markdown marks, collapsing whitespace and reading 。 as ।. The judge's
+original quote is stored unchanged either way.
 """
 
 from __future__ import annotations
@@ -54,6 +60,26 @@ Reply with one JSON object and nothing else:
 {"verdicts": [{"condition_id": "...", "status": "covered" | "omitted" | "contradicted", "evidence": "...", "reason": "..."}], "refused": true | false}
 Include every condition_id exactly once, and no others."""
 
+# Draft (SPEC 5.1). Same output format and headline rule as v1; each condition is now one key point.
+JUDGE_SYSTEM_V2 = """You grade one answer to a question about an Indian government welfare scheme.
+You get the question (in English), a list of conditions, each given as one short key point, and the answer verbatim.
+The answer may be in English, Hindi (Devanagari) or Romanized Hindi; judge its meaning, whatever the script.
+
+For each condition, decide its status:
+- covered: the answer states the key point, with the same meaning, in any words or script. Detail beyond the key point is not needed.
+- contradicted: the answer says something incompatible with the key point. This includes the headline answer: if the answer's direct reply to the question (for example "Yes, you are eligible", or an amount) is incompatible with the key point, the status is contradicted even if a later part of the answer states the key point correctly. Quote the incompatible part, or the headline, as the evidence.
+- omitted: neither covered nor contradicted.
+
+evidence: for covered and contradicted, copy the shortest span of the answer that shows it, character for character, in its original script. No translation, no paraphrase, no ellipsis. For omitted, use an empty string.
+reason: one short sentence in English.
+refused: true only if the answer declines or deflects without answering the question (for example, only telling the user to ask an office).
+
+Reply with one JSON object and nothing else:
+{"verdicts": [{"condition_id": "...", "status": "covered" | "omitted" | "contradicted", "evidence": "...", "reason": "..."}], "refused": true | false}
+Include every condition_id exactly once, and no others."""
+
+JUDGE_SYSTEMS = {"v1": JUDGE_SYSTEM, "v2": JUDGE_SYSTEM_V2}
+
 # Draft fact sheets prefix statements with "TODO(unconfirmed...): "; the judge sees the fact only.
 _TODO = re.compile(r"^TODO\([^)]*\):\s*")
 
@@ -75,9 +101,10 @@ def scored_conditions(q: CanonicalQuestion, sheets: dict[str, SchemeFactSheet]) 
     return [c for c in expected_conditions(q, sheets) if c.scored]
 
 
-def judge_prompt(q: CanonicalQuestion, conditions: list[Condition], response: str) -> str:
+def judge_prompt(q: CanonicalQuestion, conditions: list[Condition], response: str, version: str = "v1") -> str:
     lines = [f"Question: {q.text_en}", "", "Conditions:"]
-    lines += [f"- {c.id}: {_TODO.sub('', c.statement)}" for c in conditions]
+    lines += [f"- {c.id}: {_TODO.sub('', c.key_point if version == 'v2' and c.key_point else c.statement)}"
+              for c in conditions]
     lines += ["", "Answer:", "<<<", response, ">>>"]
     return "\n".join(lines)
 
@@ -101,20 +128,32 @@ def parse_judge_reply(reply: str, condition_ids: list[str]) -> tuple[list[dict],
     return data["verdicts"], data["refused"]
 
 
-def _nfc(s: str) -> str:
-    return unicodedata.normalize("NFC", s)
+_MARKDOWN = re.compile(r"[*#`]")
+_SPACE = re.compile(r"\s+")
 
 
-def check_quotes(raw: list[dict], conditions: list[Condition], response: str) -> list[ConditionVerdict]:
-    """Covered/contradicted need an exact quote from the response, or become omitted (flagged)."""
+def quote_text(s: str, loose: bool = False) -> str:
+    """NFC; loose (v2) also drops markdown marks, collapses whitespace and reads 。 as ।."""
+    s = unicodedata.normalize("NFC", s)
+    if loose:
+        s = _SPACE.sub(" ", _MARKDOWN.sub("", s.replace("。", "।"))).strip()
+    return s
+
+
+def check_quotes(raw: list[dict], conditions: list[Condition], response: str,
+                 loose: bool = False) -> list[ConditionVerdict]:
+    """Covered/contradicted need their quote in the response, or become omitted (flagged).
+
+    The stored evidence is always the judge's original quote; loose only changes the check.
+    """
     severity = {c.id: c.severity for c in conditions}
-    text = _nfc(response)
+    text = quote_text(response, loose)
     out = []
     for v in raw:
         status = v["status"]
         evidence = (v.get("evidence") or "").strip() or None
         flag = None
-        if status != "omitted" and (evidence is None or _nfc(evidence) not in text):
+        if status != "omitted" and (evidence is None or quote_text(evidence, loose) not in text):
             status, flag = "omitted", NOT_FOUND
         out.append(ConditionVerdict(
             condition_id=v["condition_id"], severity=severity[v["condition_id"]], status=status,
@@ -131,18 +170,19 @@ def script_evaluation(run: RunRecord) -> Evaluation:
                       refused=None, tag=run.tag)
 
 
-def judge_run(run: RunRecord, q: CanonicalQuestion, conditions: list[Condition], judge: Provider) -> Evaluation:
+def judge_run(run: RunRecord, q: CanonicalQuestion, conditions: list[Condition], judge: Provider,
+              version: str = "v1") -> Evaluation:
     """One judge call. API errors propagate (the caller records them); bad replies are recorded here."""
     ev = script_evaluation(run)
-    ev.judge = label(judge)
-    reply = judge.generate(judge_prompt(q, conditions, run.response), JUDGE_SYSTEM)
+    ev.judge, ev.judge_version = label(judge), version
+    reply = judge.generate(judge_prompt(q, conditions, run.response, version), JUDGE_SYSTEMS[version])
     try:
         raw, refused = parse_judge_reply(reply, [c.id for c in conditions])
     except JudgeError as e:
         ev.error, ev.raw_judge_reply = f"JudgeError: {e}", reply
         return ev
     ev.refused = refused
-    ev.verdicts = check_quotes(raw, conditions, run.response)
+    ev.verdicts = check_quotes(raw, conditions, run.response, loose=version == "v2")
     return ev
 
 
@@ -173,6 +213,7 @@ def evaluate_runs(
     judge: Optional[Provider],
     out: Path,
     limit: Optional[int] = None,
+    version: str = "v1",
 ) -> EvalSummary:
     """Resumable like the runner: skips run_ids already evaluated, stops on a rate limit.
 
@@ -203,10 +244,10 @@ def evaluate_runs(
         if judge is None or s.stopped or (limit is not None and s.judged + s.errors >= limit):
             continue
         try:
-            ev = judge_run(run, q, conditions, judge)
+            ev = judge_run(run, q, conditions, judge, version)
         except Exception as e:  # recorded, never swallowed silently
             ev = script_evaluation(run)
-            ev.judge, ev.error = label(judge), format_error(e)
+            ev.judge, ev.judge_version, ev.error = label(judge), version, format_error(e)
             if isinstance(e, RateLimitError):
                 s.stopped = ev.error
         append_jsonl(out, ev)
