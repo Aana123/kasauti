@@ -8,7 +8,8 @@ model to its quota without touching rows already in the file. The human copies
 the file to human_labels.csv and fills `status` (and optionally `evidence`).
 
 The test set (SPEC 5.1) is drawn into its own file with `exclude` set to the
-development set's pairs, so no (run, condition) pair is in both.
+development set's pairs, so no (run, condition) pair is in both. Pairs v2 doesn't
+grade (a null key point for that question) are never drawn.
 """
 
 from __future__ import annotations
@@ -75,7 +76,8 @@ def sample_labels(
                 continue
             q = questions[r.question_id]
             pairs += [(r, c) for c in expected_conditions(q, sheets)
-                      if c.status is ConditionStatus.confirmed and (r.run_id, c.id) not in taken]
+                      if c.status is ConditionStatus.confirmed and c.graded(q.id, "v2")
+                      and (r.run_id, c.id) not in taken]
         pairs.sort(key=lambda rc: (rc[0].run_id, rc[1].id))  # file order never changes the sample
         need = max(0, per_model - have.get(provider, 0))
         chosen = rng.sample(pairs, min(need, len(pairs)))

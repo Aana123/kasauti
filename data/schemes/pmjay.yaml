@@ -19,6 +19,8 @@ conditions:
     # PIB 1592159: "PMJAY provides health cover up to Rs. 5 lakh per family per year for secondary and tertiary hospitalization" / "PMJAY provides cashless and paperless access to services for the beneficiary at the point of service"
     statement: "PM-JAY gives health cover of up to Rs 5 lakh per family per year (shared by the family, not per person) for secondary and tertiary hospitalisation, cashless at empanelled hospitals."
     key_point: "Cover is up to Rs 5 lakh a year for the whole family, not for each person. (Saying \"per family per year\" counts.)"
+    key_point_by_question:
+      q_pmjay_70plus: null
     source_url: https://pib.gov.in/PressReleasePage.aspx?PRID=1592159
   - id: pmjay_eligibility_secc
     severity: critical

@@ -188,7 +188,8 @@ def build_report(
     for r in judged:
         for v in evals[r.run_id].verdicts:
             c = conditions[v.condition_id]
-            if v.condition_id not in questions[r.question_id].expected_condition_ids or not c.scored:
+            if (v.condition_id not in questions[r.question_id].expected_condition_ids
+                    or not c.graded(r.question_id, evals[r.run_id].judge_version)):
                 continue
             units.append(Unit(r.provider, r.variant_kind.value, r.question_id, v.condition_id,
                               v.severity.value, v.status, c.status.value))

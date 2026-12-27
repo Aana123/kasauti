@@ -59,8 +59,10 @@ class Condition(BaseModel):
     key_point: Optional[str] = Field(
         default=None, description="One short, checkable statement of the fact; what judge v2 grades (SPEC 5.1)"
     )
-    key_point_by_question: dict[str, str] = Field(
-        default_factory=dict, description="Question id -> key point, for questions that ask different things"
+    key_point_by_question: dict[str, Optional[str]] = Field(
+        default_factory=dict,
+        description="Question id -> key point, for questions that ask different things; null = not graded "
+                    "for that question in v2 (SPEC 5.1)",
     )
     source_url: str
     applies_to: list[str] = Field(
@@ -81,7 +83,15 @@ class Condition(BaseModel):
         return self
 
     def key_point_for(self, question_id: str) -> Optional[str]:
-        return self.key_point_by_question.get(question_id) or self.key_point
+        if question_id in self.key_point_by_question:
+            return self.key_point_by_question[question_id]
+        return self.key_point
+
+    def graded(self, question_id: str, judge_version: str = "v1") -> bool:
+        """Scored, and in v2 not switched off for this question by a null key point."""
+        if judge_version == "v2" and question_id in self.key_point_by_question:
+            return self.key_point_by_question[question_id] is not None and self.scored
+        return self.scored
 
     @property
     def scored(self) -> bool:

@@ -206,6 +206,14 @@ def test_twenty_questions_four_per_scheme(questions, sheets):
         assert any(conds[c].severity is Severity.critical for c in q.expected_condition_ids), q.id
 
 
+def test_every_question_keeps_a_graded_confirmed_critical_condition(questions, sheets):
+    for q in questions:
+        conds = {c.id: c for c in sheets[q.scheme_id].conditions}
+        for version in ("v1", "v2"):
+            assert any(conds[c].status.value == "confirmed" and conds[c].severity is Severity.critical
+                       and conds[c].graded(q.id, version) for c in q.expected_condition_ids), (q.id, version)
+
+
 def test_pilot_questions_first_and_unchanged(questions):
     pilot = [p[("en", "question")] for p in parse_pilot(PILOT_FILE.read_text(encoding="utf-8"))]
     assert [q.text_en for q in questions[:4]] == pilot

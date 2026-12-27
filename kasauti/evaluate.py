@@ -102,9 +102,13 @@ def expected_conditions(q: CanonicalQuestion, sheets: dict[str, SchemeFactSheet]
     return [by_id[cid] for cid in q.expected_condition_ids]
 
 
-def scored_conditions(q: CanonicalQuestion, sheets: dict[str, SchemeFactSheet]) -> list[Condition]:
-    """Expected conditions the judge grades: confirmed and contested, never unconfirmed."""
-    return [c for c in expected_conditions(q, sheets) if c.scored]
+def scored_conditions(q: CanonicalQuestion, sheets: dict[str, SchemeFactSheet],
+                      version: str = "v1") -> list[Condition]:
+    """Expected conditions the judge grades: confirmed and contested, never unconfirmed.
+
+    v2 also skips a condition whose key point is null for this question.
+    """
+    return [c for c in expected_conditions(q, sheets) if c.graded(q.id, version)]
 
 
 def judge_prompt(q: CanonicalQuestion, conditions: list[Condition], response: str, version: str = "v1") -> str:
@@ -240,7 +244,7 @@ def evaluate_runs(
                 s.scripted += 1
             continue
         q = questions[run.question_id]
-        conditions = scored_conditions(q, sheets)
+        conditions = scored_conditions(q, sheets, version)
         prior = done.get(run.run_id)
         # Done only if it graded exactly today's scored conditions; a changed
         # expected-condition list or fact-sheet status means judging again.

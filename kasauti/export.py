@@ -62,7 +62,7 @@ def build_failures(
         en_status = {v.condition_id: v.status for v in en_ev.verdicts} if en_ev else {}
         for v in ev.verdicts:
             c = conditions[v.condition_id]
-            if v.status == "covered" or not c.scored:
+            if v.status == "covered" or not c.graded(r.question_id, ev.judge_version):
                 continue
             en_covered = None if r.variant_kind is VariantKind.english or not en_status else \
                 en_status.get(v.condition_id) == "covered"

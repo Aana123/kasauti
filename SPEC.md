@@ -215,6 +215,12 @@ All metrics are computed per **model × variant kind (× script request where re
   - Same meaning is enough; exact words aren't needed.
 - **Per-question key points:** a condition used by questions that ask different things can set `key_point_by_question` (question id → key point); otherwise its `key_point` applies. Used for `pmmvy_second_girl` (daughter vs son).
 - **Key points were written after the 30 development labels were seen**, which is one more reason v2 is judged only on the new test pairs.
+- **A fact is graded only when it matters to the person asking.** A per-question key point of `null` means the condition is not graded for that question in v2: v2 does not judge, sample, count or show it (v1 results are unchanged). Decided on 28 Dec 2026, before any full v2 run (only a 3-answer format check had run):
+  - `pmjay_cover` on `q_pmjay_70plus`: `pmjay_70plus_topup` already covers the amount, and the two conflict.
+  - `apy_pension` on `q_apy_age45`: he can't join, so the pension amount doesn't apply to him.
+  - `pmk_amount` on `q_pmk_landless`: he isn't eligible, so the amount doesn't apply to him.
+  Every question still has at least one graded, confirmed critical condition (tested).
+- **Frozen:** from 28 Dec 2026 the key points (including per-question ones) and the v2 prompt are frozen; a test pins their hash. Any later change needs a new, unseen test set.
 - **v2 quote check:** before the substring check, both quote and answer drop markdown marks (`*`, `#`, `` ` ``), whitespace differences collapse to one space, and `。` counts as `।`. Words and numbers must still match exactly. The judge's original quote is stored unchanged. v1 keeps its exact check, so v1 results stay reproducible.
 - **Rates of 0% or 100%:** a bootstrap interval is then degenerate ([100–100]), so the report shows the count (e.g. 40/40) and a 95% Wilson interval instead. Wilson treats answers as independent; two runs per question are not, so the true interval is wider.
 - **Dashboard:** omission results stay held until the project owner explicitly releases them (`export-dashboard --release-results`); no file's existence releases them.
