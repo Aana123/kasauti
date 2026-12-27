@@ -89,8 +89,10 @@ until it reports nothing left (it exits with code 2 while a quota stop leaves wo
 python3 -m kasauti.cli run --provider gemini --out runs/baseline.jsonl
 python3 -m kasauti.cli run --provider groq   --out runs/baseline.jsonl
 
-# Human labels, then fact-check, then check the fact-checker
-python3 -m kasauti.cli sample-labels        # writes data/labels/to_label.csv; fill status, save as human_labels.csv
+# Human labels, then fact-check, then check the fact-checker (SPEC 5.1: dev set, then a separate test set)
+python3 -m kasauti.cli sample-labels        # dev set: data/labels/to_label.csv -> human_labels.csv
+python3 -m kasauti.cli sample-labels --out data/labels/test_to_label.csv \
+  --exclude data/labels/human_labels.csv    # test set, after the Groq baseline -> human_test_labels.csv
 python3 -m kasauti.cli evaluate --runs runs/baseline.jsonl
 python3 -m kasauti.cli validate-judge
 python3 -m kasauti.cli report --runs runs/baseline.jsonl

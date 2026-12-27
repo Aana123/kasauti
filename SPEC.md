@@ -200,7 +200,8 @@ All metrics are computed per **model × variant kind (× script request where re
 
 - **v1 result, published whatever happens next:** on the 30 Gemini development labels, judge v1 had Cohen's κ **0.22** (accuracy 57%, false-omission rate 32%). v1 evaluations stay in `evals/baseline.jsonl`; v2 writes to its own file (`evals/<runs>.judge-v2.jsonl`). Neither overwrites the other.
 - **Development set:** the 30 Gemini pairs labelled on 27 Dec (`data/labels/human_labels.csv`; first pass in `human_labels_first_pass.csv`) were used to see v1's failure modes, so they can no longer validate any judge.
-- **Test set:** 60 new pairs, 30 per target model, with no (run, condition) pair in common with the development set, drawn by `sample-labels` only after the Groq baseline is complete, and labelled before any v2 verdict on them is seen. Only this set decides whether results are reported.
+- **Test set:** 60 new pairs, 30 per target model, with no (run, condition) pair in common with the development set, drawn by `sample-labels` only after the Groq baseline is complete, and labelled before any v2 verdict on them is seen
+  (`sample-labels --out data/labels/test_to_label.csv --exclude data/labels/human_labels.csv`, labelled into `human_test_labels.csv`). Only this set decides whether results are reported.
 - **Reporting thresholds, on the test set's overall κ** (per-model κ is reported alongside):
   - κ ≥ 0.60: report omission rates normally.
   - 0.40 ≤ κ < 0.60: report them, labelled exploratory.

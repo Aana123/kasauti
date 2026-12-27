@@ -219,16 +219,19 @@ def sample_labels_cmd(
     out: Path = typer.Option(Path("data/labels/to_label.csv")),
     per_model: int = typer.Option(30, min=1),
     provider: Optional[list[str]] = typer.Option(None, help="Only top up these providers (repeatable)"),
+    exclude: Optional[list[Path]] = typer.Option(
+        None, exists=True, help="Label files whose pairs must not be drawn again, e.g. the development set"),
     questions: Path = typer.Option(DEFAULT_QUESTIONS, exists=True),
     schemes: Path = typer.Option(DEFAULT_SCHEMES, exists=True),
 ):
     """Sample random (run, condition) pairs for human labelling; re-run to top up a model."""
-    from kasauti.labels import sample_labels
+    from kasauti.labels import read_label_rows, sample_labels
     from kasauti.runner import latest_runs
 
     qs, sheets = _ground_truth(questions, schemes)
+    excluded = {(r["run_id"], r["condition_id"]) for f in exclude or [] for r in read_label_rows(f)}
     added = sample_labels(latest_runs(runs), qs, sheets, out, per_model=per_model,
-                          providers=set(provider) if provider else None)
+                          providers=set(provider) if provider else None, exclude=excluded)
     for p, n in added.items():
         typer.echo(f"{p}: +{n} pairs")
     typer.echo(f"wrote {out}; label `status` (covered / omitted / contradicted), save as human_labels.csv")

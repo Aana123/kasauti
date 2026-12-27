@@ -338,3 +338,14 @@ def test_stored_judge_results_need_no_rejudging(tmp_path):
     evaluate_runs(latest_runs(STORED_RUNS), qs, load_fact_sheets(Path("data/schemes")), judge, out)
     called = {e.run_id for e in list(read_jsonl(out, Evaluation))[-len(judge.prompts):]} if judge.prompts else set()
     assert not called & judged
+
+
+def test_test_set_sampling_excludes_development_pairs(tmp_path):
+    runs = [_run(f"r{i}", "Rs 5,000") for i in range(6)]
+    dev = tmp_path / "dev.csv"
+    sample_labels(runs, QS, SHEETS, dev, per_model=4)
+    dev_pairs = {(r["run_id"], r["condition_id"]) for r in read_label_rows(dev)}
+    test = tmp_path / "test.csv"
+    added = sample_labels(runs, QS, SHEETS, test, per_model=8, exclude=dev_pairs)
+    test_pairs = {(r["run_id"], r["condition_id"]) for r in read_label_rows(test)}
+    assert added == {"gemini": 8} and len(test_pairs) == 8 and not test_pairs & dev_pairs

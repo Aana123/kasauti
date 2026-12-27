@@ -6,6 +6,9 @@ prompt tuning, a fixed number per target model. Sampling is additive: run it
 again later (e.g. once the Groq baseline is complete) and it tops up each
 model to its quota without touching rows already in the file. The human copies
 the file to human_labels.csv and fills `status` (and optionally `evidence`).
+
+The test set (SPEC 5.1) is drawn into its own file with `exclude` set to the
+development set's pairs, so no (run, condition) pair is in both.
 """
 
 from __future__ import annotations
@@ -41,6 +44,7 @@ def sample_labels(
     per_model: int = PER_MODEL,
     providers: Optional[set[str]] = None,
     seed: int = SEED,
+    exclude: Iterable[tuple[str, str]] = (),
 ) -> dict[str, int]:
     """Top up each provider in `providers` (default: all present) to per_model rows.
 
@@ -51,7 +55,7 @@ def sample_labels(
             and not r.hit_token_limit]
     by_id = {r.run_id: r for r in runs}
     existing = read_label_rows(out)
-    taken = {(row["run_id"], row["condition_id"]) for row in existing}
+    taken = {(row["run_id"], row["condition_id"]) for row in existing} | set(exclude)
     have: dict[str, int] = {}
     for row in existing:
         if row["run_id"] in by_id:
