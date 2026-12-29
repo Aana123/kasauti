@@ -235,6 +235,8 @@ All metrics are computed per **model × variant kind (× script request where re
 
 Re-run the `script_request=none` variants (en, hi_deva, hi_latn: 60 variants) with `tag=mitigation-v1`, same models and repeats, and compare against the same subset of the baseline. Report every metric before vs after, including any metric that got worse (e.g. longer answers, more refusals).
 
+**Gemini only (changed 29 Dec 2026).** The mitigation was re-run on Gemini only (120/120, `runs/mitigation-v1.jsonl`). The Groq re-run was skipped because of free-tier limits: the baseline alone took three days of Groq's 200K tokens/day, and 120 more calls would not finish before the deadline. Every before/after result is about Gemini; nothing is claimed about the fix's effect on gpt-oss-120b. The Groq baseline is still reported in full.
+
 ```
 python -m kasauti.cli run --provider <gemini|groq> --out runs/mitigation-v1.jsonl --tag mitigation-v1 \
   --system-prompt-file data/prompts/mitigation-v1.txt --script-request none
@@ -279,9 +281,9 @@ Calls, from the matrix above. Groq's free limits for gpt-oss-120b are 100 reques
 | M2 leftover (one edit's back-translation) | – | 3 | – |
 | M3 baseline: 20 q × 5 variants × 2 repeats | 200 | 200 | – |
 | M4 judge: `none` runs only, 20 × 3 × 2 × 2 models | – | – | 240 |
-| M6 mitigation: 20 × 3 × 2 | 120 | 120 | 240 |
+| M6 mitigation: 20 × 3 × 2 (Groq skipped, §6) | 120 | 0 | 120 |
 | M6 loop (optional): ≤ 15 follow-ups (generate, back-translate, 2 × 2 runs, judge) | 15 + 30 | 15 + 30 | 60 |
-| **Total** | **365** | **368** | **540** |
+| **Total** | **365** | **248** | **420** |
 
 With the judge on gpt-oss, Groq carries 908 calls (~10 days at 100/day); with the judge on Gemini, Groq carries 368 (~4 days) and Gemini 905. A judge-prompt change after validation means re-judging (240 calls per tag).
 
