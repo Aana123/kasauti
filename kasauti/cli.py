@@ -225,16 +225,21 @@ def sample_labels_cmd(
     schemes: Path = typer.Option(DEFAULT_SCHEMES, exists=True),
 ):
     """Sample random (run, condition) pairs for human labelling; re-run to top up a model."""
-    from kasauti.labels import read_label_rows, sample_labels
+    from kasauti.labels import LabelledFileError, labelled_path, read_label_rows, sample_labels
     from kasauti.runner import latest_runs
 
     qs, sheets = _ground_truth(questions, schemes)
     excluded = {(r["run_id"], r["condition_id"]) for f in exclude or [] for r in read_label_rows(f)}
-    added = sample_labels(latest_runs(runs), qs, sheets, out, per_model=per_model,
-                          providers=set(provider) if provider else None, exclude=excluded)
+    try:
+        added = sample_labels(latest_runs(runs), qs, sheets, out, per_model=per_model,
+                              providers=set(provider) if provider else None, exclude=excluded)
+    except LabelledFileError as e:
+        typer.echo(str(e), err=True)
+        raise typer.Exit(1)
     for p, n in added.items():
         typer.echo(f"{p}: +{n} pairs")
-    typer.echo(f"wrote {out}; label `status` (covered / omitted / contradicted), save as human_labels.csv")
+    typer.echo(f"wrote {out}; copy it to {labelled_path(out)} and label `status` there "
+               "(covered / omitted / contradicted)")
 
 
 @app.command()

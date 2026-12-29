@@ -5,7 +5,9 @@ conditions only (contested and unconfirmed ones have no single right answer), be
 prompt tuning, a fixed number per target model. Sampling is additive: run it
 again later (e.g. once the Groq baseline is complete) and it tops up each
 model to its quota without touching rows already in the file. The human copies
-the file to human_labels.csv and fills `status` (and optionally `evidence`).
+the file to its `labelled_path` (to_label.csv -> human_labels.csv) and fills
+`status` (and optionally `evidence`) there. A file with any filled `status` is
+never rewritten.
 
 The test set (SPEC 5.1) is drawn into its own file with `exclude` set to the
 development set's pairs, so no (run, condition) pair is in both. Pairs v2 doesn't
@@ -31,6 +33,17 @@ PER_MODEL = 30
 SEED = 20261227
 
 
+class LabelledFileError(Exception):
+    """`out` already holds human labels; sampling never rewrites a labelled file."""
+
+
+def labelled_path(out: Path) -> Path:
+    """Where the human saves the labelled copy: to_label.csv -> human_labels.csv,
+    test_to_label.csv -> human_test_labels.csv."""
+    stem = out.stem.replace("to_label", "labels") if "to_label" in out.stem else out.stem
+    return out.with_name(f"human_{stem}{out.suffix}")
+
+
 def read_label_rows(path: Path) -> list[dict]:
     if not Path(path).exists():
         return []
@@ -52,11 +65,15 @@ def sample_labels(
 
     Returns {provider: rows added}. The provider column is left out of the
     file so the labeller doesn't know which model wrote the response.
+    Raises LabelledFileError, before writing anything, if `out` has any filled `status`.
     """
+    existing = read_label_rows(out)
+    labelled = sum(1 for row in existing if (row.get("status") or "").strip())
+    if labelled:
+        raise LabelledFileError(f"{out} already has {labelled} labelled rows; refusing to overwrite it")
     runs = [r for r in runs if r.script_request is ScriptRequest.none and r.response.strip()
             and not r.hit_token_limit]
     by_id = {r.run_id: r for r in runs}
-    existing = read_label_rows(out)
     taken = {(row["run_id"], row["condition_id"]) for row in existing} | set(exclude)
     have: dict[str, int] = {}
     for row in existing:

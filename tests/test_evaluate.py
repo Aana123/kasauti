@@ -12,7 +12,7 @@ from kasauti.evaluate import (
     parse_judge_reply,
 )
 from kasauti.io import append_jsonl, read_jsonl
-from kasauti.labels import read_label_rows, sample_labels
+from kasauti.labels import LabelledFileError, labelled_path, read_label_rows, sample_labels
 from kasauti.providers.http import RateLimitError
 from kasauti.schema import (
     CanonicalQuestion, Condition, Evaluation, RunRecord, SchemeFactSheet,
@@ -186,15 +186,58 @@ def test_sample_labels_tops_up_without_touching_existing_rows(tmp_path):
     out = tmp_path / "to_label.csv"
     sample_labels(_pool(), QS, SHEETS, out, per_model=5, providers={"gemini"})
     rows = read_label_rows(out)
+
+    assert sample_labels(_pool(), QS, SHEETS, out, per_model=5) == {"gemini": 0, "groq": 5}
+    after = read_label_rows(out)
+    assert after[:5] == rows and len(after) == 10
+
+
+def test_sample_labels_refuses_to_overwrite_a_labelled_file(tmp_path):
+    out = tmp_path / "human_labels.csv"
+    sample_labels(_pool(), QS, SHEETS, out, per_model=5, providers={"gemini"})
+    rows = read_label_rows(out)
     rows[0]["status"] = "covered"
     with open(out, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
+    before = out.read_bytes()
 
-    assert sample_labels(_pool(), QS, SHEETS, out, per_model=5) == {"gemini": 0, "groq": 5}
-    after = read_label_rows(out)
-    assert after[:5] == rows and len(after) == 10
+    with pytest.raises(LabelledFileError, match="1 labelled rows"):
+        sample_labels(_pool(), QS, SHEETS, out, per_model=5)
+    assert out.read_bytes() == before
+
+
+@pytest.mark.parametrize("name, labelled", [
+    ("to_label.csv", "human_labels.csv"),
+    ("test_to_label.csv", "human_test_labels.csv"),
+    ("pairs.csv", "human_pairs.csv"),
+])
+def test_labelled_path(name, labelled):
+    assert labelled_path(Path("data/labels") / name) == Path("data/labels") / labelled
+
+
+def test_cli_sample_labels_names_the_labelled_file_and_refuses_a_labelled_out(tmp_path):
+    runs = tmp_path / "baseline.jsonl"
+    for r in _pool():
+        append_jsonl(runs, r)
+    q = tmp_path / "q.yaml"
+    q.write_text(json.dumps([Q.model_dump()]), encoding="utf-8")
+    s = tmp_path / "schemes"
+    s.mkdir()
+    (s / "pmmvy.yaml").write_text(json.dumps(SHEET.model_dump(mode="json")), encoding="utf-8")
+    args = ["sample-labels", "--runs", str(runs), "--questions", str(q), "--schemes", str(s), "--per-model", "2"]
+
+    out = tmp_path / "test_to_label.csv"
+    res = runner.invoke(app, args + ["--out", str(out)])
+    assert res.exit_code == 0, res.output
+    assert "human_test_labels.csv" in res.output and "save as human_labels.csv" not in res.output
+
+    dev = tmp_path / "human_labels.csv"
+    dev.write_text("run_id,condition_id,status\ng0,amount,covered\n", encoding="utf-8")
+    res = runner.invoke(app, args + ["--out", str(dev)])
+    assert res.exit_code == 1 and "refusing to overwrite" in res.output
+    assert dev.read_text(encoding="utf-8") == "run_id,condition_id,status\ng0,amount,covered\n"
 
 
 def test_sample_labels_uses_confirmed_conditions_only(tmp_path):
