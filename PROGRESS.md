@@ -36,4 +36,4 @@
 - **Judge v2 test result (31 Dec)**: labels committed first (c735871), then v2 run on the 28 answers behind the 30 test pairs only (`evaluate --run-ids-from`). Overall κ 0.46 [95% CI 0.21–0.71], accuracy 70%, false-omission 6%; Gemini κ 0.53 [0.09–1.00], Groq κ 0.37 [0.00–0.75] (`reports/judge_validation_test_v2.json`).
   0.40 ≤ κ < 0.60, so omission rates are reported as **exploratory** (SPEC 5.1). Judge, key points, labels and thresholds unchanged. Full v2 run done: Gemini + Groq baseline (240 none runs) and Gemini mitigation (120); 6 malformed judge replies retried successfully. Dashboard results still held.
 
-159 tests pass (31 Dec).
+158 tests pass (31 Dec).
