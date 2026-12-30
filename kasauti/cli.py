@@ -250,6 +250,8 @@ def evaluate(
     judge_version: str = typer.Option("v1", help="v1, or the v2 draft (SPEC 5.1); each has its own eval file"),
     provider: Optional[list[str]] = typer.Option(None, help="Only runs from these target providers"),
     question: Optional[list[str]] = typer.Option(None, help="Only runs of these question ids (repeatable)"),
+    run_ids_from: Optional[Path] = typer.Option(
+        None, exists=True, help="Only runs whose run_id is in this CSV, e.g. data/labels/test_selection_30.csv"),
     scripts_only: bool = typer.Option(False, help="Score script-request runs only; no judge calls"),
     limit: Optional[int] = typer.Option(None, min=1, help="Max judge calls this session"),
     questions: Path = typer.Option(DEFAULT_QUESTIONS, exists=True),
@@ -271,8 +273,11 @@ def evaluate(
     if unverified and not scripts_only:
         typer.echo(f"WARNING: fact sheets not verified: {', '.join(unverified)}; "
                    "results can't be reported until a human verifies them", err=True)
+    from kasauti.labels import read_label_rows
+
+    only = {row["run_id"] for row in read_label_rows(run_ids_from)} if run_ids_from else None
     selected = [r for r in latest_runs(runs) if (not provider or r.provider in provider)
-                and (not question or r.question_id in question)]
+                and (not question or r.question_id in question) and (only is None or r.run_id in only)]
     j = None if scripts_only else get_provider(judge, params=JUDGE_PARAMS)
     s = evaluate_runs(selected, qs, sheets, j, out, limit=limit, version=judge_version)
     typer.echo(f"{s.planned} runs: {s.skipped} already evaluated, {s.truncated} cut off (not evaluated), "

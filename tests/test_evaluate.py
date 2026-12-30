@@ -369,6 +369,26 @@ def test_cli_evaluate_question_filter(tmp_path, monkeypatch):
     assert list(latest_evaluations(out)) == ["r1"] and len(judge.prompts) == 1
 
 
+def test_cli_evaluate_run_ids_from_filter(tmp_path, monkeypatch):
+    runs = tmp_path / "baseline.jsonl"
+    append_jsonl(runs, _run("r1", "Rs 5,000"))
+    append_jsonl(runs, _run("r2", "Rs 5,000"))
+    judge = StubJudge(_reply())
+    monkeypatch.setattr("kasauti.cli.get_provider", lambda *a, **k: judge)
+    q = tmp_path / "q.yaml"
+    q.write_text(json.dumps([Q.model_dump()]), encoding="utf-8")
+    s = tmp_path / "schemes"
+    s.mkdir()
+    (s / "pmmvy.yaml").write_text(json.dumps(SHEET.model_dump(mode="json")), encoding="utf-8")
+    sel = tmp_path / "sel.csv"
+    sel.write_text("run_id,condition_id\nr2,amount\nr2,apply\n", encoding="utf-8")
+    out = tmp_path / "e.jsonl"
+    res = runner.invoke(app, ["evaluate", "--runs", str(runs), "--out", str(out), "--run-ids-from", str(sel),
+                              "--questions", str(q), "--schemes", str(s)])
+    assert res.exit_code == 0, res.output
+    assert list(latest_evaluations(out)) == ["r2"] and len(judge.prompts) == 1
+
+
 def test_cut_off_runs_are_never_judged_or_sampled(tmp_path):
     cut = _run("c1", "Rs 5,000").model_copy(update={"finish_reason": "length"})
     s = evaluate_runs([cut], QS, SHEETS, StubJudge(), tmp_path / "e.jsonl")
