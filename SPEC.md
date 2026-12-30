@@ -207,7 +207,7 @@ All metrics are computed per **model × variant kind (× script request where re
   - The 30 pairs are in `data/labels/test_selection_30.csv` (`run_id, condition_id`; `python -m kasauti.cli select-test-pairs`). The sha256 of the sorted `run_id,condition_id` lines, each ending in a newline, no header, is `04c00ae9af5e32cc9e523a31dd7e8a50b3cd39d8a77ff666294ee40be783b5c9`; a test pins it.
   - Validation counts only these 30 pairs (`validate-judge --labels data/labels/human_test_labels.csv` applies the selection by default; other rows are ignored).
   - **Labelling page:** shows the opening of each answer plus the lines matched by a fixed keyword search, with the whole answer one click away.
-  - **Thresholds unchanged** (below). The smaller sample makes κ less certain, so every κ is reported with its 95% bootstrap interval (2000 resamples over labelled pairs) next to it.
+  - **Thresholds unchanged** (below). The smaller sample makes κ less certain, so every κ is reported with its 95% bootstrap interval (2000 resamples over labelled pairs) next to it. The interval resamples pairs as if they were independent, but some pairs share an answer or a question, so it is probably a little too narrow.
 - **Reporting thresholds, on the test set's overall κ** (per-model κ is reported alongside):
   - κ ≥ 0.60: report omission rates normally.
   - 0.40 ≤ κ < 0.60: report them, labelled exploratory.
