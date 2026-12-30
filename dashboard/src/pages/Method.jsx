@@ -5,7 +5,10 @@ function Agreement({ name, a }) {
     <tr>
       <td>{name}</td>
       <td className="num">{a.n}</td>
-      <td className="num">{a.kappa == null ? "–" : a.kappa.toFixed(2)}</td>
+      <td className="num">
+        {a.kappa == null ? "–" : a.kappa.toFixed(2)}
+        {a.kappa_ci95 && ` [${a.kappa_ci95[0].toFixed(2)}, ${a.kappa_ci95[1].toFixed(2)}]`}
+      </td>
       <td className="num">{pct(a.accuracy)}</td>
       <td className="num">{pct(a.false_omission_rate)}</td>
     </tr>

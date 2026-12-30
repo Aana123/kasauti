@@ -30,4 +30,7 @@
 - **M7 (27 Dec)**: Vite + React dashboard (Report Card, Failures, Failure detail with Replay, Method). Shows real Gemini baseline data now; omission views fill in once the judge runs.
 - **M8**: README skeleton (setup, reproduce-all commands, results table placeholder). Slides and video not started.
 
-126 tests pass (27 Dec).
+- **Test set reduced (31 Dec, before any judge v2 result)**: 60 → 30 pairs (15 per target model), because of the time one human labeller has. Rule: per model, the 15 pairs in `test_to_label.csv` with the lowest sha256("run_id:condition_id"); no answer content or judge result used.
+  Written to `data/labels/test_selection_30.csv` (sha256 04c00ae9…b5c9, pinned by a test); `validate-judge` counts only these pairs and reports κ with a 95% bootstrap interval. Labelling page: answer opening + fixed keyword-search lines, whole answer one click away. Thresholds unchanged. No v2 judge calls made.
+
+157 tests pass (31 Dec).

@@ -282,30 +282,59 @@ def evaluate(
             "all runs evaluated.")
 
 
+TEST_SELECTION = Path("data/labels/test_selection_30.csv")
+
+
+@app.command("select-test-pairs")
+def select_test_pairs_cmd(
+    labels: Path = typer.Option(Path("data/labels/test_to_label.csv"), exists=True),
+    runs: Path = typer.Option(Path("runs/baseline.jsonl"), exists=True),
+    out: Path = typer.Option(TEST_SELECTION),
+    per_model: int = typer.Option(15, min=1),
+):
+    """Final test set (SPEC 5.1): per target model, the pairs with the lowest sha256("run_id:condition_id")."""
+    from kasauti.labels import read_label_rows, select_test_pairs, selection_digest, write_selection
+    from kasauti.runner import latest_runs
+
+    pairs = select_test_pairs(read_label_rows(labels), {r.run_id: r for r in latest_runs(runs)}, per_model)
+    write_selection(pairs, out)
+    typer.echo(f"wrote {len(pairs)} pairs to {out}; sha256 {selection_digest(pairs)}")
+
+
 @app.command("validate-judge")
 def validate_judge_cmd(
     evals: Path = typer.Option(Path("evals/baseline.jsonl"), exists=True),
     runs: Path = typer.Option(Path("runs/baseline.jsonl"), exists=True),
     labels: Path = typer.Option(Path("data/labels/human_labels.csv"), exists=True),
+    selection: Optional[Path] = typer.Option(
+        None, exists=True, help=f"Only these pairs count; default {TEST_SELECTION} for human_test_labels.csv"),
     out: Path = typer.Option(Path("reports/judge_validation.json")),
 ):
-    """Judge vs human labels: kappa, accuracy, false-omission rate, overall and per target model."""
+    """Judge vs human labels: kappa (95% CI), accuracy, false-omission rate, overall and per target model."""
     import json
 
     from kasauti.evaluate import latest_evaluations
-    from kasauti.labels import read_label_rows
+    from kasauti.labels import read_label_rows, read_selection
     from kasauti.runner import latest_runs
     from kasauti.validate_judge import validate
 
+    if selection is None and labels.name == "human_test_labels.csv":
+        selection = TEST_SELECTION  # SPEC 5.1: the test set is these 30 pairs only
     result = validate(read_label_rows(labels), latest_evaluations(evals),
-                      {r.run_id: r for r in latest_runs(runs)})
+                      {r.run_id: r for r in latest_runs(runs)},
+                      selection=read_selection(selection) if selection else None)
+    if selection:
+        typer.echo(f"selection: {selection} ({result['selection_size']} pairs; "
+                   f"{result['not_selected']} label rows outside it ignored)")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     def f(x):
         return "n/a" if x is None else f"{x:.2f}"
 
     for name, a in [("overall", result["overall"]), *result["per_target_model"].items()]:
-        typer.echo(f"{name:>10}: n={a['n']}  kappa={f(a['kappa'])}  accuracy={f(a['accuracy'])}  "
+        ci = a["kappa_ci95"]
+        ci_s = f" [{f(ci[0])}, {f(ci[1])}]" if ci else ""
+        typer.echo(f"{name:>10}: n={a['n']}  kappa={f(a['kappa'])}{ci_s}  accuracy={f(a['accuracy'])}  "
                    f"false-omission={f(a['false_omission_rate'])}")
     for w in result["warnings"]:
         typer.echo(f"WARNING: {w}", err=True)

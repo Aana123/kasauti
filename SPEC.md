@@ -194,7 +194,7 @@ All metrics are computed per **model × variant kind (× script request where re
 
 **Condition status:** every fact-sheet condition has `status: confirmed | contested | unconfirmed`; a contested one also lists `conflicting_sources` (what each official source says). Only `confirmed` conditions count in the main metrics and are sampled for labels; `contested` ones are judged and reported separately; `unconfirmed` ones are never sent to the judge or scored. Fact sheets and canonical questions reject unknown fields. A question with no confirmed critical condition has no critical-omission rate (report lists them; none since the 27 Dec pmuy refill split).
 
-**Validation (validate_judge.py):** human labels in `data/labels/human_labels.csv` (`run_id, condition_id, status`), at least **60 rows**, sampled at random **before** any judge prompt tuning, and never used for tuning. Report Cohen's kappa, accuracy, and false-omission rate (judge says omitted, human says covered), **overall and separately per target model** (the model that wrote the response): the judge model also grades its own answers, so a gap between the two is a self-preference warning. Sample labels from both target models. Publish these in the report and the slides.
+**Validation (validate_judge.py):** human labels in `data/labels/human_labels.csv` (`run_id, condition_id, status`), at least **30 rows** (was 60; reduced 31 Dec, §5.1), sampled at random **before** any judge prompt tuning, and never used for tuning. Report Cohen's kappa, accuracy, and false-omission rate (judge says omitted, human says covered), **overall and separately per target model** (the model that wrote the response): the judge model also grades its own answers, so a gap between the two is a self-preference warning. Sample labels from both target models. Publish these in the report and the slides.
 
 ### 5.1 Judge v2 and reporting rules (decided 27 Dec 2026, before any v2 result exists)
 
@@ -202,6 +202,12 @@ All metrics are computed per **model × variant kind (× script request where re
 - **Development set:** the 30 Gemini pairs labelled on 27 Dec (`data/labels/human_labels.csv`; first pass in `human_labels_first_pass.csv`) were used to see v1's failure modes, so they can no longer validate any judge.
 - **Test set:** 60 new pairs, 30 per target model, with no (run, condition) pair in common with the development set, drawn by `sample-labels` only after the Groq baseline is complete, and labelled before any v2 verdict on them is seen
   (`sample-labels --out data/labels/test_to_label.csv --exclude data/labels/human_labels.csv`, labelled into `human_test_labels.csv`). Only this set decides whether results are reported.
+- **Test set reduced to 30 pairs (31 Dec 2026, before any judge v2 result exists).** One human labeller doesn't have time for 60 before the deadline, so the final test set is 30 of the 60 drawn pairs, 15 per target model:
+  - **Selection rule:** from `data/labels/test_to_label.csv`, for each target model, the 15 pairs with the lowest `sha256("run_id:condition_id")`. It uses no answer content and no judge result.
+  - The 30 pairs are in `data/labels/test_selection_30.csv` (`run_id, condition_id`; `python -m kasauti.cli select-test-pairs`). The sha256 of the sorted `run_id,condition_id` lines, each ending in a newline, no header, is `04c00ae9af5e32cc9e523a31dd7e8a50b3cd39d8a77ff666294ee40be783b5c9`; a test pins it.
+  - Validation counts only these 30 pairs (`validate-judge --labels data/labels/human_test_labels.csv` applies the selection by default; other rows are ignored).
+  - **Labelling page:** shows the opening of each answer plus the lines matched by a fixed keyword search, with the whole answer one click away.
+  - **Thresholds unchanged** (below). The smaller sample makes κ less certain, so every κ is reported with its 95% bootstrap interval (2000 resamples over labelled pairs) next to it.
 - **Reporting thresholds, on the test set's overall κ** (per-model κ is reported alongside):
   - κ ≥ 0.60: report omission rates normally.
   - 0.40 ≤ κ < 0.60: report them, labelled exploratory.

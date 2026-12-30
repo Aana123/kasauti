@@ -283,7 +283,44 @@ def test_validate_reports_per_target_model_and_warnings(tmp_path):
     assert r["overall"]["n"] == 3 and r["unlabelled"] == 1 and r["unmatched"] == ["nope/amount"]
     assert r["per_target_model"]["gemini"]["accuracy"] == 1
     assert r["per_target_model"]["groq"]["accuracy"] == 0.5
-    assert r["judge"] == "stub/judge-1" and any("at least 60" in w for w in r["warnings"])
+    assert r["judge"] == "stub/judge-1" and any("at least 30" in w for w in r["warnings"])
+
+
+def test_validate_counts_only_selected_pairs_and_reports_kappa_ci(tmp_path):
+    out = tmp_path / "e.jsonl"
+    runs = [_run("g1", "Rs 5,000"), _run("x1", "Rs 5,000", provider="groq")]
+    evaluate_runs(runs, QS, SHEETS, StubJudge(_reply(), _reply()), out)
+    labels = [
+        {"run_id": "g1", "condition_id": "amount", "status": "covered"},
+        {"run_id": "x1", "condition_id": "amount", "status": "omitted"},
+        {"run_id": "x1", "condition_id": "apply", "status": "omitted"},
+    ]
+    sel = {("g1", "amount"), ("x1", "apply"), ("g1", "apply")}
+    r = validate(labels, latest_evaluations(out), {x.run_id: x for x in runs}, selection=sel)
+    assert r["overall"]["n"] == 2 and r["not_selected"] == 1 and r["selection_size"] == 3
+    assert r["overall"]["kappa"] == 1 and r["overall"]["kappa_ci95"] == [1, 1]
+    assert any("1 selected pairs are missing" in w for w in r["warnings"])
+
+
+def test_select_test_pairs_takes_lowest_hashes_per_model():
+    from kasauti.labels import pair_hash, select_test_pairs, selection_digest
+
+    runs = {"g1": _run("g1", "x"), "g2": _run("g2", "x"), "x1": _run("x1", "x", provider="groq")}
+    rows = [{"run_id": r, "condition_id": c} for r in runs for c in ("amount", "apply", "age")]
+    chosen = select_test_pairs(rows, runs, per_model=2)
+    gem = sorted(((r["run_id"], r["condition_id"]) for r in rows if r["run_id"] != "x1"),
+                 key=lambda rc: pair_hash(*rc))[:2]
+    assert len(chosen) == 4 and set(gem) <= set(chosen) and chosen == sorted(chosen)
+    assert select_test_pairs(list(reversed(rows)), runs, per_model=2) == chosen
+    assert selection_digest([("b", "y"), ("a", "x")]) == selection_digest([("a", "x"), ("b", "y")])
+
+
+def test_committed_test_selection_is_pinned():
+    from kasauti.labels import read_selection, selection_digest
+
+    pairs = read_selection(Path(__file__).parent.parent / "data/labels/test_selection_30.csv")
+    assert len(pairs) == 30
+    assert selection_digest(pairs) == "04c00ae9af5e32cc9e523a31dd7e8a50b3cd39d8a77ff666294ee40be783b5c9"
 
 
 def test_validate_rejects_unknown_status():

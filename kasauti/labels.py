@@ -12,11 +12,16 @@ never rewritten.
 The test set (SPEC 5.1) is drawn into its own file with `exclude` set to the
 development set's pairs, so no (run, condition) pair is in both. Pairs v2 doesn't
 grade (a null key point for that question) are never drawn.
+
+The final test set is a fixed subset of that file (SPEC 5.1, 31 Dec): per target
+model, the TEST_PER_MODEL pairs with the lowest sha256("run_id:condition_id").
+It uses no answer content and no judge result.
 """
 
 from __future__ import annotations
 
 import csv
+import hashlib
 import random
 from pathlib import Path
 from typing import Iterable, Optional
@@ -31,6 +36,7 @@ COLUMNS = [
 ]
 PER_MODEL = 30
 SEED = 20261227
+TEST_PER_MODEL = 15
 
 
 class LabelledFileError(Exception):
@@ -115,3 +121,39 @@ def sample_labels(
         w.writeheader()
         w.writerows(existing + new_rows)
     return added
+
+
+def pair_hash(run_id: str, condition_id: str) -> str:
+    return hashlib.sha256(f"{run_id}:{condition_id}".encode()).hexdigest()
+
+
+def select_test_pairs(rows: Iterable[dict], runs: dict[str, RunRecord],
+                      per_model: int = TEST_PER_MODEL) -> list[tuple[str, str]]:
+    """Per target model, the per_model pairs with the lowest pair_hash; sorted output."""
+    by_model: dict[str, list[tuple[str, str]]] = {}
+    for row in rows:
+        run = runs.get(row["run_id"])
+        if run is None:
+            raise ValueError(f"{row['run_id']}: not in the runs file")
+        by_model.setdefault(run.provider, []).append((row["run_id"], row["condition_id"]))
+    chosen = []
+    for pairs in by_model.values():
+        chosen += sorted(set(pairs), key=lambda rc: pair_hash(*rc))[:per_model]
+    return sorted(chosen)
+
+
+def selection_digest(pairs: Iterable[tuple[str, str]]) -> str:
+    """sha256 of the sorted "run_id,condition_id" lines, each ending in a newline, no header."""
+    return hashlib.sha256("".join(sorted(f"{r},{c}\n" for r, c in pairs)).encode()).hexdigest()
+
+
+def write_selection(pairs: Iterable[tuple[str, str]], path: Path) -> None:
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["run_id", "condition_id"])
+        w.writerows(sorted(pairs))
+
+
+def read_selection(path: Path) -> set[tuple[str, str]]:
+    return {(row["run_id"], row["condition_id"]) for row in read_label_rows(path)}

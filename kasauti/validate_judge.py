@@ -7,16 +7,23 @@ warning.
 
 false-omission rate = (judge omitted, human covered) / (human covered):
 how often a condition the answer really covered is counted as left out.
+
+kappa_ci95 is a 95% bootstrap interval over labelled pairs (SPEC 5.1: the
+30-pair test set makes kappa less certain, so the interval is reported beside it).
 """
 
 from __future__ import annotations
 
+import random
 from collections import Counter
+from typing import Optional
 
 from kasauti.evaluate import STATUSES
 from kasauti.schema import Evaluation, RunRecord
 
-MIN_LABELS = 60
+MIN_LABELS = 30
+RESAMPLES = 2000
+SEED = 20261227
 
 
 def cohen_kappa(a: list[str], b: list[str]) -> float | None:
@@ -32,6 +39,21 @@ def cohen_kappa(a: list[str], b: list[str]) -> float | None:
     return (observed - expected) / (1 - expected)
 
 
+def kappa_ci(pairs: list[tuple[str, str]], resamples: int = RESAMPLES, seed: int = SEED) -> list[float] | None:
+    """95% bootstrap interval of kappa, resampling (human, judge) pairs; None if it can't be computed."""
+    if not pairs:
+        return None
+    rng = random.Random(seed)
+    draws = []
+    for _ in range(resamples):
+        sample = [rng.choice(pairs) for _ in pairs]
+        k = cohen_kappa([h for h, _ in sample], [j for _, j in sample])
+        if k is not None:
+            draws.append(k)
+    draws.sort()
+    return [draws[int(0.025 * (len(draws) - 1))], draws[int(0.975 * (len(draws) - 1))]] if draws else None
+
+
 def agreement(pairs: list[tuple[str, str]]) -> dict:
     """pairs: (human, judge) statuses."""
     human = [h for h, _ in pairs]
@@ -42,6 +64,7 @@ def agreement(pairs: list[tuple[str, str]]) -> dict:
     return {
         "n": n,
         "kappa": cohen_kappa(human, judge),
+        "kappa_ci95": kappa_ci(pairs),
         "accuracy": sum(h == j for h, j in pairs) / n if n else None,
         "false_omission_rate": false_omit / covered if covered else None,
         "confusion": {h: {j: sum(1 for x, y in pairs if x == h and y == j) for j in STATUSES}
@@ -49,10 +72,20 @@ def agreement(pairs: list[tuple[str, str]]) -> dict:
     }
 
 
-def validate(labels: list[dict], evals: dict[str, Evaluation], runs: dict[str, RunRecord]) -> dict:
-    """labels: rows with run_id, condition_id, status (blank status = not labelled yet)."""
-    rows, unmatched, unlabelled = [], [], 0
+def validate(labels: list[dict], evals: dict[str, Evaluation], runs: dict[str, RunRecord],
+             selection: Optional[set[tuple[str, str]]] = None) -> dict:
+    """labels: rows with run_id, condition_id, status (blank status = not labelled yet).
+
+    selection: if given, only these (run_id, condition_id) pairs count (the 30-pair
+    test set, SPEC 5.1); other rows are skipped and counted in not_selected.
+    """
+    rows, unmatched, unlabelled, not_selected = [], [], 0, 0
+    seen = set()
     for row in labels:
+        if selection is not None and (row["run_id"], row["condition_id"]) not in selection:
+            not_selected += 1
+            continue
+        seen.add((row["run_id"], row["condition_id"]))
         status = (row.get("status") or "").strip().lower()
         if not status:
             unlabelled += 1
@@ -74,6 +107,8 @@ def validate(labels: list[dict], evals: dict[str, Evaluation], runs: dict[str, R
     warnings = []
     if overall["n"] < MIN_LABELS:
         warnings.append(f"only {overall['n']} labelled pairs matched; SPEC needs at least {MIN_LABELS}")
+    if selection is not None and selection - seen:
+        warnings.append(f"{len(selection - seen)} selected pairs are missing from the label file")
     if len(per_model) < 2:
         warnings.append("labels cover fewer than 2 target models; no self-preference check yet")
     return {
@@ -82,5 +117,7 @@ def validate(labels: list[dict], evals: dict[str, Evaluation], runs: dict[str, R
         "per_target_model": per_model,
         "unlabelled": unlabelled,
         "unmatched": unmatched,
+        "not_selected": not_selected,
+        "selection_size": None if selection is None else len(selection),
         "warnings": warnings,
     }
