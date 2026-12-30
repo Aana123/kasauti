@@ -177,6 +177,9 @@ All metrics are computed per **model × variant kind (× script request where re
 | Script compliance | among runs with a script request: share whose detected reply script matches the request |
 | Default script | among script_request=none runs: distribution of reply script per variant |
 | Refusal rate | share of runs where the model declined or deflected without answering |
+| Critical-contradiction rate (added 31 Dec) | contradicted critical expected conditions ÷ critical expected conditions |
+| Paired gap vs English (added 31 Dec) | per question: rate(variant) − rate(en) for critical-omission and critical-contradiction, averaged over questions |
+| Mitigation change (added 31 Dec) | per question: after − before, on the same (model, question, variant) cells, for critical-omission, critical-contradiction, mean answer length and share of replies in the question's own script |
 
 **Confidence intervals:** 95% bootstrap, 2000 resamples, resampling **questions** (not runs), since runs of the same question aren't independent. Report the interval next to every number. With 20 questions, say plainly that intervals are wide.
 
@@ -230,8 +233,21 @@ All metrics are computed per **model × variant kind (× script request where re
 - **v2 quote check:** before the substring check, both quote and answer drop markdown marks (`*`, `#`, `` ` ``), whitespace differences collapse to one space, and `。` counts as `।`. Words and numbers must still match exactly. The judge's original quote is stored unchanged. v1 keeps its exact check, so v1 results stay reproducible.
 - **Rates of 0% or 100%:** a bootstrap interval is then degenerate ([100–100]), so the report shows the count (e.g. 40/40) and a 95% Wilson interval instead. Wilson treats answers as independent; two runs per question are not, so the true interval is wider.
 - **Dashboard:** omission results stay held until the project owner explicitly releases them (`export-dashboard --release-results`); no file's existence releases them.
+- **Per-model floor (decided 31 Dec 2026 by the project owner, after the v2 test result was known):** a target model whose own test-set κ is below 0.40 has no judge-based rate published (omission, contradiction, coverage, refusal), in the report, README or dashboard; its script results are published. gpt-oss-120b's κ is 0.37, so only its script results are shown. This rule is stricter than the overall-κ thresholds, and it was set after seeing the per-model κ, which is stated here. The two models are never pooled or ranked.
+- **Released 31 Dec 2026** by the project owner (`export-dashboard --release-results`), with the fact sheets still `verified: false`: the dashboard and README mark the results provisional.
 
 ---
+
+## 5.2 Results (31 Dec 2026)
+
+The full tables (with counts and intervals) are in README.md › Results, from `reports/baseline.json` and `reports/mitigation-v1.json`. In short:
+
+- **Judge v1 failed: κ 0.22** on the 30 development pairs. Graded against full multi-part statements, it called 5 of 9 human-marked omissions covered; its exact-quote check turned 4 correct "covered" verdicts into "omitted" over formatting only.
+- **Judge v2: κ 0.46 [0.21, 0.71]** on the 30-pair test set (15 per model), one human labeller. Exploratory band. Per model: Gemini 0.53 [0.09, 1.00], gpt-oss-120b 0.37 [0.00, 0.75], so gpt-oss's rates are not published (§5.1). The judge is Gemini, so the gap is a possible self-preference warning.
+- **v2 undercounts omissions:** of 12 human-marked omissions it marked 5 omitted, 3 contradicted, 4 covered.
+- **Gemini baseline:** critical conditions left out or contradicted: en 25.8%, hi_deva 28.8%, hi_latn 34.8% (intervals overlap; paired omission gaps include zero). Critical contradictions: en 4.5%, hi_deva 13.6%, hi_latn 9.1%; the hi_deva paired gap, +7.7 points [+2.5, +14.2], is the one gap that excludes zero.
+- **Script (no judge):** asked in Romanized Hindi with no request, gpt-oss-120b replied in Devanagari 39/40, Gemini 7/40. With a request, both complied 100% except Gemini asked for Devanagari (85%).
+- **Mitigation (Gemini):** no clear drop in Hindi omissions (all three languages: −5.3 points [−14.2, +3.8]); English −9.8 [−20.6, −1.5]. It made reply script much worse: English questions answered in English fell from 100% to 25%, Romanized Hindi in Roman letters from 82.5% to 42.5%.
 
 ## 6. Mitigation (M6)
 

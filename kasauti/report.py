@@ -15,6 +15,11 @@ because callers pass latest_runs(); pass `superseded` to list them.
 Condition status (fact sheets): only `confirmed` conditions count in the main
 metrics; `contested` ones (official sources disagree) are reported in their
 own block; `unconfirmed` ones are never scored.
+
+Judge thresholds (SPEC 5.1) come from the judge validation: the overall test-set
+kappa sets `result_status` (reported / exploratory / not reported), and a target
+model whose own kappa is below 0.40 has every judge-based number withheld (set to
+None, listed in `withheld`). Script metrics never use the judge and are always shown.
 """
 
 from __future__ import annotations
@@ -33,6 +38,7 @@ from kasauti.schema import (
 from kasauti.script import detect_script, is_compliant
 
 RESAMPLES = 2000
+REPORT_KAPPA, EXPLORATORY_KAPPA = 0.60, 0.40
 SEED = 20261227
 KIND_ORDER = [k.value for k in VariantKind]
 REQUEST_ORDER = [r.value for r in ScriptRequest]
@@ -111,8 +117,63 @@ def condition_metrics(units: list[Unit]) -> dict:
         "coverage": ratio_metric(units, lambda u: u.status == "covered", lambda u: True),
         "critical_omission_rate": ratio_metric(
             units, lambda u: u.status != "covered", lambda u: u.severity == "critical"),
+        "critical_contradiction_rate": ratio_metric(
+            units, lambda u: u.status == "contradicted", lambda u: u.severity == "critical"),
         "contradiction_rate": ratio_metric(units, lambda u: u.status == "contradicted", lambda u: True),
     }
+
+
+# Paired gaps and before/after: (numerator, denominator) per metric, for one unit.
+PAIRED = {
+    "critical_omission_rate": (lambda u: u.status != "covered", lambda u: u.severity == "critical"),
+    "critical_contradiction_rate": (lambda u: u.status == "contradicted", lambda u: u.severity == "critical"),
+}
+
+
+def per_question_rates(units: list[Unit], num: Callable, den: Callable) -> dict[str, float]:
+    counts: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+    for u in units:
+        if den(u):
+            counts[u.question_id][0] += bool(num(u))
+            counts[u.question_id][1] += 1
+    return {q: k / n for q, (k, n) in counts.items() if n}
+
+
+def paired_diff(before: dict[str, float], after: dict[str, float]) -> dict:
+    """Mean over questions present in both of after(q) − before(q), bootstrapped over questions."""
+    per_q = {q: (after[q] - before[q],) for q in sorted(set(before) & set(after))}
+    out = bootstrap(per_q, mean)
+    diffs = [d for (d,) in per_q.values()]
+    out.update(questions_up=sum(d > 0 for d in diffs), questions_down=sum(d < 0 for d in diffs),
+               questions_equal=sum(d == 0 for d in diffs))
+    return out
+
+
+def paired_gaps(units: list[Unit], provider: str, kind: str) -> dict:
+    """Per question: rate(variant) − rate(en), for each PAIRED metric (positive = worse than English)."""
+    en = [u for u in units if u.provider == provider and u.kind == "en"]
+    var = [u for u in units if u.provider == provider and u.kind == kind]
+    return {"provider": provider, "variant_kind": kind,
+            **{m: paired_diff(per_question_rates(en, *f), per_question_rates(var, *f)) for m, f in PAIRED.items()}}
+
+
+def result_status(judge_validation: Optional[dict]) -> str:
+    """SPEC 5.1 thresholds on the test set's overall kappa."""
+    k = ((judge_validation or {}).get("overall") or {}).get("kappa")
+    if k is None:
+        return "not validated"
+    return "reported" if k >= REPORT_KAPPA else "exploratory" if k >= EXPLORATORY_KAPPA else "not reported"
+
+
+def withheld_providers(judge_validation: Optional[dict]) -> dict[str, str]:
+    """Target models whose judge-based numbers aren't published: their own kappa is below 0.40."""
+    out = {}
+    for p, a in ((judge_validation or {}).get("per_target_model") or {}).items():
+        if a.get("kappa") is None or a["kappa"] < EXPLORATORY_KAPPA:
+            k = "n/a" if a.get("kappa") is None else f"{a['kappa']:.2f}"
+            out[p] = (f"judge kappa on {p} answers is {k}, below {EXPLORATORY_KAPPA:.2f}: "
+                      "omission, contradiction, coverage and refusal rates are not published")
+    return out
 
 
 def completeness_gap(units: list[Unit], provider: str, kind: str) -> dict:
@@ -167,22 +228,10 @@ def no_confirmed_critical(questions: dict[str, CanonicalQuestion], sheets: dict[
     return sorted(out)
 
 
-def build_report(
-    runs: list[RunRecord],
-    evals: dict[str, Evaluation],
-    questions: dict[str, CanonicalQuestion],
-    sheets: dict[str, SchemeFactSheet],
-    tag: str,
-    judge_validation: Optional[dict] = None,
-    superseded: Optional[list[dict]] = None,
-) -> dict:
+def judged_units(judged: list[RunRecord], evals: dict[str, Evaluation], questions: dict[str, CanonicalQuestion],
+                 sheets: dict[str, SchemeFactSheet]) -> tuple[list[Unit], Counter]:
+    """One Unit per graded expected condition in each judged run; also quote-check flags per (model, kind)."""
     conditions = {c.id: c for s in sheets.values() for c in s.conditions}
-    models = {r.provider: r.model for r in runs}
-    truncated = [r for r in runs if r.hit_token_limit]
-    runs = [r for r in runs if not r.hit_token_limit]
-    none_runs = [r for r in runs if r.script_request is ScriptRequest.none]
-    judged = [r for r in none_runs if r.run_id in evals and evals[r.run_id].judge]
-
     units: list[Unit] = []
     flagged = Counter()
     for r in judged:
@@ -194,10 +243,106 @@ def build_report(
             units.append(Unit(r.provider, r.variant_kind.value, r.question_id, v.condition_id,
                               v.severity.value, v.status, c.status.value))
             flagged[(r.provider, r.variant_kind.value)] += v.flag == NOT_FOUND
+    return units, flagged
+
+
+def _judged_none_runs(runs: list[RunRecord], evals: dict[str, Evaluation]) -> list[RunRecord]:
+    return [r for r in runs if not r.hit_token_limit and r.script_request is ScriptRequest.none
+            and r.run_id in evals and evals[r.run_id].judge]
+
+
+# The script a reply should be in when no script was asked for: the question's own.
+QUESTION_SCRIPT = {"en": "latin", "hi_deva": "devanagari", "hi_latn": "latin"}
+
+
+def _per_question(runs: list[RunRecord], value: Callable[[RunRecord], float]) -> dict[str, float]:
+    by_q: dict[str, list[float]] = defaultdict(list)
+    for r in runs:
+        by_q[r.question_id].append(value(r))
+    return {q: sum(v) / len(v) for q, v in by_q.items()}
+
+
+def _mean_chars(runs: list[RunRecord]) -> dict[str, float]:
+    by_q: dict[str, list[int]] = defaultdict(list)
+    for r in runs:
+        by_q[r.question_id].append(len(r.response))
+    return {q: sum(v) / len(v) for q, v in by_q.items()}
+
+
+def mitigation_comparison(
+    before_runs: list[RunRecord], before_evals: dict[str, Evaluation],
+    after_runs: list[RunRecord], after_evals: dict[str, Evaluation],
+    questions: dict[str, CanonicalQuestion], sheets: dict[str, SchemeFactSheet],
+) -> list[dict]:
+    """Before vs after on the same (model, question, variant kind) cells, judged none runs only.
+
+    Per model × variant kind (and "all" kinds), for critical omission, critical
+    contradiction, mean answer length and the share of replies in the question's own
+    script (a system prompt can change the reply language): the before and after values and the paired
+    per-question difference (after − before) with a bootstrap interval over questions.
+    """
+    after = _judged_none_runs(after_runs, after_evals)
+    cells = {(r.provider, r.question_id, r.variant_kind.value) for r in after}
+    before = [r for r in _judged_none_runs(before_runs, before_evals)
+              if (r.provider, r.question_id, r.variant_kind.value) in cells]
+    cells &= {(r.provider, r.question_id, r.variant_kind.value) for r in before}
+    after = [r for r in after if (r.provider, r.question_id, r.variant_kind.value) in cells]
+    bu, _ = judged_units(before, before_evals, questions, sheets)
+    au, _ = judged_units(after, after_evals, questions, sheets)
+    bu = [u for u in bu if u.condition_status == ConditionStatus.confirmed.value]
+    au = [u for u in au if u.condition_status == ConditionStatus.confirmed.value]
+    rows = []
+    for provider in sorted({c[0] for c in cells}):
+        for kind in KIND_ORDER + ["all"]:
+            pick = (lambda k: kind == "all" or k == kind)
+            b_u = [u for u in bu if u.provider == provider and pick(u.kind)]
+            a_u = [u for u in au if u.provider == provider and pick(u.kind)]
+            if not a_u:
+                continue
+            for m, f in PAIRED.items():
+                rows.append({"provider": provider, "variant_kind": kind, "metric": m,
+                             "before": ratio_metric(b_u, *f), "after": ratio_metric(a_u, *f),
+                             "diff": paired_diff(per_question_rates(b_u, *f), per_question_rates(a_u, *f))})
+            b_r = [r for r in before if r.provider == provider and pick(r.variant_kind.value)]
+            a_r = [r for r in after if r.provider == provider and pick(r.variant_kind.value)]
+            bc, ac = _mean_chars(b_r), _mean_chars(a_r)
+            rows.append({"provider": provider, "variant_kind": kind, "metric": "mean_response_chars",
+                         "before": bootstrap({q: (v,) for q, v in bc.items()}, mean),
+                         "after": bootstrap({q: (v,) for q, v in ac.items()}, mean),
+                         "diff": paired_diff(bc, ac)})
+            same = (lambda r: detect_script(r.response) == QUESTION_SCRIPT[r.variant_kind.value])
+            rows.append({"provider": provider, "variant_kind": kind, "metric": "reply_in_question_script",
+                         "before": ratio_metric(b_r, same, lambda r: True),
+                         "after": ratio_metric(a_r, same, lambda r: True),
+                         "diff": paired_diff(_per_question(b_r, same), _per_question(a_r, same))})
+    return rows
+
+
+def build_report(
+    runs: list[RunRecord],
+    evals: dict[str, Evaluation],
+    questions: dict[str, CanonicalQuestion],
+    sheets: dict[str, SchemeFactSheet],
+    tag: str,
+    judge_validation: Optional[dict] = None,
+    superseded: Optional[list[dict]] = None,
+) -> dict:
+    models = {r.provider: r.model for r in runs}
+    truncated = [r for r in runs if r.hit_token_limit]
+    runs = [r for r in runs if not r.hit_token_limit]
+    none_runs = [r for r in runs if r.script_request is ScriptRequest.none]
+    judged = [r for r in none_runs if r.run_id in evals and evals[r.run_id].judge]
+
+    units, flagged = judged_units(judged, evals, questions, sheets)
     headline = [u for u in units if u.condition_status == ConditionStatus.confirmed.value]
     contested = [u for u in units if u.condition_status == ConditionStatus.contested.value]
 
-    groups, contested_groups, gaps = [], [], []
+    status = result_status(judge_validation)
+    withheld = {p: why for p, why in withheld_providers(judge_validation).items() if p in models}
+    if status == "not reported":
+        withheld = {p: "overall judge kappa below 0.40 (SPEC 5.1): no judge-based rates are published"
+                    for p in models}
+    groups, contested_groups, gaps, pgaps = [], [], [], []
     for provider in sorted(models):
         for kind in KIND_ORDER:
             rs = [r for r in none_runs if r.provider == provider and r.variant_kind.value == kind]
@@ -211,13 +356,20 @@ def build_report(
                 **condition_metrics(hu),
                 "refusal_rate": ratio_metric(js, lambda r: evals[r.run_id].refused, lambda r: True),
                 "default_script": _shares(Counter(detect_script(r.response) for r in rs)),
+                "default_script_rate": {
+                    sc: ratio_metric(rs, lambda r, sc=sc: detect_script(r.response) == sc, lambda r: True)
+                    for sc in sorted({detect_script(r.response) for r in rs})},
                 "mean_response_chars": bootstrap(
                     {q: (sum(len(r.response) for r in rs if r.question_id == q)
                          / sum(1 for r in rs if r.question_id == q),) for q in {r.question_id for r in rs}},
                     mean),
                 "evidence_not_found": flagged[(provider, kind)],
             }
+            if provider in withheld:
+                g.update({k: None for k in JUDGE_KEYS}, withheld=withheld[provider])
             groups.append(g)
+            if provider in withheld:
+                continue
             cu = [u for u in contested if u.provider == provider and u.kind == kind]
             if cu:
                 contested_groups.append({"provider": provider, "variant_kind": kind,
@@ -225,6 +377,7 @@ def build_report(
                                          **condition_metrics(cu)})
             if kind != "en":
                 gaps.append(completeness_gap(headline, provider, kind))
+                pgaps.append(paired_gaps(headline, provider, kind))
 
     compliance = []
     for provider in sorted(models):
@@ -256,11 +409,16 @@ def build_report(
         warnings.append("judge not validated against human labels yet (run validate-judge)")
     for w in (judge_validation or {}).get("warnings", []):
         warnings.append(f"judge validation: {w}")
+    if status == "exploratory":
+        warnings.append("EXPLORATORY: test-set judge kappa is between 0.40 and 0.60 (SPEC 5.1)")
+    warnings += [f"{p}: {why}" for p, why in sorted(withheld.items())]
     judges = sorted({evals[r.run_id].judge for r in judged})
     return {
         "tag": tag,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "judge": judges[0] if len(judges) == 1 else (judges or None),
+        "result_status": status,
+        "withheld": withheld,
         "fact_sheets_verified": {k: s.verified for k, s in sorted(sheets.items())},
         "questions_without_confirmed_critical": no_critical,
         "warnings": warnings,
@@ -271,6 +429,7 @@ def build_report(
         "groups": groups,
         "contested": contested_groups,
         "completeness_gap": gaps,
+        "paired_gap_vs_en": pgaps,
         "script_compliance": compliance,
         "truncated_runs": [{"run_id": r.run_id, "variant_id": r.variant_id, "provider": r.provider,
                             "repeat_index": r.repeat_index, "finish_reason": r.finish_reason,
@@ -279,6 +438,10 @@ def build_report(
         "judge_validation": judge_validation,
     }
 
+
+# Group fields that come from the judge, withheld for a model the judge can't be trusted on.
+JUDGE_KEYS = ("coverage", "critical_omission_rate", "critical_contradiction_rate", "contradiction_rate",
+              "refusal_rate", "evidence_not_found")
 
 COMPARED = ["coverage", "critical_omission_rate", "contradiction_rate", "refusal_rate", "mean_response_chars"]
 # Which direction is better, so a change can be called worse.
@@ -295,6 +458,8 @@ def compare(before: dict, after: dict) -> list[dict]:
         if key not in b:
             continue
         for m in COMPARED:
+            if not b[key].get(m) or not g.get(m):
+                continue  # withheld
             bv, av = b[key][m]["value"], g[m]["value"]
             delta = None if bv is None or av is None else av - bv
             better = HIGHER_IS_BETTER[m]
@@ -313,16 +478,33 @@ def _fmt(m: Optional[dict], pct: bool = True) -> str:
     return f"{f(m['value'])}{count} [{f(lo)}–{f(hi)}]" if lo is not None else f(m["value"])
 
 
+def _fmt_diff(m: Optional[dict], pct: bool = True) -> str:
+    if not m or m.get("value") is None:
+        return "–"
+    f = (lambda x: f"{100 * x:+.0f} pp") if pct else (lambda x: f"{x:+.0f}")
+    lo, hi = m["ci95"] or (None, None)
+    return f"{f(m['value'])} [{f(lo)}, {f(hi)}]" if lo is not None else f(m["value"])
+
+
 def summary_table(rep: dict) -> str:
-    lines = [f"Report: {rep['tag']}   judge: {rep['judge'] or '–'}", ""]
+    lines = [f"Report: {rep['tag']}   judge: {rep['judge'] or '–'}   results: {rep.get('result_status', '–')}", ""]
     head = f"{'model':<8} {'variant':<8} {'runs':>4} {'judged':>6}  {'coverage':<16} {'crit-omit':<16} " \
-           f"{'contradict':<16} {'refusal':<16} default script"
+           f"{'crit-contra':<16} {'contradict':<16} {'refusal':<16} default script"
     lines += [head, "-" * len(head)]
     for g in rep["groups"]:
         ds = ", ".join(f"{k} {100 * v:.0f}%" for k, v in g["default_script"].items())
-        lines.append(f"{g['provider']:<8} {g['variant_kind']:<8} {g['n_runs']:>4} {g['n_judged']:>6}  "
-                     f"{_fmt(g['coverage']):<16} {_fmt(g['critical_omission_rate']):<16} "
-                     f"{_fmt(g['contradiction_rate']):<16} {_fmt(g['refusal_rate']):<16} {ds}")
+        if g.get("withheld"):
+            judged = "withheld (judge kappa below 0.40)"
+        else:
+            judged = (f"{_fmt(g['coverage']):<16} {_fmt(g['critical_omission_rate']):<16} "
+                      f"{_fmt(g['critical_contradiction_rate']):<16} "
+                      f"{_fmt(g['contradiction_rate']):<16} {_fmt(g['refusal_rate']):<16}")
+        lines.append(f"{g['provider']:<8} {g['variant_kind']:<8} {g['n_runs']:>4} {g['n_judged']:>6}  {judged} {ds}")
+    if rep.get("paired_gap_vs_en"):
+        lines += ["", "Paired gap vs English, rate(variant) − rate(en) per question (positive = worse than English):"]
+        for c in rep["paired_gap_vs_en"]:
+            lines.append(f"  {c['provider']:<8} {c['variant_kind']:<8} crit-omit {_fmt_diff(c['critical_omission_rate']):<24} "
+                         f"crit-contra {_fmt_diff(c['critical_contradiction_rate'])}")
     if rep["completeness_gap"]:
         lines += ["", "Completeness gap, coverage(en) − coverage(variant), per question:"]
         for c in rep["completeness_gap"]:
@@ -340,5 +522,12 @@ def summary_table(rep: dict) -> str:
             mark = "  WORSE" if c["worse"] else ""
             lines.append(f"  {c['provider']:<8} {c['variant_kind']:<8} {c['metric']:<24} "
                          f"{_fmt(c['before'], pct):<18} → {_fmt(c['after'], pct):<18}{mark}")
+    if rep.get("mitigation"):
+        lines += ["", f"Mitigation vs {rep.get('mitigation_baseline', 'baseline')}, same questions and variants "
+                  "(paired difference after − before, per question):"]
+        for c in rep["mitigation"]:
+            pct = c["metric"] != "mean_response_chars"
+            lines.append(f"  {c['provider']:<8} {c['variant_kind']:<8} {c['metric']:<28} "
+                         f"{_fmt(c['before'], pct):<18} → {_fmt(c['after'], pct):<18} diff {_fmt_diff(c['diff'], pct)}")
     lines += [""] + [f"NOTE: {w}" for w in rep["warnings"]]
     return "\n".join(lines)

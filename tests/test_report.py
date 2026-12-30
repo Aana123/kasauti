@@ -196,3 +196,56 @@ def test_wilson_interval_replaces_degenerate_bootstrap_at_0_and_100_percent():
     mixed = ratio_metric(rows[:-1] + [R("q0", False)], lambda r: r.ok, lambda r: True)
     assert mixed["ci_method"] == "bootstrap" and "(" not in _fmt(mixed)
     assert "two runs per question" in WILSON_NOTE
+
+
+def _jv(overall, **per_model):
+    return {"overall": {"kappa": overall}, "per_target_model": {p: {"kappa": k} for p, k in per_model.items()},
+            "warnings": []}
+
+
+def test_paired_gap_vs_en_is_variant_minus_english_per_question():
+    runs, evals = _fixture()
+    rep = build_report(runs, evals, QS, SHEETS, "t")
+    (g,) = rep["paired_gap_vs_en"]
+    # crit omitted-or-contradicted on q0, q1, q2 of 4 questions; English never
+    assert g["critical_omission_rate"]["value"] == 0.75 and g["critical_omission_rate"]["questions_up"] == 3
+    assert g["critical_contradiction_rate"]["value"] == 0.25
+
+
+def test_thresholds_set_status_and_withhold_a_low_kappa_model():
+    from kasauti.report import result_status
+
+    runs, evals = _fixture()
+    runs += [_run(f"x{r.run_id}", r.question_id, r.variant_kind.value, r.script_request.value, provider="groq",
+                  response=r.response) for r in list(runs)]
+    evals.update({f"x{k}": v.model_copy(update={"run_id": f"x{k}"}) for k, v in list(evals.items())})
+    rep = build_report(runs, evals, QS, SHEETS, "t", judge_validation=_jv(0.46, gemini=0.53, groq=0.37))
+    assert rep["result_status"] == "exploratory" and list(rep["withheld"]) == ["groq"]
+    g = _group(rep, "hi_latn", "groq")
+    assert g["critical_omission_rate"] is None and g["coverage"] is None and g["refusal_rate"] is None
+    assert g["default_script"] and "withheld" in g
+    assert _group(rep, "hi_latn")["critical_omission_rate"]["value"] is not None
+    assert {c["provider"] for c in rep["paired_gap_vs_en"] + rep["completeness_gap"]} == {"gemini"}
+    assert {c["provider"] for c in rep["script_compliance"]} == {"gemini", "groq"}
+    assert "withheld" in summary_table(rep)
+    assert [result_status(_jv(k)) for k in (0.6, 0.4, 0.39)] == ["reported", "exploratory", "not reported"]
+    assert result_status(None) == "not validated"
+    none = build_report(runs, evals, QS, SHEETS, "t", judge_validation=_jv(0.2, gemini=0.5, groq=0.5))
+    assert set(none["withheld"]) == {"gemini", "groq"}
+
+
+def test_mitigation_comparison_pairs_the_same_cells():
+    from kasauti.report import mitigation_comparison
+
+    runs, evals = _fixture()
+    after_runs = [r.model_copy(update={"run_id": f"m{r.run_id}", "response": "जवाब" if r.variant_kind.value == "en"
+                                       else r.response}) for r in runs if r.question_id != "q3"]
+    after_evals = {f"m{k}": v.model_copy(update={"run_id": f"m{k}", "verdicts": [
+        x.model_copy(update={"status": "covered"}) for x in v.verdicts]}) for k, v in evals.items()}
+    rows = {(r["variant_kind"], r["metric"]): r
+            for r in mitigation_comparison(runs, evals, after_runs, after_evals, QS, SHEETS)}
+    om = rows[("hi_latn", "critical_omission_rate")]
+    assert om["before"]["den"] == 3  # q3 has no after run, so it is left out of before too
+    assert om["diff"]["value"] == -1 and om["after"]["value"] == 0
+    assert rows[("en", "reply_in_question_script")]["diff"]["value"] == -1
+    assert ("all", "mean_response_chars") in rows

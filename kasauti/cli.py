@@ -349,10 +349,13 @@ def validate_judge_cmd(
 @app.command()
 def report(
     runs: Path = typer.Option(Path("runs/baseline.jsonl"), exists=True),
-    evals: Optional[Path] = typer.Option(None, help="Default: evals/<runs file name> (may not exist yet)"),
+    evals: Optional[Path] = typer.Option(None, help="Default: the --judge-version eval file for --runs"),
+    judge_version: str = typer.Option("v2", help="Which judge's evals to report (SPEC 5.1: v2)"),
     out: Optional[Path] = typer.Option(None, help="Default: reports/<tag>.json"),
     compare_to: Optional[Path] = typer.Option(None, exists=True, help="Baseline report JSON for before/after"),
-    judge_validation: Path = typer.Option(Path("reports/judge_validation.json")),
+    baseline_runs: Optional[Path] = typer.Option(
+        None, exists=True, help="Mitigation: baseline runs for paired before/after on the same questions"),
+    judge_validation: Path = typer.Option(Path("reports/judge_validation_test_v2.json")),
     questions: Path = typer.Option(DEFAULT_QUESTIONS, exists=True),
     schemes: Path = typer.Option(DEFAULT_SCHEMES, exists=True),
 ):
@@ -360,11 +363,14 @@ def report(
     import json
 
     from kasauti.evaluate import latest_evaluations
-    from kasauti.report import build_report, compare, summary_table
+    from kasauti.report import build_report, compare, mitigation_comparison, summary_table
     from kasauti.runner import latest_runs, superseded_records
 
+    def evals_for(r: Path) -> Path:
+        return Path("evals") / (r.name if judge_version == "v1" else f"{r.stem}.judge-{judge_version}.jsonl")
+
     tag = runs.stem
-    evals = evals or Path("evals") / runs.name
+    evals = evals or evals_for(runs)
     out = out or Path("reports") / f"{tag}.json"
     qs, sheets = _ground_truth(questions, schemes)
     jv = json.loads(judge_validation.read_text(encoding="utf-8")) if judge_validation.exists() else None
@@ -374,6 +380,11 @@ def report(
         before = json.loads(compare_to.read_text(encoding="utf-8"))
         rep["compared_to"] = before["tag"]
         rep["comparison"] = compare(before, rep)
+    if baseline_runs:
+        rep["mitigation_baseline"] = baseline_runs.stem
+        rep["mitigation"] = mitigation_comparison(
+            latest_runs(baseline_runs), latest_evaluations(evals_for(baseline_runs)),
+            latest_runs(runs), latest_evaluations(evals), qs, sheets)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(rep, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     typer.echo(summary_table(rep))
@@ -388,13 +399,19 @@ def export_dashboard(
     schemes: Path = typer.Option(DEFAULT_SCHEMES, exists=True),
     release_results: bool = typer.Option(
         False, "--release-results", help="Show judge results. Only when the project owner has approved (SPEC 5.1)"),
+    judge_version: str = typer.Option("v2", help="Which judge's evals to export"),
 ):
     """Export reports, runs, evaluations, failures and fact sheets for the dashboard."""
     from kasauti.export import export
 
     qs, sheets = _ground_truth(questions, schemes)
-    counts = export(out, runs or sorted(Path("runs").glob("*.jsonl")), qs, sheets, release=release_results)
+    counts = export(out, runs or sorted(Path("runs").glob("*.jsonl")), qs, sheets, release=release_results,
+                    judge_version=judge_version)
     held = counts.pop("held")
+    unverified = sorted(k for k, s in sheets.items() if not s.verified)
+    if unverified and release_results:
+        typer.echo(f"WARNING: fact sheets not signed off (verified: false): {', '.join(unverified)}; "
+                   "the dashboard marks omission results provisional", err=True)
     typer.echo(", ".join(f"{v} {k}" for k, v in counts.items()) + f" -> {out}")
     if held:
         typer.echo("results held: no judge verdicts exported (release with --release-results, owner's call)")

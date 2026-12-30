@@ -61,6 +61,18 @@ export function Metric({ m }) {
   );
 }
 
+// A paired difference in percentage points (or plain units), with its 95% range.
+export function Diff({ m, unit = "pp" }) {
+  if (!m || m.value == null) return <span className="muted">–</span>;
+  const f = (x) => unit === "pp" ? `${x > 0 ? "+" : ""}${Math.round(100 * x)}` : `${x > 0 ? "+" : ""}${Math.round(x)}`;
+  return (
+    <span className="metric">
+      <span className="value">{f(m.value)}{unit === "pp" ? " pts" : ""}</span>
+      {m.ci95 && <span className="ci">{f(m.ci95[0])} to {f(m.ci95[1])}</span>}
+    </span>
+  );
+}
+
 export function Pending({ children }) {
   return (
     <div className="pending">

@@ -38,16 +38,17 @@ def test_unjudged_none_runs_give_no_omission_failures():
     assert [x["type"] for x in build_failures(runs, {}, QS, SHEETS)] == ["script"]
 
 
-def _export(tmp_path, validated, release=False):
+def _export(tmp_path, validated, release=False, withheld=None):
     runs, evals = _pair()
     rdir, edir, repdir = tmp_path / "runs", tmp_path / "evals", tmp_path / "reports"
     for r in runs:
         append_jsonl(rdir / "baseline.jsonl", r)
     for e in evals.values():
-        append_jsonl(edir / "baseline.jsonl", e)
+        append_jsonl(edir / "baseline.judge-v2.jsonl", e)
     repdir.mkdir()
     report = {"tag": "baseline", "groups": [{"provider": "p", "variant_kind": "en", "n_runs": 2,
-                                             "coverage": {"value": 0.5}}], "completeness_gap": []}
+                                             "coverage": {"value": 0.5}}], "completeness_gap": [],
+              "withheld": withheld or {}}
     (repdir / "baseline.json").write_text(json.dumps(report), encoding="utf-8")
     if validated:
         (repdir / "judge_validation.json").write_text('{"overall": {}}', encoding="utf-8")
@@ -62,7 +63,7 @@ def test_export_writes_every_file_once_released(tmp_path):
     run0 = read("runs.json")[0]
     assert run0["runs_file"].endswith("runs/baseline.jsonl") and run0["response_script"] == "latin"
     assert read("reports.json")["baseline"]["groups"][0]["coverage"] == {"value": 0.5}
-    assert set(read("schemes.json")) == {"s"} and read("status.json") == {"held": False}
+    assert set(read("schemes.json")) == {"s"} and read("status.json")["held"] is False
 
 
 def test_export_holds_judge_results_until_released(tmp_path):
@@ -71,7 +72,7 @@ def test_export_holds_judge_results_until_released(tmp_path):
     assert read("evals.json") == {} and [f["type"] for f in read("failures.json")] == ["script"]
     assert read("reports.json") == {"baseline": {"tag": "baseline", "generated_at": None, "script_compliance": [],
                                                  "groups": [{"provider": "p", "variant_kind": "en", "n_runs": 2}]}}
-    assert read("status.json") == {"held": True}
+    assert read("status.json")["held"] is True
 
 
 def test_replay_json(tmp_path, monkeypatch):
@@ -88,5 +89,11 @@ def test_replay_json(tmp_path, monkeypatch):
 
 def test_a_validation_file_alone_never_releases_results(tmp_path):
     counts, read = _export(tmp_path, validated=True)
-    assert counts["held"] is True and read("evals.json") == {} and read("status.json") == {"held": True}
+    assert counts["held"] is True and read("evals.json") == {} and read("status.json")["held"] is True
     assert set(read("reports.json")) == {"baseline"}  # judge_validation (kappa) held too
+
+
+def test_a_withheld_model_exports_no_judge_verdicts_even_when_released(tmp_path):
+    counts, read = _export(tmp_path, validated=True, release=True, withheld={"gemini": "kappa below 0.40"})
+    assert read("evals.json") == {} and [f["type"] for f in read("failures.json")] == ["script"]
+    assert read("status.json")["withheld"] == ["gemini"]

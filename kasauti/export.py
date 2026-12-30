@@ -12,6 +12,10 @@ A failure is either
 Results are held unless the project owner explicitly releases them (release=True,
 `export-dashboard --release-results`): until then nothing the judge decided is
 exported, only what detect_script scores. No file's existence releases them.
+
+Even when released, a model listed in any report's `withheld` (its judge kappa is
+below 0.40, SPEC 5.1) has no judge verdicts exported: only its script failures.
+Evaluations come from the judge_version's eval file (v2: evals/<runs>.judge-v2.jsonl).
 """
 
 from __future__ import annotations
@@ -99,6 +103,7 @@ def export(
     reports_dir: Path = Path("reports"),
     evals_dir: Path = Path("evals"),
     release: bool = False,
+    judge_version: str = "v2",
 ) -> dict[str, int]:
     out_dir.mkdir(parents=True, exist_ok=True)
     runs, evals, sources = [], {}, {}
@@ -106,12 +111,17 @@ def export(
         rs = latest_runs(f)
         runs += rs
         sources.update({r.run_id: f.as_posix() for r in rs})
-        evals.update(latest_evaluations(evals_dir / f.name))
+        evals.update(latest_evaluations(
+            evals_dir / (f.name if judge_version == "v1" else f"{f.stem}.judge-{judge_version}.jsonl")))
     reports = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(reports_dir.glob("*.json"))}
     held = not release
+    withheld = {p for r in reports.values() for p in (r.get("withheld") or {})}
+    provider = {r.run_id: r.provider for r in runs}
     if held:
         evals = {k: v for k, v in evals.items() if v.judge is None}
-        reports = {k: _held(v) for k, v in reports.items() if k != "judge_validation"}
+        reports = {k: _held(v) for k, v in reports.items() if not k.startswith("judge_validation")}
+    else:
+        evals = {k: v for k, v in evals.items() if v.judge is None or provider.get(k) not in withheld}
     failures = build_failures(runs, evals, questions, sheets)
     files = {
         "runs.json": [_run_json(r, sources[r.run_id]) for r in runs],
@@ -120,7 +130,8 @@ def export(
         "questions.json": {k: q.model_dump(mode="json") for k, q in questions.items()},
         "schemes.json": {k: s.model_dump(mode="json") for k, s in sheets.items()},
         "reports.json": reports,
-        "status.json": {"held": held},
+        "status.json": {"held": held, "withheld": sorted(withheld),
+                        "fact_sheets_unverified": sorted(k for k, s in sheets.items() if not s.verified)},
     }
     for name, data in files.items():
         (out_dir / name).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")

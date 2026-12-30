@@ -34,6 +34,12 @@ export default function Failures({ data }) {
           For now only wrong-script replies are listed. They are counted by letters, with no fact-checker.
         </Pending>
       )}
+      {!data.held && data.status.withheld?.length > 0 && (
+        <div className="banner">
+          Missing and contradicted facts are listed for Gemini only. For gpt-oss-120b the fact-checker agreed with
+          a person too rarely (κ 0.37), so only its wrong-script replies are listed.
+        </div>
+      )}
       <div className="filters">
         <Select label="Which model" value={f.provider} onChange={set("provider")}
           options={opts("provider", (v) => modelName(data.failures.find((x) => x.provider === v)))} />

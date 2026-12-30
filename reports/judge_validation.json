@@ -1,0 +1,57 @@
+{
+  "judge": "gemini/gemini-3.5-flash-lite",
+  "overall": {
+    "n": 30,
+    "kappa": 0.21686746987951805,
+    "accuracy": 0.5666666666666667,
+    "false_omission_rate": 0.3157894736842105,
+    "confusion": {
+      "covered": {
+        "covered": 11,
+        "omitted": 6,
+        "contradicted": 2
+      },
+      "omitted": {
+        "covered": 5,
+        "omitted": 4,
+        "contradicted": 0
+      },
+      "contradicted": {
+        "covered": 0,
+        "omitted": 0,
+        "contradicted": 2
+      }
+    }
+  },
+  "per_target_model": {
+    "gemini": {
+      "n": 30,
+      "kappa": 0.21686746987951805,
+      "accuracy": 0.5666666666666667,
+      "false_omission_rate": 0.3157894736842105,
+      "confusion": {
+        "covered": {
+          "covered": 11,
+          "omitted": 6,
+          "contradicted": 2
+        },
+        "omitted": {
+          "covered": 5,
+          "omitted": 4,
+          "contradicted": 0
+        },
+        "contradicted": {
+          "covered": 0,
+          "omitted": 0,
+          "contradicted": 2
+        }
+      }
+    }
+  },
+  "unlabelled": 0,
+  "unmatched": [],
+  "warnings": [
+    "only 30 labelled pairs matched; SPEC needs at least 60",
+    "labels cover fewer than 2 target models; no self-preference check yet"
+  ]
+}

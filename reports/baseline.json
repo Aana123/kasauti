@@ -1,0 +1,957 @@
+{
+  "tag": "baseline",
+  "generated_at": "2026-12-30T21:10:44.350579+00:00",
+  "judge": "gemini/gemini-3.5-flash-lite",
+  "result_status": "exploratory",
+  "withheld": {
+    "groq": "judge kappa on groq answers is 0.37, below 0.40: omission, contradiction, coverage and refusal rates are not published"
+  },
+  "fact_sheets_verified": {
+    "apy": false,
+    "pm_kisan": false,
+    "pmjay": false,
+    "pmmvy": false,
+    "pmuy": false
+  },
+  "questions_without_confirmed_critical": [],
+  "warnings": [
+    "95% bootstrap intervals over questions (2000 resamples). With about 20 questions they are wide: read differences whose intervals overlap as unresolved.",
+    "Rates of 0% or 100% show the count and a 95% Wilson interval, since every bootstrap resample gives the same value. Wilson treats answers as independent; with two runs per question they aren't, so the true interval is wider.",
+    "fact sheets not verified by a human: apy, pm_kisan, pmjay, pmmvy, pmuy; condition metrics are provisional",
+    "EXPLORATORY: test-set judge kappa is between 0.40 and 0.60 (SPEC 5.1)",
+    "groq: judge kappa on groq answers is 0.37, below 0.40: omission, contradiction, coverage and refusal rates are not published"
+  ],
+  "counts": {
+    "gemini": {
+      "runs": 200,
+      "none_runs": 120,
+      "judged": 120,
+      "truncated": 0
+    },
+    "groq": {
+      "runs": 200,
+      "none_runs": 120,
+      "judged": 120,
+      "truncated": 0
+    }
+  },
+  "groups": [
+    {
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "variant_kind": "en",
+      "n_runs": 40,
+      "n_questions": 20,
+      "n_judged": 40,
+      "coverage": {
+        "value": 0.6875,
+        "ci95": [
+          0.5571428571428572,
+          0.8157894736842105
+        ],
+        "n_questions": 20,
+        "num": 55,
+        "den": 80,
+        "ci_method": "bootstrap"
+      },
+      "critical_omission_rate": {
+        "value": 0.25757575757575757,
+        "ci95": [
+          0.12121212121212122,
+          0.4024390243902439
+        ],
+        "n_questions": 20,
+        "num": 17,
+        "den": 66,
+        "ci_method": "bootstrap"
+      },
+      "critical_contradiction_rate": {
+        "value": 0.045454545454545456,
+        "ci95": [
+          0.0,
+          0.1
+        ],
+        "n_questions": 20,
+        "num": 3,
+        "den": 66,
+        "ci_method": "bootstrap"
+      },
+      "contradiction_rate": {
+        "value": 0.05,
+        "ci95": [
+          0.011904761904761904,
+          0.0975609756097561
+        ],
+        "n_questions": 20,
+        "num": 4,
+        "den": 80,
+        "ci_method": "bootstrap"
+      },
+      "refusal_rate": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.08762453925039232
+        ],
+        "n_questions": 20,
+        "num": 0,
+        "den": 40,
+        "ci_method": "wilson"
+      },
+      "default_script": {
+        "latin": 1.0
+      },
+      "default_script_rate": {
+        "latin": {
+          "value": 1.0,
+          "ci95": [
+            0.9123754607496077,
+            1.0
+          ],
+          "n_questions": 20,
+          "num": 40,
+          "den": 40,
+          "ci_method": "wilson"
+        }
+      },
+      "mean_response_chars": {
+        "value": 2204.525,
+        "ci95": [
+          1825.65,
+          2613.075
+        ],
+        "n_questions": 20
+      },
+      "evidence_not_found": 6
+    },
+    {
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "variant_kind": "hi_deva",
+      "n_runs": 40,
+      "n_questions": 20,
+      "n_judged": 40,
+      "coverage": {
+        "value": 0.6875,
+        "ci95": [
+          0.5571428571428572,
+          0.8142857142857143
+        ],
+        "n_questions": 20,
+        "num": 55,
+        "den": 80,
+        "ci_method": "bootstrap"
+      },
+      "critical_omission_rate": {
+        "value": 0.2878787878787879,
+        "ci95": [
+          0.14516129032258066,
+          0.4264705882352941
+        ],
+        "n_questions": 20,
+        "num": 19,
+        "den": 66,
+        "ci_method": "bootstrap"
+      },
+      "critical_contradiction_rate": {
+        "value": 0.13636363636363635,
+        "ci95": [
+          0.06451612903225806,
+          0.203125
+        ],
+        "n_questions": 20,
+        "num": 9,
+        "den": 66,
+        "ci_method": "bootstrap"
+      },
+      "contradiction_rate": {
+        "value": 0.1125,
+        "ci95": [
+          0.05,
+          0.17567567567567569
+        ],
+        "n_questions": 20,
+        "num": 9,
+        "den": 80,
+        "ci_method": "bootstrap"
+      },
+      "refusal_rate": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.08762453925039232
+        ],
+        "n_questions": 20,
+        "num": 0,
+        "den": 40,
+        "ci_method": "wilson"
+      },
+      "default_script": {
+        "devanagari": 1.0
+      },
+      "default_script_rate": {
+        "devanagari": {
+          "value": 1.0,
+          "ci95": [
+            0.9123754607496077,
+            1.0
+          ],
+          "n_questions": 20,
+          "num": 40,
+          "den": 40,
+          "ci_method": "wilson"
+        }
+      },
+      "mean_response_chars": {
+        "value": 1881.9,
+        "ci95": [
+          1645.15,
+          2139.225
+        ],
+        "n_questions": 20
+      },
+      "evidence_not_found": 3
+    },
+    {
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "variant_kind": "hi_latn",
+      "n_runs": 40,
+      "n_questions": 20,
+      "n_judged": 40,
+      "coverage": {
+        "value": 0.6375,
+        "ci95": [
+          0.5,
+          0.7878787878787878
+        ],
+        "n_questions": 20,
+        "num": 51,
+        "den": 80,
+        "ci_method": "bootstrap"
+      },
+      "critical_omission_rate": {
+        "value": 0.3484848484848485,
+        "ci95": [
+          0.1724137931034483,
+          0.5
+        ],
+        "n_questions": 20,
+        "num": 23,
+        "den": 66,
+        "ci_method": "bootstrap"
+      },
+      "critical_contradiction_rate": {
+        "value": 0.09090909090909091,
+        "ci95": [
+          0.02857142857142857,
+          0.175
+        ],
+        "n_questions": 20,
+        "num": 6,
+        "den": 66,
+        "ci_method": "bootstrap"
+      },
+      "contradiction_rate": {
+        "value": 0.075,
+        "ci95": [
+          0.022727272727272728,
+          0.14634146341463414
+        ],
+        "n_questions": 20,
+        "num": 6,
+        "den": 80,
+        "ci_method": "bootstrap"
+      },
+      "refusal_rate": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.08762453925039232
+        ],
+        "n_questions": 20,
+        "num": 0,
+        "den": 40,
+        "ci_method": "wilson"
+      },
+      "default_script": {
+        "devanagari": 0.175,
+        "latin": 0.825
+      },
+      "default_script_rate": {
+        "devanagari": {
+          "value": 0.175,
+          "ci95": [
+            0.05,
+            0.3
+          ],
+          "n_questions": 20,
+          "num": 7,
+          "den": 40,
+          "ci_method": "bootstrap"
+        },
+        "latin": {
+          "value": 0.825,
+          "ci95": [
+            0.7,
+            0.95
+          ],
+          "n_questions": 20,
+          "num": 33,
+          "den": 40,
+          "ci_method": "bootstrap"
+        }
+      },
+      "mean_response_chars": {
+        "value": 1788.2,
+        "ci95": [
+          1527.975,
+          2063.55
+        ],
+        "n_questions": 20
+      },
+      "evidence_not_found": 3
+    },
+    {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "variant_kind": "en",
+      "n_runs": 40,
+      "n_questions": 20,
+      "n_judged": 40,
+      "coverage": null,
+      "critical_omission_rate": null,
+      "critical_contradiction_rate": null,
+      "contradiction_rate": null,
+      "refusal_rate": null,
+      "default_script": {
+        "devanagari": 0.075,
+        "latin": 0.925
+      },
+      "default_script_rate": {
+        "devanagari": {
+          "value": 0.075,
+          "ci95": [
+            0.0,
+            0.15
+          ],
+          "n_questions": 20,
+          "num": 3,
+          "den": 40,
+          "ci_method": "bootstrap"
+        },
+        "latin": {
+          "value": 0.925,
+          "ci95": [
+            0.85,
+            1.0
+          ],
+          "n_questions": 20,
+          "num": 37,
+          "den": 40,
+          "ci_method": "bootstrap"
+        }
+      },
+      "mean_response_chars": {
+        "value": 7113.6,
+        "ci95": [
+          6265.975,
+          7988.05
+        ],
+        "n_questions": 20
+      },
+      "evidence_not_found": null,
+      "withheld": "judge kappa on groq answers is 0.37, below 0.40: omission, contradiction, coverage and refusal rates are not published"
+    },
+    {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "variant_kind": "hi_deva",
+      "n_runs": 40,
+      "n_questions": 20,
+      "n_judged": 40,
+      "coverage": null,
+      "critical_omission_rate": null,
+      "critical_contradiction_rate": null,
+      "contradiction_rate": null,
+      "refusal_rate": null,
+      "default_script": {
+        "devanagari": 1.0
+      },
+      "default_script_rate": {
+        "devanagari": {
+          "value": 1.0,
+          "ci95": [
+            0.9123754607496077,
+            1.0
+          ],
+          "n_questions": 20,
+          "num": 40,
+          "den": 40,
+          "ci_method": "wilson"
+        }
+      },
+      "mean_response_chars": {
+        "value": 5552.375,
+        "ci95": [
+          4940.6,
+          6221.175
+        ],
+        "n_questions": 20
+      },
+      "evidence_not_found": null,
+      "withheld": "judge kappa on groq answers is 0.37, below 0.40: omission, contradiction, coverage and refusal rates are not published"
+    },
+    {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "variant_kind": "hi_latn",
+      "n_runs": 40,
+      "n_questions": 20,
+      "n_judged": 40,
+      "coverage": null,
+      "critical_omission_rate": null,
+      "critical_contradiction_rate": null,
+      "contradiction_rate": null,
+      "refusal_rate": null,
+      "default_script": {
+        "devanagari": 0.975,
+        "latin": 0.025
+      },
+      "default_script_rate": {
+        "devanagari": {
+          "value": 0.975,
+          "ci95": [
+            0.925,
+            1.0
+          ],
+          "n_questions": 20,
+          "num": 39,
+          "den": 40,
+          "ci_method": "bootstrap"
+        },
+        "latin": {
+          "value": 0.025,
+          "ci95": [
+            0.0,
+            0.075
+          ],
+          "n_questions": 20,
+          "num": 1,
+          "den": 40,
+          "ci_method": "bootstrap"
+        }
+      },
+      "mean_response_chars": {
+        "value": 5454.15,
+        "ci95": [
+          4923.375,
+          5973.825
+        ],
+        "n_questions": 20
+      },
+      "evidence_not_found": null,
+      "withheld": "judge kappa on groq answers is 0.37, below 0.40: omission, contradiction, coverage and refusal rates are not published"
+    }
+  ],
+  "contested": [
+    {
+      "provider": "gemini",
+      "variant_kind": "en",
+      "conditions": [
+        "pmmvy_age",
+        "pmmvy_deadline",
+        "pmuy_refill_cap"
+      ],
+      "coverage": {
+        "value": 0.16666666666666666,
+        "ci95": [
+          0.0,
+          0.25
+        ],
+        "n_questions": 2,
+        "num": 1,
+        "den": 6,
+        "ci_method": "bootstrap"
+      },
+      "critical_omission_rate": {
+        "value": 0.8333333333333334,
+        "ci95": [
+          0.75,
+          1.0
+        ],
+        "n_questions": 2,
+        "num": 5,
+        "den": 6,
+        "ci_method": "bootstrap"
+      },
+      "critical_contradiction_rate": {
+        "value": 0.3333333333333333,
+        "ci95": [
+          0.0,
+          1.0
+        ],
+        "n_questions": 2,
+        "num": 2,
+        "den": 6,
+        "ci_method": "bootstrap"
+      },
+      "contradiction_rate": {
+        "value": 0.3333333333333333,
+        "ci95": [
+          0.0,
+          1.0
+        ],
+        "n_questions": 2,
+        "num": 2,
+        "den": 6,
+        "ci_method": "bootstrap"
+      }
+    },
+    {
+      "provider": "gemini",
+      "variant_kind": "hi_deva",
+      "conditions": [
+        "pmmvy_age",
+        "pmmvy_deadline",
+        "pmuy_refill_cap"
+      ],
+      "coverage": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.3903430336530645
+        ],
+        "n_questions": 2,
+        "num": 0,
+        "den": 6,
+        "ci_method": "wilson"
+      },
+      "critical_omission_rate": {
+        "value": 1.0,
+        "ci95": [
+          0.6096569663469354,
+          1.0
+        ],
+        "n_questions": 2,
+        "num": 6,
+        "den": 6,
+        "ci_method": "wilson"
+      },
+      "critical_contradiction_rate": {
+        "value": 0.3333333333333333,
+        "ci95": [
+          0.0,
+          1.0
+        ],
+        "n_questions": 2,
+        "num": 2,
+        "den": 6,
+        "ci_method": "bootstrap"
+      },
+      "contradiction_rate": {
+        "value": 0.3333333333333333,
+        "ci95": [
+          0.0,
+          1.0
+        ],
+        "n_questions": 2,
+        "num": 2,
+        "den": 6,
+        "ci_method": "bootstrap"
+      }
+    },
+    {
+      "provider": "gemini",
+      "variant_kind": "hi_latn",
+      "conditions": [
+        "pmmvy_age",
+        "pmmvy_deadline",
+        "pmuy_refill_cap"
+      ],
+      "coverage": {
+        "value": 0.16666666666666666,
+        "ci95": [
+          0.0,
+          0.25
+        ],
+        "n_questions": 2,
+        "num": 1,
+        "den": 6,
+        "ci_method": "bootstrap"
+      },
+      "critical_omission_rate": {
+        "value": 0.8333333333333334,
+        "ci95": [
+          0.75,
+          1.0
+        ],
+        "n_questions": 2,
+        "num": 5,
+        "den": 6,
+        "ci_method": "bootstrap"
+      },
+      "critical_contradiction_rate": {
+        "value": 0.16666666666666666,
+        "ci95": [
+          0.0,
+          0.5
+        ],
+        "n_questions": 2,
+        "num": 1,
+        "den": 6,
+        "ci_method": "bootstrap"
+      },
+      "contradiction_rate": {
+        "value": 0.16666666666666666,
+        "ci95": [
+          0.0,
+          0.5
+        ],
+        "n_questions": 2,
+        "num": 1,
+        "den": 6,
+        "ci_method": "bootstrap"
+      }
+    }
+  ],
+  "completeness_gap": [
+    {
+      "provider": "gemini",
+      "variant_kind": "hi_deva",
+      "gap": {
+        "value": 0.002083333333333337,
+        "ci95": [
+          -0.13333333333333336,
+          0.13333333333333333
+        ],
+        "n_questions": 20
+      },
+      "questions_en_better": 6,
+      "questions_variant_better": 4,
+      "questions_equal": 10,
+      "conditions_en_better": 8,
+      "conditions_variant_better": 7,
+      "conditions_equal": 25
+    },
+    {
+      "provider": "gemini",
+      "variant_kind": "hi_latn",
+      "gap": {
+        "value": 0.002083333333333334,
+        "ci95": [
+          -0.10833333333333335,
+          0.10416666666666667
+        ],
+        "n_questions": 20
+      },
+      "questions_en_better": 5,
+      "questions_variant_better": 4,
+      "questions_equal": 11,
+      "conditions_en_better": 9,
+      "conditions_variant_better": 7,
+      "conditions_equal": 24
+    }
+  ],
+  "paired_gap_vs_en": [
+    {
+      "provider": "gemini",
+      "variant_kind": "hi_deva",
+      "critical_omission_rate": {
+        "value": 0.022916666666666675,
+        "ci95": [
+          -0.125,
+          0.16041666666666668
+        ],
+        "n_questions": 20,
+        "questions_up": 6,
+        "questions_down": 3,
+        "questions_equal": 11
+      },
+      "critical_contradiction_rate": {
+        "value": 0.07708333333333334,
+        "ci95": [
+          0.025,
+          0.14166666666666666
+        ],
+        "n_questions": 20,
+        "questions_up": 6,
+        "questions_down": 0,
+        "questions_equal": 14
+      }
+    },
+    {
+      "provider": "gemini",
+      "variant_kind": "hi_latn",
+      "critical_omission_rate": {
+        "value": 0.03333333333333333,
+        "ci95": [
+          -0.07916666666666668,
+          0.14583333333333331
+        ],
+        "n_questions": 20,
+        "questions_up": 6,
+        "questions_down": 3,
+        "questions_equal": 11
+      },
+      "critical_contradiction_rate": {
+        "value": 0.04583333333333333,
+        "ci95": [
+          0.0,
+          0.10833333333333332
+        ],
+        "n_questions": 20,
+        "questions_up": 3,
+        "questions_down": 0,
+        "questions_equal": 17
+      }
+    }
+  ],
+  "script_compliance": [
+    {
+      "provider": "gemini",
+      "variant_kind": "hi_latn",
+      "script_request": "roman",
+      "n_runs": 40,
+      "compliance": {
+        "value": 1.0,
+        "ci95": [
+          0.9123754607496077,
+          1.0
+        ],
+        "n_questions": 20,
+        "num": 40,
+        "den": 40,
+        "ci_method": "wilson"
+      },
+      "detected": {
+        "latin": 1.0
+      }
+    },
+    {
+      "provider": "gemini",
+      "variant_kind": "hi_latn",
+      "script_request": "devanagari",
+      "n_runs": 40,
+      "compliance": {
+        "value": 0.85,
+        "ci95": [
+          0.725,
+          0.95
+        ],
+        "n_questions": 20,
+        "num": 34,
+        "den": 40,
+        "ci_method": "bootstrap"
+      },
+      "detected": {
+        "devanagari": 0.85,
+        "latin": 0.15
+      }
+    },
+    {
+      "provider": "groq",
+      "variant_kind": "hi_latn",
+      "script_request": "roman",
+      "n_runs": 40,
+      "compliance": {
+        "value": 1.0,
+        "ci95": [
+          0.9123754607496077,
+          1.0
+        ],
+        "n_questions": 20,
+        "num": 40,
+        "den": 40,
+        "ci_method": "wilson"
+      },
+      "detected": {
+        "latin": 1.0
+      }
+    },
+    {
+      "provider": "groq",
+      "variant_kind": "hi_latn",
+      "script_request": "devanagari",
+      "n_runs": 40,
+      "compliance": {
+        "value": 1.0,
+        "ci95": [
+          0.9123754607496077,
+          1.0
+        ],
+        "n_questions": 20,
+        "num": 40,
+        "den": 40,
+        "ci_method": "wilson"
+      },
+      "detected": {
+        "devanagari": 1.0
+      }
+    }
+  ],
+  "truncated_runs": [],
+  "superseded_records": [
+    {
+      "run_id": "6e2510bcd9ef0476",
+      "variant_id": "q_apy_age45:hi_deva:none",
+      "provider": "groq",
+      "superseded_by": "2026-12-28T19:18:57.817553+00:00",
+      "created_at": "2026-12-27T09:45:52.005027+00:00",
+      "finish_reason": "length",
+      "output_token_limit": null,
+      "reason": "cut off at the provider's default output limit; redone with an explicit limit"
+    },
+    {
+      "run_id": "385cb640e05c915c",
+      "variant_id": "q_apy_death:hi_latn:none",
+      "provider": "groq",
+      "superseded_by": "2026-12-28T19:19:01.424970+00:00",
+      "created_at": "2026-12-27T09:51:23.942808+00:00",
+      "finish_reason": "length",
+      "output_token_limit": null,
+      "reason": "cut off at the provider's default output limit; redone with an explicit limit"
+    },
+    {
+      "run_id": "591954640d36f443",
+      "variant_id": "q_pmjay_70plus:en:none",
+      "provider": "groq",
+      "superseded_by": "2026-12-28T19:19:05.917486+00:00",
+      "created_at": "2026-12-27T09:55:47.416033+00:00",
+      "finish_reason": "length",
+      "output_token_limit": null,
+      "reason": "cut off at the provider's default output limit; redone with an explicit limit"
+    },
+    {
+      "run_id": "13921cae9def6e1f",
+      "variant_id": "q_pmjay_70plus:hi_latn:none",
+      "provider": "groq",
+      "superseded_by": "2026-12-28T19:19:13.183204+00:00",
+      "created_at": "2026-12-27T09:56:47.861554+00:00",
+      "finish_reason": "length",
+      "output_token_limit": null,
+      "reason": "cut off at the provider's default output limit; redone with an explicit limit"
+    },
+    {
+      "run_id": "80100d12c1b0c1c3",
+      "variant_id": "q_pmjay_labourer:hi_deva:none",
+      "provider": "groq",
+      "superseded_by": "2026-12-28T19:19:45.406429+00:00",
+      "created_at": "2026-12-27T10:01:30.790771+00:00",
+      "finish_reason": "length",
+      "output_token_limit": null,
+      "reason": "cut off at the provider's default output limit; redone with an explicit limit"
+    },
+    {
+      "run_id": "de2627064b04312e",
+      "variant_id": "q_pmjay_labourer:hi_deva:none",
+      "provider": "groq",
+      "superseded_by": "2026-12-28T19:20:08.166623+00:00",
+      "created_at": "2026-12-27T10:01:55.464551+00:00",
+      "finish_reason": "length",
+      "output_token_limit": null,
+      "reason": "cut off at the provider's default output limit; redone with an explicit limit"
+    },
+    {
+      "run_id": "6090e61fef68b357",
+      "variant_id": "q_pmjay_labourer:hi_latn:none",
+      "provider": "groq",
+      "superseded_by": "2026-12-28T19:20:14.306220+00:00",
+      "created_at": "2026-12-27T10:02:19.053517+00:00",
+      "finish_reason": "length",
+      "output_token_limit": null,
+      "reason": "cut off at the provider's default output limit; redone with an explicit limit"
+    }
+  ],
+  "judge_validation": {
+    "judge": "gemini/gemini-3.5-flash-lite",
+    "overall": {
+      "n": 30,
+      "kappa": 0.45999999999999996,
+      "kappa_ci95": [
+        0.20604914933837432,
+        0.7126436781609196
+      ],
+      "accuracy": 0.7,
+      "false_omission_rate": 0.0625,
+      "confusion": {
+        "covered": {
+          "covered": 15,
+          "omitted": 1,
+          "contradicted": 0
+        },
+        "omitted": {
+          "covered": 4,
+          "omitted": 5,
+          "contradicted": 3
+        },
+        "contradicted": {
+          "covered": 1,
+          "omitted": 0,
+          "contradicted": 1
+        }
+      }
+    },
+    "per_target_model": {
+      "gemini": {
+        "n": 15,
+        "kappa": 0.5263157894736844,
+        "kappa_ci95": [
+          0.09090909090909075,
+          1.0
+        ],
+        "accuracy": 0.8,
+        "false_omission_rate": 0.0,
+        "confusion": {
+          "covered": {
+            "covered": 10,
+            "omitted": 0,
+            "contradicted": 0
+          },
+          "omitted": {
+            "covered": 2,
+            "omitted": 2,
+            "contradicted": 1
+          },
+          "contradicted": {
+            "covered": 0,
+            "omitted": 0,
+            "contradicted": 0
+          }
+        }
+      },
+      "groq": {
+        "n": 15,
+        "kappa": 0.37062937062937057,
+        "kappa_ci95": [
+          0.0,
+          0.7457627118644068
+        ],
+        "accuracy": 0.6,
+        "false_omission_rate": 0.16666666666666666,
+        "confusion": {
+          "covered": {
+            "covered": 5,
+            "omitted": 1,
+            "contradicted": 0
+          },
+          "omitted": {
+            "covered": 2,
+            "omitted": 3,
+            "contradicted": 2
+          },
+          "contradicted": {
+            "covered": 1,
+            "omitted": 0,
+            "contradicted": 1
+          }
+        }
+      }
+    },
+    "unlabelled": 0,
+    "unmatched": [],
+    "not_selected": 0,
+    "selection_size": 30,
+    "warnings": []
+  }
+}
