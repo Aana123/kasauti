@@ -2,6 +2,7 @@
 # Government of India press releases were used instead: PIB PRID=1592159 (PMJAY features),
 # PIB PRID=2053883 and the NHA press release PDF (70+ expansion, 11 Sep 2024), and the Haryana
 # state Ayushman Bharat FAQ (pre-existing diseases, card, helpline). Quotes are excerpts from those pages.
+# The 2026-12-27 check was made by an AI assistant. Aana Pandey checked and signed off every scored rule on 2026-12-31.
 id: pmjay
 name: Ayushman Bharat Pradhan Mantri Jan Arogya Yojana (AB PM-JAY), including the 70+ provision
 official_sources:
@@ -9,9 +10,9 @@ official_sources:
   - https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=2053883
   - https://nha.gov.in/img/resources/Press_Release.pdf
   - https://ayushmanbharat.haryana.gov.in/frequently-asked-questions/
-verified: false
-verified_by: null
-verified_on: null
+verified: true
+verified_by: Aana Pandey
+verified_on: "2026-12-31"
 conditions:
   - id: pmjay_cover
     severity: critical

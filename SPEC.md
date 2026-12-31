@@ -234,7 +234,8 @@ All metrics are computed per **model × variant kind (× script request where re
 - **Rates of 0% or 100%:** a bootstrap interval is then degenerate ([100–100]), so the report shows the count (e.g. 40/40) and a 95% Wilson interval instead. Wilson treats answers as independent; two runs per question are not, so the true interval is wider.
 - **Dashboard:** omission results stay held until the project owner explicitly releases them (`export-dashboard --release-results`); no file's existence releases them.
 - **Per-model floor (decided 31 Dec 2026 by the project owner, after the v2 test result was known):** a target model whose own test-set κ is below 0.40 has no judge-based rate published (omission, contradiction, coverage, refusal), in the report, README or dashboard; its script results are published. gpt-oss-120b's κ is 0.37, so only its script results are shown. This rule is stricter than the overall-κ thresholds, and it was set after seeing the per-model κ, which is stated here. The two models are never pooled or ranked.
-- **Released 31 Dec 2026** by the project owner (`export-dashboard --release-results`), with the fact sheets still `verified: false`: the dashboard and README mark the results provisional.
+- **Released 31 Dec 2026** by the project owner (`export-dashboard --release-results`).
+- **Fact sheets signed off 31 Dec 2026:** an AI assistant first checked the fact sheets against official pages on 27 Dec 2026, and Aana Pandey checked and signed off all 47 scored rules on 31 Dec 2026 (`verified: true`). Regenerating the reports after sign-off changed no number.
 
 ---
 

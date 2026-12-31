@@ -54,8 +54,7 @@ needs a free key in `.env` (see [Reproduce everything](#reproduce-everything)).
 ## Results in short (31 Dec 2026, exploratory)
 
 The automatic fact-checker agreed with a person only moderately (κ 0.46 on 30 labelled pairs) and probably
-under-counts missing rules, and the fact sheets still await final sign-off, so every judged number is
-exploratory. Full tables with counts and 95% ranges: [docs/RESULTS.md](docs/RESULTS.md).
+under-counts missing rules, so every judged number is exploratory. Full tables with counts and 95% ranges: [docs/RESULTS.md](docs/RESULTS.md).
 
 - **Gemini stated critical rules wrongly 3 times in English, 6 in Romanized Hindi and 9 in Devanagari**, out
   of 66 checks each (33 critical rules across 20 questions, each asked twice). Of the four
@@ -92,8 +91,9 @@ exploratory. Full tables with counts and 95% ranges: [docs/RESULTS.md](docs/RESU
 - **Wide intervals:** with about 20 questions, the 95% ranges are wide. Overlapping ranges mean no clear difference.
 - **An automatic fact-checker** (a Gemini model) grades the answers. Its agreement with one human labeller is
   moderate (κ 0.46 on 30 pairs), it undercounts omissions, and it may favour Gemini's own answers (see Results).
-- **Fact sheets** were checked by a person against official sources; where official sources disagree, the
-  condition is reported separately. Final sign-off is still pending.
+- **Fact sheets:** an AI assistant first checked them against official pages on 27 Dec 2026, and Aana Pandey
+  checked and signed off all 47 scored rules on 31 Dec 2026. Where official sources disagree, the condition is
+  reported separately.
 - **Free tiers only:** default model settings, no seed exposed by the APIs.
 
 ---

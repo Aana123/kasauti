@@ -1,15 +1,15 @@
 # Read on pfrda.org.in on 2026-12-19 and myscheme.gov.in/schemes/apy on 2026-12-27 (verbatim quotes
 # in the comments). The official contribution chart PDF (npscra.nsdl.co.in) would not load; its figures
 # were taken from the same chart as published by a distributing bank and matched against PIB.
-# verified stays false until a human signs off.
+# The 2026-12-27 check was made by an AI assistant. Aana Pandey checked and signed off every scored rule on 2026-12-31.
 id: apy
 name: Atal Pension Yojana (APY)
 official_sources:
   - https://www.pfrda.org.in/schemes/atal-pension-yojana-apy
   - https://www.myscheme.gov.in/schemes/apy
-verified: false
-verified_by: null
-verified_on: null
+verified: true
+verified_by: Aana Pandey
+verified_on: "2026-12-31"
 conditions:
   - id: apy_age
     severity: critical

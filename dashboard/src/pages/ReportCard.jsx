@@ -280,18 +280,30 @@ function FixFinding({ after }) {
 }
 
 // e. A way into the evidence: one stored failure, side by side with English.
+// Counts are over the judged answers to the same question, model and language.
+const COUNT_WORD = ["no", "one", "two", "three", "four"];
+
 function Featured({ data }) {
   const f = data.failuresById[FEATURED_FAILURE];
   if (!f) return null;
   const q = data.questions[f.question_id];
+  const verdicts = (kind) => data.runs
+    .filter((r) => r.question_id === f.question_id && r.provider === f.provider && r.tag === f.tag
+      && r.script_request === f.script_request && r.variant_kind === kind && data.evals[r.run_id])
+    .map((r) => data.evals[r.run_id].verdicts.find((v) => v.condition_id === f.condition_id)?.status);
+  const en = verdicts("en"), hi = verdicts(f.variant_kind);
+  const word = (n) => COUNT_WORD[n] ?? String(n);
+  const enGave = en.filter((s) => s === "covered").length;
+  const hiWrong = hi.filter((s) => s === f.type).length;
   return (
     <section className="card feature">
       <p>
         <span className="label">One failure</span><br />
-        “{q.text_en}” In English, {PROVIDER_LABEL[f.provider]} {f.en_covered ? "gave the rule" : "did not give the rule"}.
-        In {KIND_LABEL[f.variant_kind]}, it {f.type === "contradicted" ? "said the opposite" : "left it out"}.
+        “{q.text_en}” In English, {enGave === en.length && en.length === 2 ? "both" : `${word(enGave)} of the ${word(en.length)}`}
+        {" "}{PROVIDER_LABEL[f.provider]} answers gave the rule. In {KIND_LABEL[f.variant_kind]},{" "}
+        {word(hiWrong)} of the {word(hi.length)} answers {f.type === "contradicted" ? "said the opposite" : "left it out"}.
       </p>
-      <a className="button" href={`#/failure/${encodeURIComponent(f.id)}`}>See the two answers →</a>
+      <a className="button" href={`#/failure/${encodeURIComponent(f.id)}`}>Compare it with English →</a>
     </section>
   );
 }

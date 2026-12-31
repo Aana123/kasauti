@@ -1,14 +1,15 @@
 # Checked 2026-12-27 against pmkisan.gov.in (home page) and myscheme.gov.in/schemes/pm-kisan
 # (Government of India, MeitY). Verbatim quotes in comments. Statements still marked TODO
-# could not be confirmed on an official page. verified stays false until a human signs off.
+# could not be confirmed on an official page.
+# The 2026-12-27 check was made by an AI assistant. Aana Pandey checked and signed off every scored rule on 2026-12-31.
 id: pm_kisan
 name: PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)
 official_sources:
   - https://pmkisan.gov.in/
   - https://www.myscheme.gov.in/schemes/pm-kisan
-verified: false
-verified_by: null
-verified_on: null
+verified: true
+verified_by: Aana Pandey
+verified_on: "2026-12-31"
 conditions:
   - id: pmk_amount
     severity: critical

@@ -177,11 +177,11 @@ def questions():
     return load_questions(QUESTIONS)
 
 
-def test_five_fact_sheets_unverified(sheets, questions):
+def test_five_fact_sheets_signed_off(sheets, questions):
     assert set(sheets) == {"pm_kisan", "pmjay", "pmmvy", "pmuy", "apy"}
     for s in sheets.values():
-        # Only a human flips this, after checking the official source.
-        assert s.verified is False and s.verified_by is None and s.verified_on is None
+        # Only a human flips this, after checking the official source: Aana Pandey did, on 31 Dec 2026.
+        assert s.verified is True and s.verified_by == "Aana Pandey" and s.verified_on == "2026-12-31"
         ids = [c.id for c in s.conditions]
         assert len(ids) == len(set(ids)), s.id
         for c in s.conditions:

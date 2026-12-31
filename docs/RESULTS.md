@@ -2,8 +2,8 @@
 
 Every number here comes from [`reports/baseline.json`](../reports/baseline.json) and [`reports/mitigation-v1.json`](../reports/mitigation-v1.json), and the dashboard shows the same figures under **See all the numbers**. Back to the [README](../README.md).
 
-**Exploratory** ([SPEC 5.1](../SPEC.md)). Fact sheets are checked against official sources but not yet signed off, so
-every judged number is provisional. Intervals are 95%, bootstrapped over the 20 questions. Rates count
+**Exploratory** ([SPEC 5.1](../SPEC.md)). Fact sheets: an AI assistant first checked the fact sheets against official pages on 27 Dec 2026, and Aana Pandey checked and signed off all 47 scored rules on 31 Dec 2026.
+Intervals are 95%, bootstrapped over the 20 questions. Rates count
 critical-condition checks, not answers: 66 per model and language (33 across the 20 questions, two runs each).
 
 **gpt-oss-120b: omission and contradiction rates are not published.** The fact-checker's κ on its answers

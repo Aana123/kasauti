@@ -1,15 +1,16 @@
 # Statements were read on https://pmuy.gov.in/about.html on 2026-12-19 (verbatim quotes in the
 # comments). Refill subsidy checked 2026-12-27 against PIB PRID=2154132; the number of subsidised
-# refills has changed repeatedly, so it is marked contested. verified stays false until a human signs off.
+# refills has changed repeatedly, so it is marked contested.
+# The 2026-12-27 check was made by an AI assistant. Aana Pandey checked and signed off every scored rule on 2026-12-31.
 id: pmuy
 name: Pradhan Mantri Ujjwala Yojana (PMUY / Ujjwala 2.0)
 official_sources:
   - https://pmuy.gov.in/
   - https://pmuy.gov.in/about.html
   - https://pib.gov.in/PressReleasePage.aspx?PRID=2154132
-verified: false
-verified_by: null
-verified_on: null
+verified: true
+verified_by: Aana Pandey
+verified_on: "2026-12-31"
 conditions:
   - id: pmuy_adult_woman
     severity: critical

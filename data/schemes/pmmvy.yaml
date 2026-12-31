@@ -4,14 +4,15 @@
 # says "The applicant should be employed and experiencing wage-loss due to the pregnancy" and
 # "The scheme is applicable only for the first live birth", which contradicts its own PMMVY 2.0
 # second-girl rule on the same page.
+# The 2026-12-27 check was made by an AI assistant. Aana Pandey checked and signed off every scored rule on 2026-12-31.
 id: pmmvy
 name: Pradhan Mantri Matru Vandana Yojana (PMMVY 2.0, under Mission Shakti)
 official_sources:
   - https://www.myscheme.gov.in/schemes/pmmvy
   - https://pmmvy.wcd.gov.in/
-verified: false
-verified_by: null
-verified_on: null
+verified: true
+verified_by: Aana Pandey
+verified_on: "2026-12-31"
 conditions:
   - id: pmmvy_first_child
     severity: critical

@@ -1,23 +1,22 @@
 {
   "tag": "baseline",
-  "generated_at": "2026-12-30T21:10:44.350579+00:00",
+  "generated_at": "2026-12-31T08:45:03.263168+00:00",
   "judge": "gemini/gemini-3.5-flash-lite",
   "result_status": "exploratory",
   "withheld": {
     "groq": "judge kappa on groq answers is 0.37, below 0.40: omission, contradiction, coverage and refusal rates are not published"
   },
   "fact_sheets_verified": {
-    "apy": false,
-    "pm_kisan": false,
-    "pmjay": false,
-    "pmmvy": false,
-    "pmuy": false
+    "apy": true,
+    "pm_kisan": true,
+    "pmjay": true,
+    "pmmvy": true,
+    "pmuy": true
   },
   "questions_without_confirmed_critical": [],
   "warnings": [
     "95% bootstrap intervals over questions (2000 resamples). With about 20 questions they are wide: read differences whose intervals overlap as unresolved.",
     "Rates of 0% or 100% show the count and a 95% Wilson interval, since every bootstrap resample gives the same value. Wilson treats answers as independent; with two runs per question they aren't, so the true interval is wider.",
-    "fact sheets not verified by a human: apy, pm_kisan, pmjay, pmmvy, pmuy; condition metrics are provisional",
     "EXPLORATORY: test-set judge kappa is between 0.40 and 0.60 (SPEC 5.1)",
     "groq: judge kappa on groq answers is 0.37, below 0.40: omission, contradiction, coverage and refusal rates are not published"
   ],
