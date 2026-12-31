@@ -240,7 +240,7 @@ All metrics are computed per **model × variant kind (× script request where re
 
 ## 5.2 Results (31 Dec 2026)
 
-The full tables (with counts and intervals) are in README.md › Results, from `reports/baseline.json` and `reports/mitigation-v1.json`. In short:
+The full tables (with counts and intervals) are in docs/RESULTS.md, from `reports/baseline.json` and `reports/mitigation-v1.json`. In short:
 
 - **Judge v1 failed: κ 0.22** on the 30 development pairs. Graded against full multi-part statements, it called 5 of 9 human-marked omissions covered; its exact-quote check turned 4 correct "covered" verdicts into "omitted" over formatting only.
 - **Judge v2: κ 0.46 [0.21, 0.71]** on the 30-pair test set (15 per model), one human labeller. Exploratory band. Per model: Gemini 0.53 [0.09, 1.00], gpt-oss-120b 0.37 [0.00, 0.75], so gpt-oss's rates are not published (§5.1). The judge is Gemini, so the gap is a possible self-preference warning.

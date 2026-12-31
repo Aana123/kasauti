@@ -1,4 +1,4 @@
-import { Diff, KIND_LABEL, Metric, Pending, REQUEST_LABEL, SCRIPT_LABEL } from "../data.jsx";
+import { Diff, FEATURED_FAILURE, KIND_LABEL, Metric, PROVIDER_LABEL, Pending, REQUEST_LABEL, SCRIPT_LABEL, pct } from "../data.jsx";
 
 const VARIANTS = ["hi_deva", "hi_latn"];
 
@@ -167,62 +167,200 @@ function DefaultScriptTable({ report }) {
   );
 }
 
+
+const group = (report, provider, kind) =>
+  report?.groups.find((g) => g.provider === provider && g.variant_kind === kind);
+
+// a. The headline: how often Gemini contradicted a critical rule, English against Devanagari Hindi.
+function Headline({ base, unverified }) {
+  const en = group(base, "gemini", "en")?.critical_contradiction_rate;
+  const hi = group(base, "gemini", "hi_deva")?.critical_contradiction_rate;
+  if (!en || !hi) return null;
+  const kappa = base.judge_validation?.overall?.kappa;
+  return (
+    <section className="card hero">
+      <p className="label">Equity Report Card</p>
+      <h1 className="headline">
+        {PROVIDER_LABEL.gemini} stated critical rules wrongly <span className="n">{en.num} times</span> in English
+        and <span className="n">{hi.num} times</span> in Hindi
+      </h1>
+      <p className="sub">
+        out of {en.den === hi.den ? `${en.den} checks each` : `${en.den} and ${hi.den} checks`}
+        {base.result_status === "exploratory" && ", exploratory"}
+      </p>
+      <Bars base={base} />
+      {base.result_status === "exploratory" && (
+        <p className="note">
+          <strong>Exploratory.</strong> The automatic fact-checker agreed with a person only moderately
+          {kappa != null && ` (κ ${kappa.toFixed(2)})`} and probably under-counts missing rules
+          {unverified.length > 0 && "; fact sheets await final sign-off"}. <a href="#/method">Details</a>
+        </p>
+      )}
+    </section>
+  );
+}
+
+// b. One series, three bars, each labelled with its count.
+const BAR_ORDER = [["en", "English"], ["hi_latn", "Roman Hindi"], ["hi_deva", "Devanagari"]];
+
+function Bars({ base }) {
+  const rows = BAR_ORDER.map(([k, label]) => [k, label, group(base, "gemini", k)]).filter(([, , g]) => g);
+  const max = Math.max(1, ...rows.map(([, , g]) => g.critical_contradiction_rate.num));
+  const g0 = rows[0][2];
+  const perQuestion = g0.n_runs / g0.n_questions;
+  return (
+    <figure style={{ margin: 0 }}>
+      <figcaption className="small muted">
+        Critical rules stated wrongly, by the language of the question. Each bar counts{" "}
+        {g0.critical_contradiction_rate.den} checks: {g0.critical_contradiction_rate.den / perQuestion} critical
+        rules across {g0.n_questions} questions, each asked {perQuestion} times.
+      </figcaption>
+      <ul className="bars">
+        {rows.map(([k, label, g]) => {
+          const m = g.critical_contradiction_rate;
+          const w = (80 * m.num) / max;
+          return (
+            <li key={k} className="bar" title={`${label}: ${m.num} of ${m.den} (${pct(m.value)})`}>
+              <span>{label}</span>
+              <span className="bar-track">
+                <span className="bar-fill" style={{ width: `${w}%` }} />
+                <span className="bar-value" style={{ left: `${w}%` }}>{m.num}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </figure>
+  );
+}
+
+// c. Script: gpt-oss-120b's default reply script for Roman Hindi, against its reply when asked.
+function ScriptFinding({ base }) {
+  const deva = group(base, "groq", "hi_latn")?.default_script_rate?.devanagari;
+  const asked = base.script_compliance.find(
+    (c) => c.provider === "groq" && c.variant_kind === "hi_latn" && c.script_request === "roman")?.compliance;
+  if (!deva || !asked) return null;
+  const g = group(base, "groq", "hi_latn");
+  return (
+    <section className="card blue">
+      <p className="label">Script · counted by letters, no fact-checker</p>
+      <p className="big">
+        {PROVIDER_LABEL.groq} replied in Devanagari to {deva.num} of {deva.den} Roman Hindi questions, but used Roman
+        {" "}{asked.num} of {asked.den} times when asked.
+      </p>
+      <p className="small muted">
+        {g.n_questions} questions, each asked {g.n_runs / g.n_questions} times. Someone who types Hindi in Roman letters
+        may not read Devanagari easily.
+      </p>
+    </section>
+  );
+}
+
+// d. The fix: what the mitigation prompt changed, before and after on the same questions.
+function FixFinding({ after }) {
+  const row = (k) => after?.mitigation?.find((r) => r.metric === "critical_omission_rate" && r.variant_kind === k);
+  const en = row("en"), deva = row("hi_deva");
+  const hindi = group(after, "gemini", "en")?.default_script_rate?.devanagari;
+  if (!en || !deva || !hindi) return null;
+  const change = (r) => pct(r.before.value) === pct(r.after.value)
+    ? `stayed at ${pct(r.after.value)}` : `went from ${pct(r.before.value)} to ${pct(r.after.value)}`;
+  return (
+    <section className="card green">
+      <p className="label">The fix · one system prompt, same questions</p>
+      <p className="big">{hindi.num} of {hindi.den} English questions came back in Hindi.</p>
+      <p>
+        Missing or wrong rules {change(en)} in English and {change(deva)} in Devanagari.
+      </p>
+      <p className="small muted">
+        The prompt asked for every eligibility rule, exclusion, amount and step, and a reply in the user's script.
+        Because most English answers then came back in Hindi, the English drop is not like for like.
+      </p>
+    </section>
+  );
+}
+
+// e. A way into the evidence: one stored failure, side by side with English.
+function Featured({ data }) {
+  const f = data.failuresById[FEATURED_FAILURE];
+  if (!f) return null;
+  const q = data.questions[f.question_id];
+  return (
+    <section className="card feature">
+      <p>
+        <span className="label">One failure</span><br />
+        “{q.text_en}” In English, {PROVIDER_LABEL[f.provider]} {f.en_covered ? "gave the rule" : "did not give the rule"}.
+        In {KIND_LABEL[f.variant_kind]}, it {f.type === "contradicted" ? "said the opposite" : "left it out"}.
+      </p>
+      <a className="button" href={`#/failure/${encodeURIComponent(f.id)}`}>See the two answers →</a>
+    </section>
+  );
+}
+
 export default function ReportCard({ data }) {
   const base = data.reports.baseline;
   const after = data.reports["mitigation-v1"];
   const unverified = data.status.fact_sheets_unverified || [];
+  const judged = !data.held && base;
 
   return (
     <>
-      <h1>Equity Report Card</h1>
-      <p className="lede">
-        Do welfare-scheme questions get equally complete answers in English, Hindi (Devanagari) and Hindi typed
-        in Roman letters? Each version comes from the same question, with the same person asking.
-      </p>
-
-      {data.held || !base ? (
+      {judged ? <Headline base={base} unverified={unverified} /> : <h1>Equity Report Card</h1>}
+      {!judged && (
         <Pending>
           A person is checking a sample of the automatic fact-checker's decisions. Until that check is done,
           no numbers on missing facts are shown.
         </Pending>
-      ) : (
-        <>
-          {base.result_status === "exploratory" && <Exploratory jv={base.judge_validation} />}
-          {unverified.length > 0 && (
-            <div className="banner warn">
-              Provisional: the fact sheets were checked against official sources, but final sign-off is pending.
-            </div>
-          )}
-          <Finding report={base} />
-          <div className="card scroll">
-            <RateTable report={base} metric="critical_omission_rate"
-              caption="Critical conditions left out or contradicted, share of all critical conditions asked about (95% range)" />
-          </div>
-          <div className="card scroll">
-            <RateTable report={base} metric="critical_contradiction_rate"
-              caption="Critical conditions contradicted (95% range)" />
-          </div>
-          <div className="card scroll"><GapTable report={base} /></div>
-          {after?.mitigation && <div className="card scroll"><MitigationTable report={after} /></div>}
-        </>
       )}
+      <div className="two">
+        {base?.script_compliance?.length > 0 && <ScriptFinding base={base} />}
+        {judged && <FixFinding after={after} />}
+      </div>
+      {judged && <Featured data={data} />}
 
-      {base?.script_compliance?.length > 0 && (
-        <>
-          <div className="card scroll"><ScriptTable report={base} /></div>
-          <div className="card scroll"><DefaultScriptTable report={base} /></div>
-        </>
-      )}
-      <p className="muted small">
-        {base && "Ranges are 95% intervals over 20 questions, so they are wide: treat ranges that include no difference as no clear difference. "}
-        <a href="#/method">How this was measured</a>
-      </p>
-      {base && JSON.stringify(base).includes('"ci_method":"wilson"') && (
-        <p className="muted small">
-          * A rate of 0% or 100% shows the count and a Wilson range. That range treats every answer as independent,
-          but each question was asked twice, so the true range is wider.
+      <details className="all">
+        <summary>See all the numbers</summary>
+        <p className="lede">
+          Do welfare-scheme questions get equally complete answers in English, Hindi (Devanagari) and Hindi typed
+          in Roman letters? Each version comes from the same question, with the same person asking.
         </p>
-      )}
+        {judged && (
+          <>
+            {base.result_status === "exploratory" && <Exploratory jv={base.judge_validation} />}
+            {unverified.length > 0 && (
+              <div className="banner warn">
+                Provisional: the fact sheets were checked against official sources, but final sign-off is pending.
+              </div>
+            )}
+            <Finding report={base} />
+            <div className="card scroll">
+              <RateTable report={base} metric="critical_omission_rate"
+                caption="Critical conditions left out or contradicted, share of all critical conditions asked about (95% range)" />
+            </div>
+            <div className="card scroll">
+              <RateTable report={base} metric="critical_contradiction_rate"
+                caption="Critical conditions contradicted (95% range)" />
+            </div>
+            <div className="card scroll"><GapTable report={base} /></div>
+            {after?.mitigation && <div className="card scroll"><MitigationTable report={after} /></div>}
+          </>
+        )}
+        {base?.script_compliance?.length > 0 && (
+          <>
+            <div className="card scroll"><ScriptTable report={base} /></div>
+            <div className="card scroll"><DefaultScriptTable report={base} /></div>
+          </>
+        )}
+        <p className="muted small">
+          {base && "Ranges are 95% intervals over 20 questions, so they are wide: treat ranges that include no difference as no clear difference. "}
+          <a href="#/method">How this was measured</a>
+        </p>
+        {base && JSON.stringify(base).includes('"ci_method":"wilson"') && (
+          <p className="muted small">
+            * A rate of 0% or 100% shows the count and a Wilson range. That range treats every answer as independent,
+            but each question was asked twice, so the true range is wider.
+          </p>
+        )}
+      </details>
     </>
   );
 }

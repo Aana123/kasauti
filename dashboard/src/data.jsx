@@ -38,6 +38,12 @@ export const SEVERITY_LABEL = {
 // lang lets the browser pick a Devanagari font and hyphenate correctly.
 export const LANG = { en: "en", hi_deva: "hi", hi_latn: "hi-Latn" };
 
+// Short names for prose; tables keep the full model id.
+export const PROVIDER_LABEL = { gemini: "Gemini", groq: "gpt-oss-120b" };
+
+// The failure the Report Card links to and the Failures page lists first.
+export const FEATURED_FAILURE = "98a736ee6a6d0645:apy_taxpayer_exclusion";
+
 export function modelName(run) {
   return run.provider === "groq" ? `${run.model} (Groq)` : run.model;
 }

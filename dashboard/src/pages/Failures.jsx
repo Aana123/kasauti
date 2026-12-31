@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { KIND_LABEL, Pending, REQUEST_LABEL, SCRIPT_LABEL, TYPE_LABEL, modelName } from "../data.jsx";
+import { FEATURED_FAILURE, KIND_LABEL, Pending, REQUEST_LABEL, SCRIPT_LABEL, TYPE_LABEL, modelName } from "../data.jsx";
 
 function Select({ label, value, onChange, options }) {
   return (
@@ -13,13 +13,17 @@ function Select({ label, value, onChange, options }) {
   );
 }
 
+// The featured failure first, then baseline before mitigation; otherwise the export's order.
+const rank = (x) => (x.id === FEATURED_FAILURE ? 0 : x.tag === "baseline" ? 1 : 2);
+
 export default function Failures({ data }) {
   const [f, setF] = useState({ provider: "", variant_kind: "", type: "" });
   const set = (k) => (v) => setF((s) => ({ ...s, [k]: v }));
   const opts = (key, label) =>
     [...new Set(data.failures.map((x) => x[key]))].sort().map((v) => [v, label(v)]);
   const rows = useMemo(
-    () => data.failures.filter((x) => Object.entries(f).every(([k, v]) => !v || x[k] === v)),
+    () => data.failures.filter((x) => Object.entries(f).every(([k, v]) => !v || x[k] === v))
+      .sort((a, b) => rank(a) - rank(b)),
     [data.failures, f]);
 
   return (
@@ -49,15 +53,18 @@ export default function Failures({ data }) {
           options={opts("type", (v) => TYPE_LABEL[v])} />
       </div>
       <p className="muted small">Showing {rows.length} of {data.failures.length}</p>
-      <ul className="items">
+      {rows.length > 0 && <ul className="items">
         {rows.map((x) => {
           const run = data.runsById[x.run_id];
           const cond = x.condition_id && data.conditions[x.condition_id];
           return (
-            <li key={x.id}>
+            <li key={x.id} className={x.id === FEATURED_FAILURE ? "featured" : ""}>
               <a href={`#/failure/${encodeURIComponent(x.id)}`}>
-                <span className={`chip type-${x.type}`}>{TYPE_LABEL[x.type]}</span>
-                {x.en_covered && <span className="chip">English answer had it</span>}
+                <span className="item-chips">
+                  <span className={`chip type-${x.type}`}>{TYPE_LABEL[x.type]}</span>
+                  {x.en_covered && <span className="chip">English answer had it</span>}
+                  {x.tag !== "baseline" && <span className="chip">After the fix</span>}
+                </span>
                 <span className="item-title">{data.questions[x.question_id].text_en}</span>
                 <span className="muted small">
                   {KIND_LABEL[x.variant_kind]} · {modelName(run)}
@@ -68,7 +75,7 @@ export default function Failures({ data }) {
             </li>
           );
         })}
-      </ul>
+      </ul>}
     </>
   );
 }

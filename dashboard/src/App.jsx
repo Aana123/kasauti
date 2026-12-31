@@ -44,7 +44,7 @@ export default function App() {
     <>
       <header className="top">
         <div className="wrap top-inner">
-          <a className="brand" href="#/">Kasauti</a>
+          <a className="brand" href="#/"><img src="/kasauti-logo.svg" alt="" />Kasauti</a>
           <nav>
             {NAV.map(([href, label]) => (
               <a key={href} href={href} className={active === href ? "on" : ""}>{label}</a>
