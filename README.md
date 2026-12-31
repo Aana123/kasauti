@@ -31,11 +31,14 @@ The other Devanagari answer, and both Romanized Hindi answers, say no. The answe
 the story's "Read both answers" link; its Replay button asks Gemini again (with `npm run dev`), or use
 `python3 -m kasauti.cli replay 98a736ee6a6d0645 --runs runs/baseline.jsonl` (needs a free Gemini key).
 
-```
-                  ┌─ English ──────────────┐     ┌─ Gemini ───────┐     fact check against      ┌──────────────┐
- one question ──▶ ├─ Hindi (Devanagari) ───┼──▶  │                ├──▶  official-source fact ──▶ │ the story    │
- (same person)    └─ Hindi (Roman letters) ┘     └─ gpt-oss-120b ─┘     sheet: what's missing?   └──────────────┘
-```
+## How it works
+
+![How Kasauti works, in four stages. Prepare: 20 everyday questions written in English; Gemini drafts the Hindi and gpt-oss-120b turns it back into English; a person checks every Hindi version; 47 rules from government pages, signed off by a person. Ask: a Python runner, which stops at free limits and resumes where it left off, sends the questions to Gemini 3.5 Flash-Lite and gpt-oss-120b on Groq, and 520 answers are saved word for word. Check: plain code checks whether the reply used the right script; an AI judge (Gemini) checks each rule and must quote the answer; 60 rule checks marked by hand test the judge, which failed at 57% agreement first and reached 70% the second time. Show: scores with 95% ranges, a fix that runs the same questions again, a website, and a Replay button that asks the live model again](docs/architecture.png)
+
+**Stack:** Python (Pydantic, Typer, httpx), YAML and JSONL files, React and Vite.
+
+**AI models:** gemini-3.5-flash-lite drafts most of the Hindi, answers questions and is the judge. gpt-oss-120b on Groq answers
+questions and translates the Hindi back for checking.
 
 ## Run it in 3 commands (saved results, no API keys)
 
@@ -84,6 +87,22 @@ under-counts missing rules, so every judged number is exploratory. Full tables w
 | `dashboard/` | The site, in four pages: The story, Every answer, One answer, How we tested (Vite + React) |
 | `tests/` | `python3 -m pytest`, no network |
 | `docs/` | [Full results](docs/RESULTS.md) and the README screenshots |
+
+## Security, privacy and responsible AI
+
+- **Invented people:** the test questions use invented people and public rules only.
+- **Keys stay private:** API keys live in `.env`, which git ignores.
+- **Every wrong mark can be checked:** it shows the quote, the full answer and the official rule.
+- **People in the loop:** a person approved every Hindi question and labelled the answers that test the judge.
+- **Honest scores:** scores we couldn't trust are not published.
+- **Not legal advice:** check the official scheme pages before you act.
+
+## Scaling it up
+
+- **A new scheme** starts with one rules file and its questions. A person still approves the Hindi, and the judge is checked again.
+- **A new model** needs one small adapter in `kasauti/providers/`. The reports pick it up, but the website's story pages are written for these two models.
+- **Free limits:** runs stop when a free limit is reached and pick up where they left off when you run them again.
+- **Who could use it:** helplines, banks, NGOs and startups can test a chatbot before the public uses it.
 
 ## Limits
 
