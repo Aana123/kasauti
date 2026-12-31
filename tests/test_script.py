@@ -23,7 +23,7 @@ def test_pilot_english_replies_are_latin(pilot_pairs):
 
 
 def test_pilot_romanized_hindi_replies_came_back_in_devanagari(pilot_pairs):
-    # CLAUDE.md: 4/4 Romanized Hindi questions were answered in Devanagari.
+    # data/pilot/: 4/4 Romanized Hindi questions were answered in Devanagari.
     for p in pilot_pairs:
         assert detect_script(p[("hi_latn", "reply")]) == "devanagari", p["label"]
 

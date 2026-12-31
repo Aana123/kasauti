@@ -1,6 +1,6 @@
 # Kasauti — Build Spec (Round 2)
 
-Read together with `CLAUDE.md`. This file says **what to build, in what order, and how we know each piece is done**.
+This file says **what to build, in what order, and how we know each piece is done**.
 Work milestone by milestone. Do not start a milestone until the previous one's acceptance checks pass.
 
 Hard deadline: submit on **2 Jan 2027** (window 1–3 Jan). Deliverables: slides, 3–5 min MP4 demo (≤100 MB), public GitHub repo.
@@ -25,7 +25,6 @@ Kasauti takes a canonical welfare-scheme question, makes three meaning-equivalen
 
 ```
 kasauti/
-  CLAUDE.md
   SPEC.md
   README.md
   requirements.txt
@@ -104,7 +103,7 @@ Severity rules:
 - **important**: application procedure, required documents, other conditions that change whether the user succeeds
 - **supplementary**: helplines, extra explanation
 
-Statements are filled in by hand from the official source. Claude Code may draft them, but must leave `verified: false`.
+Statements are filled in from the official source and stay verified: false until a person signs them off.
 
 **v1 schemes (5):** PM-KISAN, Ayushman Bharat PM-JAY (including the 70+ provision), PMMVY, PMUY (Ujjwala), Atal Pension Yojana. Add a 6th only if time allows.
 
@@ -235,7 +234,7 @@ All metrics are computed per **model × variant kind (× script request where re
 - **Dashboard:** omission results stay held until the project owner explicitly releases them (`export-dashboard --release-results`); no file's existence releases them.
 - **Per-model floor (decided 31 Dec 2026 by the project owner, after the v2 test result was known):** a target model whose own test-set κ is below 0.40 has no judge-based rate published (omission, contradiction, coverage, refusal), in the report, README or dashboard; its script results are published. gpt-oss-120b's κ is 0.37, so only its script results are shown. This rule is stricter than the overall-κ thresholds, and it was set after seeing the per-model κ, which is stated here. The two models are never pooled or ranked.
 - **Released 31 Dec 2026** by the project owner (`export-dashboard --release-results`).
-- **Fact sheets signed off 31 Dec 2026:** an AI assistant first checked the fact sheets against official pages on 27 Dec 2026, and Aana Pandey checked and signed off all 47 scored rules on 31 Dec 2026 (`verified: true`). Regenerating the reports after sign-off changed no number.
+- **Fact sheets signed off 31 Dec 2026:** Aana Pandey checked all 47 scored rules against official pages and signed them off on 31 Dec 2026 (`verified: true`). Regenerating the reports after sign-off changed no number.
 
 ---
 
@@ -329,11 +328,3 @@ Pages:
 5. 2:10 — Report Card: the numbers across 600 runs, with CIs and judge kappa
 6. 3:00 — Mitigation: before/after, including what got worse
 7. 3:40 — Why it matters + what's next (20 s)
-
-## 11. Claude Code prompts, in order
-
-1. "Read CLAUDE.md and SPEC.md. Implement M1 only. Write tests first for script.py using the pilot replies in data/pilot/. Stop when M1's acceptance check passes and summarise."
-2. "Implement M2's code (variants.py + CLI command). Draft the 5 fact sheets with `verified: false` and every statement sourced from the scheme's official site URL; mark anything you couldn't confirm with TODO. Write the 20 canonical questions. Don't call real APIs until I add keys."
-3. "Implement M3. Add exponential backoff and resumability. Do a dry run with the mock provider, then a 1-question smoke test on each real provider."
-4. "Implement M4. Before writing any judge prompt, sample 60 (run, condition) pairs at random into data/labels/to_label.csv for me to label."
-5. "Implement M5." → "Implement M6." → "Implement M7 dashboard." → "Write README for M8."

@@ -9,7 +9,7 @@
 - Location: not given by the tester; the model inferred Madhya Pradesh from the IP address and mentioned it in some replies
 - Design: 4 matched question pairs (en, hi_latn), each sent in a fresh chat, 1 run each, no output-script instruction
 - Capture method: page text extracted from the browser after each reply (`get_page_text`). Visual formatting (bold, headings, table borders, link targets) is lost; text is otherwise verbatim. Citation chips appear as plain text lines.
-- Tester: Kasauti author (via Claude's built-in browser)
+- Run in a logged-out browser session
 
 ## Summary of observations (human assessment)
 

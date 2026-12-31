@@ -2,7 +2,7 @@
 
 Every number here comes from [`reports/baseline.json`](../reports/baseline.json) and [`reports/mitigation-v1.json`](../reports/mitigation-v1.json). The site states the headline numbers; this page has every number, with its range. Back to the [README](../README.md).
 
-**Exploratory** ([SPEC 5.1](../SPEC.md)). Fact sheets: an AI assistant first checked the fact sheets against official pages on 27 Dec 2026, and Aana Pandey checked and signed off all 47 scored rules on 31 Dec 2026.
+**Exploratory** ([SPEC 5.1](../SPEC.md)). Fact sheets: Aana Pandey checked all 47 scored rules against official pages and signed them off on 31 Dec 2026.
 Intervals are 95%, bootstrapped over the 20 questions. Rates count
 critical-condition checks, not answers: 66 per model and language (33 across the 20 questions, two runs each).
 

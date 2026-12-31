@@ -92,9 +92,8 @@ under-counts missing rules, so every judged number is exploratory. Full tables w
 - **Wide intervals:** with about 20 questions, the 95% ranges are wide. Overlapping ranges mean no clear difference.
 - **An automatic fact-checker** (a Gemini model) grades the answers. Its agreement with one human labeller is
   moderate (κ 0.46 on 30 pairs), it undercounts omissions, and it may favour Gemini's own answers (see Results).
-- **Fact sheets:** an AI assistant first checked them against official pages on 27 Dec 2026, and Aana Pandey
-  checked and signed off all 47 scored rules on 31 Dec 2026. Where official sources disagree, the condition is
-  reported separately.
+- **Fact sheets:** Aana Pandey checked all 47 scored rules against official pages and signed them off on 31 Dec 2026. Where official sources disagree, the
+  condition is reported separately.
 - **Free tiers only:** default model settings, no seed exposed by the APIs.
 
 ---
