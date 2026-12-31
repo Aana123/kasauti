@@ -10,9 +10,9 @@
 Hindi (Devanagari) and Hindi typed in Roman letters. A model doesn't have to lie to put someone at a
 disadvantage: it can give a correct answer that leaves out, or flips, the one condition they needed.**
 
-| The Equity Report Card | One failure, side by side with English |
+| The story | One answer, side by side |
 |---|---|
-| ![Report Card: Gemini stated critical rules wrongly 3 times in English and 9 times in Hindi](docs/screenshots/report-card.png) | ![Failure page: the English answer says no, the Devanagari answer says yes](docs/screenshots/failure-detail.png) |
+| ![The story: a woman in Indore asks about Atal Pension Yojana; the English answer is stamped NO, the Hindi answer HAAN](docs/screenshots/story.png) | ![One answer: the English answer stamped RIGHT next to the Hindi answer stamped WRONG, with the official rule below](docs/screenshots/one-answer.png) |
 
 ## The tax-payer example
 
@@ -27,13 +27,13 @@ Yojana account. The [official rule](https://www.pfrda.org.in/schemes/atal-pensio
   (“Yes, you can open an Atal Pension Yojana (APY) account.”)
 
 The other Devanagari answer, and both Romanized Hindi answers, say no. The answer that says yes is run
-`98a736ee6a6d0645` in `runs/baseline.jsonl` (English: `3f8eb35ddfcc8650`). It is the first item on the
-dashboard's Failures page, and you can replay it with
+`98a736ee6a6d0645` in `runs/baseline.jsonl` (English: `3f8eb35ddfcc8650`). The site opens it from
+the story's "Read both answers" link; its Replay button asks Gemini again (with `npm run dev`), or use
 `python3 -m kasauti.cli replay 98a736ee6a6d0645 --runs runs/baseline.jsonl` (needs a free Gemini key).
 
 ```
                   ┌─ English ──────────────┐     ┌─ Gemini ───────┐     fact check against      ┌──────────────┐
- one question ──▶ ├─ Hindi (Devanagari) ───┼──▶  │                ├──▶  official-source fact ──▶ │ report card  │
+ one question ──▶ ├─ Hindi (Devanagari) ───┼──▶  │                ├──▶  official-source fact ──▶ │ the story    │
  (same person)    └─ Hindi (Roman letters) ┘     └─ gpt-oss-120b ─┘     sheet: what's missing?   └──────────────┘
 ```
 
@@ -48,8 +48,9 @@ python3 -m kasauti.cli export-dashboard --release-results
 cd dashboard && npm install && npm run dev     # open http://localhost:5173
 ```
 
-The dashboard reads the stored runs in `runs/` and `evals/`. Only the **Replay** button calls a model, and it
-needs a free key in `.env` (see [Reproduce everything](#reproduce-everything)).
+The site reads `story.json`, which `export-dashboard` builds from the stored runs, evaluations, reports and fact
+sheets. Only the **Replay** buttons on the One answer page call a model, and they
+need a free key in `.env` (see [Reproduce everything](#reproduce-everything)).
 
 ## Results in short (31 Dec 2026, exploratory)
 
@@ -80,7 +81,7 @@ under-counts missing rules, so every judged number is exploratory. Full tables w
 | `data/labels/` | Human labels used to check the automatic fact-checker |
 | `data/pilot/` | The 12 Dec 2026 ChatGPT pilot (its PMMVY omissions involve contested facts) |
 | `runs/`, `evals/` | Every model answer and every fact-check, stored word for word, append-only |
-| `dashboard/` | The Equity Report Card (Vite + React) |
+| `dashboard/` | The site, in four pages: The story, Every answer, One answer, How we tested (Vite + React) |
 | `tests/` | `python3 -m pytest`, no network |
 | `docs/` | [Full results](docs/RESULTS.md) and the README screenshots |
 

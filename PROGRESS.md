@@ -42,4 +42,6 @@
 
 - **Fact-sheet sign-off (31 Dec, no API calls)**: an AI assistant first checked the fact sheets against official pages on 27 Dec 2026, and Aana Pandey checked and signed off all 47 scored rules on 31 Dec 2026. Reports and dashboard export regenerated: all 3,503 numbers identical to before; only the sign-off fields and the "provisional" warning changed. No rule wording, key point, label, run, eval or score changed.
 
-162 tests pass (31 Dec).
+- **Site rebuilt (31 Dec, no API calls)**: the dashboard is now the approved story design in four pages (The story, Every answer, One answer, How we tested), fonts bundled (Khand, Mukta, Rozha One). `export-dashboard` writes `story.json` (Gemini baseline answers with critical-rule verdicts, and every number the story states, read from the reports); tests pin 3/6/9 wrong of 66 and every status against the evals. Replay on each answer of the One answer page. Full tables stay in docs/RESULTS.md.
+
+164 tests pass (31 Dec).

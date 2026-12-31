@@ -1,11 +1,14 @@
 import json
 
+import pytest
 from typer.testing import CliRunner
 
 from kasauti.cli import app
+from kasauti.evaluate import latest_evaluations
 from kasauti.export import build_failures, export
-from kasauti.io import append_jsonl
+from kasauti.io import append_jsonl, load_fact_sheets, load_questions
 from kasauti.schema import Condition, ConditionVerdict, Evaluation, RunRecord, SchemeFactSheet
+from tests.conftest import ROOT
 from tests.test_report import QS, SHEETS, _eval, _run
 
 runner = CliRunner()
@@ -73,6 +76,7 @@ def test_export_holds_judge_results_until_released(tmp_path):
     assert read("reports.json") == {"baseline": {"tag": "baseline", "generated_at": None, "script_compliance": [],
                                                  "groups": [{"provider": "p", "variant_kind": "en", "n_runs": 2}]}}
     assert read("status.json")["held"] is True
+    assert read("story.json") == {"held": True, "questions": [], "numbers": None}
 
 
 def test_replay_json(tmp_path, monkeypatch):
@@ -97,3 +101,44 @@ def test_a_withheld_model_exports_no_judge_verdicts_even_when_released(tmp_path)
     counts, read = _export(tmp_path, validated=True, release=True, withheld={"gemini": "kappa below 0.40"})
     assert read("evals.json") == {} and [f["type"] for f in read("failures.json")] == ["script"]
     assert read("status.json")["withheld"] == ["gemini"]
+
+
+@pytest.fixture(scope="module")
+def story(tmp_path_factory):
+    """The real story.json, exported from the committed runs, evals, reports and fact sheets."""
+    qs = {q.id: q for q in load_questions(ROOT / "data/questions/canonical.yaml")}
+    sheets = load_fact_sheets(ROOT / "data/schemes")
+    out = tmp_path_factory.mktemp("data")
+    export(out, [ROOT / "runs/baseline.jsonl", ROOT / "runs/mitigation-v1.jsonl"], qs, sheets,
+           reports_dir=ROOT / "reports", evals_dir=ROOT / "evals", release=True)
+    return json.loads((out / "story.json").read_text(encoding="utf-8")), sheets
+
+
+def test_story_slips_are_3_6_and_9_wrong_out_of_66(story):
+    data, _ = story
+    for kind, wrong in (("en", 3), ("hi_latn", 6), ("hi_deva", 9)):
+        slips = [v["s"] for q in data["questions"] for t in q["c"][kind] for v in t["v"]]
+        assert (slips.count("wrong"), len(slips)) == (wrong, 66), kind
+        assert data["numbers"]["wrong"][kind] == {"n": wrong, "of": 66}  # the report says the same
+    assert len(data["questions"]) == 20 and all(len(q["c"][k]) == 2 for q in data["questions"] for k in q["c"])
+
+
+def test_every_story_status_matches_the_evals(story):
+    data, sheets = story
+    evals = latest_evaluations(ROOT / "evals/baseline.judge-v2.jsonl")
+    word = {"covered": "ok", "omitted": "left", "contradicted": "wrong"}
+    shown, question = {}, {}
+    for q in data["questions"]:
+        for t in (t for k in q["c"] for t in q["c"][k]):
+            question[t["id"]] = q["id"]
+            for v in t["v"]:
+                verdict = next(x for x in evals[t["id"]].verdicts if x.condition_id == v["id"])
+                assert v["s"] == word[verdict.status], (t["id"], v["id"])
+                shown[(t["id"], v["id"])] = v["s"]
+    # ...and no wrong or left-out critical rule the judge graded is missing from the story
+    conditions = {c.id: c for s in sheets.values() for c in s.conditions}
+    expected = {(rid, v.condition_id) for rid, qid in question.items() for v in evals[rid].verdicts
+                for c in [conditions[v.condition_id]]
+                if v.status != "covered" and c.severity.value == "critical" and c.status.value == "confirmed"
+                and c.graded(qid, "v2")}
+    assert {k for k, s in shown.items() if s != "ok"} == expected

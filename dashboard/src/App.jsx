@@ -1,61 +1,84 @@
-import { useEffect, useState } from "react";
-import { useData } from "./data.jsx";
-import FailureDetail from "./pages/FailureDetail.jsx";
-import Failures from "./pages/Failures.jsx";
+import { useEffect, useLayoutEffect, useState } from "react";
+import Answers from "./pages/Answers.jsx";
 import Method from "./pages/Method.jsx";
-import ReportCard from "./pages/ReportCard.jsx";
+import One from "./pages/One.jsx";
+import Story from "./pages/Story.jsx";
+import { LOGO } from "./story.jsx";
+
+const NAV = [["story", "The story"], ["answers", "Every answer"], ["method", "How we tested"]];
 
 function useHash() {
-  const [hash, setHash] = useState(window.location.hash || "#/");
+  const [hash, setHash] = useState(() => location.hash.slice(1) || "story");
   useEffect(() => {
-    const on = () => {
-      setHash(window.location.hash || "#/");
-      window.scrollTo(0, 0);
-    };
-    window.addEventListener("hashchange", on);
-    return () => window.removeEventListener("hashchange", on);
+    const on = () => setHash(location.hash.slice(1) || "story");
+    addEventListener("hashchange", on);
+    return () => removeEventListener("hashchange", on);
   }, []);
   return hash;
 }
 
-const NAV = [["#/", "Report Card"], ["#/failures", "Failures"], ["#/method", "Method"]];
+// story.json comes from `python -m kasauti.cli export-dashboard --release-results`.
+function useStory() {
+  const [state, setState] = useState({});
+  useEffect(() => {
+    fetch("/data/story.json").then((r) => r.json())
+      .then((d) => setState(d.questions?.length && d.numbers ? { d } : { error: "held" }))
+      .catch(() => setState({ error: "load" }));
+  }, []);
+  return state;
+}
 
 export default function App() {
-  const hash = useHash();
-  const { loading, error, data } = useData();
-  const [, page, arg] = hash.split("/");
+  const h = useHash();
+  const { d, error } = useStory();
+  const page = h.startsWith("a-") ? "answers" : h;
+  const dark = h === "answers" || h === "method";
+
+  useLayoutEffect(() => {
+    document.documentElement.style.scrollBehavior = "auto";
+    scrollTo(0, 0);
+    document.documentElement.style.scrollBehavior = "";
+  }, [h]);
+
+  // Sections marked .see play their animation once they are a quarter on screen.
+  useEffect(() => {
+    if (!d) return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }), { threshold: 0.25 });
+    document.querySelectorAll(".see").forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, [d, h]);
 
   let body;
-  if (loading) body = <p className="muted">Loading…</p>;
-  else if (error) {
+  if (!d) {
     body = (
-      <div className="banner warn">
-        <strong>No data yet.</strong> From the repo root run <code>python -m kasauti.cli export-dashboard</code>,
-        then reload. ({error})
-      </div>
+      <section style={{ minHeight: "100vh", color: "#FBF3DC" }}>
+        <p style={{ paddingTop: 60 }}>
+          {error === "load" ? "The answers did not load. Reload the page."
+            : error === "held" ? "No results yet. Run python3 -m kasauti.cli export-dashboard --release-results, then reload."
+              : "Loading the answers"}
+        </p>
+      </section>
     );
-  } else if (page === "failures") body = <Failures data={data} />;
-  else if (page === "failure") body = <FailureDetail data={data} id={decodeURIComponent(arg || "")} />;
-  else if (page === "method") body = <Method data={data} />;
-  else body = <ReportCard data={data} />;
+  } else if (h.startsWith("a-")) body = <One key={h} Q={d.questions} id={h.slice(2)} />;
+  else if (h === "answers") body = <Answers Q={d.questions} />;
+  else if (h === "method") body = <Method N={d.numbers} />;
+  else body = <Story Q={d.questions} N={d.numbers} />;
 
-  const active = page === "failure" ? "#/failures" : `#/${page || ""}`;
   return (
     <>
-      <header className="top">
-        <div className="wrap top-inner">
-          <a className="brand" href="#/"><img src="/kasauti-logo.svg" alt="" />Kasauti</a>
-          <nav>
-            {NAV.map(([href, label]) => (
-              <a key={href} href={href} className={active === href ? "on" : ""}>{label}</a>
-            ))}
-          </nav>
-        </div>
+      <header id="top" style={{ color: dark ? "var(--ink)" : "var(--paper)" }}>
+        <a id="home" className="k" href="#story">
+          <span dangerouslySetInnerHTML={{ __html: LOGO }} /><span>Kasauti</span>
+        </a>
+        <nav>
+          {NAV.map(([id, label]) => (
+            <a key={id} href={`#${id}`} aria-current={page === id ? "page" : undefined}>{label}</a>
+          ))}
+        </nav>
       </header>
-      <main className="wrap">{body}</main>
-      <footer className="wrap muted small">
-        Built from saved results. Everything here works without an API key, except Replay.
-      </footer>
+      <main id="app">{body}</main>
     </>
   );
 }

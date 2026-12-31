@@ -4,6 +4,7 @@ import "@fontsource/khand/700.css";
 import "@fontsource/mukta/400.css";
 import "@fontsource/mukta/600.css";
 import "@fontsource/mukta/700.css";
+import "@fontsource/rozha-one/400.css";
 import App from "./App.jsx";
 import "./styles.css";
 

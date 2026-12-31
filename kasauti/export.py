@@ -1,7 +1,9 @@
 """Export reports, runs and ground truth for the dashboard (dashboard/public/data/).
 
-The dashboard is static: it reads only these files. Replay is its one live
-call, through the local dev server (dashboard/vite.config.js).
+The dashboard is static: it reads only story.json, which holds Gemini's baseline
+answers with their critical-rule verdicts and every number the story states (all
+read from the reports). Replay is its one live call, through the local dev server
+(dashboard/vite.config.js). The other files are the full export, for inspection.
 
 A failure is either
 - an omission: a judged run left out (or contradicted) an expected condition;
@@ -80,6 +82,89 @@ def build_failures(
     return out
 
 
+# The story site shows Gemini's baseline answers to the questions with no script request: both tries
+# in each form, with every critical, confirmed rule the judge graded on that question (SPEC 5.1).
+STORY_TAG, STORY_PROVIDER = "baseline", "gemini"
+STORY_KINDS = ("en", "hi_latn", "hi_deva")
+STORY_STATUS = {"covered": "ok", "omitted": "left", "contradicted": "wrong"}
+
+
+def build_story_questions(
+    runs: list[RunRecord],
+    evals: dict[str, Evaluation],
+    questions: dict[str, CanonicalQuestion],
+    sheets: dict[str, SchemeFactSheet],
+    sources: dict[str, str],
+    judge_version: str = "v2",
+) -> list[dict]:
+    conditions = {c.id: c for s in sheets.values() for c in s.conditions}
+    picked = [r for r in runs if r.tag == STORY_TAG and r.provider == STORY_PROVIDER and not r.hit_token_limit
+              and r.script_request is ScriptRequest.none and evals.get(r.run_id) and evals[r.run_id].judge]
+    out = []
+    for q in questions.values():
+        cells = {}
+        for kind in STORY_KINDS:
+            tries = sorted((r for r in picked if r.question_id == q.id and r.variant_kind.value == kind),
+                           key=lambda r: r.repeat_index)
+            cells[kind] = [{
+                "id": r.run_id, "p": r.prompt, "a": r.response, "f": sources[r.run_id],
+                "v": [{"id": c.id, "rule": c.key_point_by_question.get(q.id) or c.key_point, "src": c.source_url,
+                       "s": STORY_STATUS[v.status], "q": v.evidence or "", "why": v.reason or ""}
+                      for v in evals[r.run_id].verdicts
+                      for c in [conditions[v.condition_id]]
+                      if c.severity.value == "critical" and c.status.value == "confirmed"
+                      and c.graded(q.id, judge_version)],
+            } for r in tries]
+        if all(cells.values()):
+            out.append({"id": q.id, "t": q.text_en, "ctx": q.persona_context,
+                        "scheme": sheets[q.scheme_id].name.split(" (")[0], "c": cells})
+    return out
+
+
+def _group(report: dict, provider: str, kind: str) -> dict:
+    return next(g for g in report["groups"] if g["provider"] == provider and g["variant_kind"] == kind)
+
+
+def _pct(x: float) -> int:
+    return round(100 * x)
+
+
+def story_numbers(reports: dict, sheets: dict[str, SchemeFactSheet], runs: list[RunRecord]) -> dict:
+    """Every number the story states, read from the reports and fact sheets (none typed into the page)."""
+    base, mit = reports["baseline"], reports["mitigation-v1"]
+    v1, v2 = reports["judge_validation"]["overall"], reports["judge_validation_test_v2"]["overall"]
+    default = _group(base, "groq", "hi_latn")["default_script_rate"]["devanagari"]
+    asked = next(c["compliance"] for c in base["script_compliance"]
+                 if c["provider"] == "groq" and c["variant_kind"] == "hi_latn" and c["script_request"] == "roman")
+    fix_hindi = _group(mit, STORY_PROVIDER, "en")["default_script_rate"]["devanagari"]
+    missing = {r["variant_kind"]: {"before": _pct(r["before"]["value"]), "after": _pct(r["after"]["value"])}
+               for r in mit["mitigation"] if r["metric"] == "critical_omission_rate"}
+    human_omitted = v2["confusion"]["omitted"]
+    rules = [c for s in sheets.values() for c in s.conditions]
+    baseline_runs = [r for r in runs if r.tag == STORY_TAG]
+    return {
+        "wrong": {k: {"n": m["num"], "of": m["den"]} for k in STORY_KINDS
+                  for m in [_group(base, STORY_PROVIDER, k)["critical_contradiction_rate"]]},
+        "script_default": {"n": default["num"], "of": default["den"]},
+        "script_asked": {"n": asked["num"], "of": asked["den"]},
+        "fix_hindi": {"n": fix_hindi["num"], "of": fix_hindi["den"]},
+        "fix_missing": {k: missing[k] for k in ("en", "hi_deva")},
+        "judge": {"v1_agree": _pct(v1["accuracy"]), "v2_agree": _pct(v2["accuracy"]), "v2_n": v2["n"],
+                  "kappa": round(v2["kappa"], 2),
+                  "human_omitted": sum(human_omitted.values()), "judge_covered": human_omitted["covered"]},
+        "rules": {"scored": sum(c.status.value == "confirmed" for c in rules),
+                  "unsettled": sum(c.status.value != "confirmed" for c in rules),
+                  "contested": sum(c.status.value == "contested" for c in rules)},
+        "design": {"questions": len({r.question_id for r in baseline_runs}),
+                   "forms": len({(r.variant_kind, r.script_request) for r in baseline_runs}),
+                   "tries": len({r.repeat_index for r in baseline_runs}),
+                   "models": len({r.provider for r in baseline_runs}), "answers": len(baseline_runs)},
+    }
+
+
+STORY_REPORTS = ("baseline", "mitigation-v1", "judge_validation", "judge_validation_test_v2")
+
+
 # Report fields that don't depend on the judge, so they can be shown while results are held.
 HELD_GROUP_KEYS = ("provider", "model", "variant_kind", "n_runs", "n_questions", "default_script")
 
@@ -123,7 +208,12 @@ def export(
     else:
         evals = {k: v for k, v in evals.items() if v.judge is None or provider.get(k) not in withheld}
     failures = build_failures(runs, evals, questions, sheets)
+    story_qs = [] if held else build_story_questions(runs, evals, questions, sheets, sources, judge_version)
+    story = {"held": held, "questions": story_qs,
+             "numbers": story_numbers(reports, sheets, runs)
+             if not held and all(k in reports for k in STORY_REPORTS) else None}
     files = {
+        "story.json": story,
         "runs.json": [_run_json(r, sources[r.run_id]) for r in runs],
         "evals.json": {k: v.model_dump(mode="json") for k, v in evals.items()},
         "failures.json": failures,
