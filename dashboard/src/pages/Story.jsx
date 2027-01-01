@@ -100,7 +100,7 @@ export default function Story({ Q, N }) {
             <div className="slip" style={{ "--r": "1.5deg", marginTop: 34 }}>
               <p className="lang">“I am 45. Can I join Atal Pension Yojana?”</p>
               <p className="v" lang="hi">“हाँ, आप … बिल्कुल पात्र (eligible) हैं।”</p>
-              <p className="en">Wrong language and wrong answer. The age limit is 40.</p>
+              <p className="en">Wrong language, and it opens with yes. The age limit is 40. It corrects itself only further down.</p>
               <Stamp name="back" width="min(58%,330px)" r={-5} />
             </div>
           </div>
